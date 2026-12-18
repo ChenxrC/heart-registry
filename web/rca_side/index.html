@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>右冠与全心网格 · 内外位置复核</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body><main>
+<header><div><small>DR + XA　 /　联合网格</small><h1>右冠与全心网格的内外关系</h1></div>
+<div class="key"><span class="in">● 网格内</span><span class="out">● 网格外</span><span class="sel">◎ 当前采样点</span></div></header>
+<section class="toolbar">
+<div><select id="frames" aria-label="帧对"></select><select id="route" aria-label="路径"><option value="RCA">右冠主干</option><option value="A">侧支 A</option><option value="B">侧支 B</option></select></div>
+<div>网格内弧长占比 <strong id="fraction"></strong></div>
+<div>穿过表面 <strong id="cross"></strong> 次</div>
+<div>当前点 <strong id="value"></strong></div>
+</section>
+<div class="grid">
+<section><div class="bar"><b>三维位置</b><div><button id="see" class="on">透视</button><button id="solid">按深度遮挡</button><button id="reset">复位</button></div></div>
+<div id="scene"><div id="loading">正在加载网格…</div></div>
+<p id="desc">透视显示完整路径。拖动可旋转，滚轮可缩放。</p></section>
+<section><div class="bar"><b>所选点的横断面</b><span id="level"></span></div>
+<div class="cut"><canvas width="960" height="744" id="slice"></canvas></div>
+<p>蓝色填充为全心网格包围区域。切面由三维网格求交生成。</p></section>
+</div>
+<section class="profile">
+<div class="bar"><b>中心线到网格的有符号距离</b><div><button id="deep">最深内点</button><button id="far">最远外点</button></div></div>
+<canvas id="curve" height="245" width="1600" aria-label="点击查看所选位置的切面"></canvas>
+<input type="range" id="position" min="0" max="500" aria-label="沿血管移动">
+<div class="bar small"><span id="distance"></span><span id="ring"></span></div>
+</section>
+<footer>点击曲线或拖动滑块查看对应切面。负值在网格内，正值在网格外，单位为模型毫米。数值取三维最近表面距离，可能与当前切面内的距离不同。管周采样使用原页面的显示半径。全心分割没有单独标出心肌、心腔和心外膜。仅供几何复核。</footer>
+</main>
+<script src="three-local.js"></script><script src="side.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+:root{font:14px/1.5 "Microsoft Yahei",system-ui,sans-serif;background:#07111d;color:#d8e6f4;color-scheme:dark;--teal:#52e2c1;--orange:#ff906b;--muted:#98aec3}
+body,h1,p{margin:0}main{width:min(96%,1440px);margin:auto;padding:20px 0}
+header,.key,.bar,.toolbar,.toolbar>div,.bar>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar,.toolbar{justify-content:space-between}small{color:var(--teal);letter-spacing:1px}h1{font-size:clamp(19px,2vw,28px);font-weight:600}
+header{margin-bottom:17px}.key{gap:18px}.in{color:var(--orange)}.out{color:var(--teal)}.sel{color:#ffe493}
+section{background:#101f2f;border:1px solid #26394c;border-radius:12px;min-width:0;overflow:hidden}
+.bar,.toolbar{padding:11px 16px;min-height:54px}.toolbar{margin-bottom:12px;color:var(--muted)}
+strong{font:600 20px/1.5 system-ui;color:#e3f1ff;font-variant-numeric:tabular-nums}
+button,select{font:inherit;font-size:13px;border:1px solid #314a62;color:#d5e4f6;background:#172c40;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on,button:hover{color:var(--teal);border-color:var(--teal);background:#0f393e}
+button:disabled{opacity:.45;cursor:default}.grid{display:grid;grid-template-columns:1.22fr 1fr;gap:12px}
+.grid>section{display:flex;flex-direction:column}
+#scene,.cut{position:relative;flex:1;min-height:clamp(335px,45vh,510px);background:radial-gradient(ellipse at center,#142d43,#07121e 88%)}
+#scene canvas,#slice{position:absolute;inset:0;width:100%;height:100%}#scene canvas{cursor:grab}#slice{object-fit:contain}#loading{position:absolute;top:45%;left:35%}
+p,footer,span{font-size:13px;color:var(--muted)}p{padding:10px 15px}.profile{margin-top:12px}
+#curve{width:98%;height:165px;display:block;margin:auto;cursor:crosshair;touch-action:none}
+#position{width:calc(98% - 86px);margin:2px 0 0 calc(1% + 55px);accent-color:#78dccd;cursor:pointer}
+.bar.small{min-height:34px;padding-block:6px 12px}footer{margin:12px 2px}b{font-size:15px}
+@media(max-width:880px){.grid{grid-template-columns:1fr}.toolbar{justify-content:flex-start;gap:8px 18px}#curve{height:155px}.bar{padding:10px}button,select{padding:5px 8px}#scene,.cut{min-height:320px}.key{gap:10px}strong{font-size:16px}}

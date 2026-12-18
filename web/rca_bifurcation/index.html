@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:">
+<title>右冠分叉复核 · 双视角原片</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main>
+<header>
+ <div><div class="kicker">XA　/　双视角原片</div><h1>右冠分叉复核</h1></div>
+ <div class="actions"><span id="count"></span><button id="save" class="primary" disabled>导出 JSON</button></div>
+</header>
+<nav id="tasks" aria-label="复核任务"></nav>
+<div class="guide"><strong id="step">1　定位分叉</strong><span id="instruction"></span></div>
+<div class="tools">
+ <div class="group"><button id="root">点根部</button><button id="direction">点方向（选填）</button></div>
+ <div class="group"><label><input type="checkbox" id="hint" checked> 橙圈提示</label><button id="zoom">看全图</button>
+ <button id="loop">播放前后帧</button><button id="reset" disabled>回到目标帧</button></div>
+</div>
+<section id="pair"></section>
+<div class="decision">
+ <div><b>两边是同一分叉吗？</b><span id="status" role="status"></span></div>
+ <div class="group"><button data-choice="same">同一分叉</button><button data-choice="different">不是同一分叉</button>
+ <button data-choice="uncertain">不确定</button><button data-choice="obscured">看不清</button></div>
+ <button id="next">下一组 →</button>
+</div>
+<div class="memo"><label for="note">本组备注</label><input type="text" id="note" maxlength="160" placeholder="选填，例如 S2 的分叉被遮挡，建议核对相邻帧"></div>
+<div class="bottom"><span id="message" role="status">可只完成一组。标记只留在本页，关闭或刷新前请导出。</span><button id="undo" disabled>撤销上一步</button></div>
+<details><summary>如何判断分叉和期相</summary>
+<p>顺着较粗的主干找侧支分出的开口。根部取主干中心线与侧支中心线延长线相交的位置。请在两幅原片上独立点选，橙色虚圈只提示搜索范围。若只能看到血管交叉、无法辨认连接关系，选“不确定”。</p>
+<p>沿同一侧支稍远处再点一个中心点，可补充它的初始走向。不要选主干延续段。两个方向点只用作各自图像中的方向提示，无需强行配成同一空间点。</p>
+<p>播放前后帧可观察分支是否连续。每幅图也可以单独前后翻帧。浏览其他帧时不记录标注，点击“回到目标帧”再点选。若认为期相可疑，请在当前组备注中写明帧号。</p>
+<p>这是分次采集的两组影像，帧号从 0 开始。确认只代表对这两幅图中分支身份与二维位置的判断，不能证明心动同步、三维深度或真实解剖附着。仅供研究复核。</p>
+</details>
+<footer>本地离线处理　·　导出文件仅含复核数据和来源摘要，不含影像，不会自动改动配准。请勿在备注中填写个人信息。</footer>
+</main>
+<template id="panel">
+<article>
+ <div class="bar"><strong></strong><span class="state"></span><button class="prev" aria-label="上一帧">‹</button><button class="after" aria-label="下一帧">›</button></div>
+ <canvas width="1024" height="736"></canvas>
+ <div class="bar"><span class="xy"></span><button class="clear">清除此图</button></div>
+</article>
+</template>
+<script>
+'use strict';
+const reviewData=/*DATA*/;
+/*APP*/
+</script></body></html>

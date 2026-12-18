@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:14px/1.55 "Microsoft YaHei",system-ui,sans-serif;background:#080f18;color:#d8e5ef;--muted:#92a9bd;--line:#253747;--panel:#101c29;--teal:#67e1d0}
+body,h1,figure,p{margin:0}main{width:min(1560px,96%);margin:auto;padding:20px 0 32px}
+header,.bar,.row,.actions{display:flex;align-items:center;gap:10px}
+header,.bar{justify-content:space-between}
+header{margin-bottom:16px}small{letter-spacing:2px;color:var(--teal);font-size:11px}h1{font-size:clamp(19px,1.9vw,28px);letter-spacing:1px;font-weight:600}
+.tag{padding:6px 14px;border:1px solid #5c4b36;background:#2a241e;font-size:13px;color:#f2c88e;border-radius:6px}
+.layout,.evidence,.duo,.detail{display:grid;gap:12px;min-width:0}
+.layout{grid-template-columns: .98fr 1.15fr}
+.evidence{grid-template-rows:auto 1fr}.duo{grid-template-columns:1fr 1fr;gap:2px;background:#293946}
+section{border:1px solid var(--line);background:var(--panel);border-radius:12px;overflow:hidden;min-width:0}
+.bar{padding:10px 15px;min-height:42px}b{font-size:15px;letter-spacing:.6px}span,label,p,footer{font-size:13px;color:var(--muted)}
+button,select{font:inherit;background:#192b3c;color:#d3e3f1;border:1px solid #324658;padding:5px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
+button:hover,select:hover,button.on{border-color:var(--teal);color:var(--teal)}button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--teal);color:#07181e;font-weight:600;min-width:70px}
+input{accent-color:var(--teal);cursor:pointer;vertical-align:middle}label{cursor:pointer;white-space:nowrap}
+.scene{display:flex;flex-direction:column}#scene{position:relative;flex:1;min-height:380px;background:radial-gradient(ellipse at 50% 42%,#172e42,#07121f 78%)}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}#scene canvas:active{cursor:grabbing}
+#state,#legend,.pin,#loading,figcaption{position:absolute;z-index:1;pointer-events:none}
+#state,#loading{left:16px;top:14px;color:#94cdd0}#legend{bottom:14px;text-align:center;width:100%}
+.pin,figcaption{border-radius:5px;background:#07121fc9;padding:1px 7px;color:white;font:600 13px/1.6 system-ui}
+.pin{color:#ffbfcd;border:1px solid #bc8392}figure{position:relative;background:#050b11}figcaption{top:10px;left:10px}
+canvas{display:block;width:100%}.marking figure canvas,.marking #crop{cursor:crosshair}
+#residual{padding-block:6px;min-height:35px}#warn{color:#efbc85}
+.detail{grid-template-columns:minmax(150px,30%) 1fr;align-items:center;gap:0}
+.zoom{background:#070d15;align-self:stretch;display:flex;align-items:center;justify-content:center}#crop{max-width:210px}
+.stats{padding:10px 16px}.stats .bar,.review .bar{padding:0;min-height:24px}.lines{margin:7px 0}
+.measures{display:flex;gap:9%;border-block:1px solid var(--line);padding:6px 0;font-size:12px;color:var(--muted)}
+strong{display:block;font:600 19px/1.25 system-ui;font-variant-numeric:tabular-nums;color:#e8f1fa}#dx,.mint{color:var(--teal)}.gold{color:#ffcf61}.violet{color:#c1afff}.red{color:#ff7969}.pink{color:#ffadd6}
+p{margin:8px 0}.stats button{font-size:12px;padding:4px 9px}
+.controls,.review{margin-top:12px;padding:13px 16px}.row+.row{margin-top:11px}.row input{min-width:40px;flex:1}
+output{font:14px ui-monospace,Consolas,monospace;min-width:55px;text-align:center}#clock{min-width:106px}.actions,.opts{flex-wrap:wrap}
+footer{padding:14px 2px}
+@media(max-width:1100px){.layout{grid-template-columns:.85fr 1.15fr}.bar{padding-inline:10px}.stats{padding:10px}.lines span,#legend span{font-size:12px}}
+@media(max-width:930px){.layout{grid-template-columns:100%}#scene{height:60vw;min-height:330px;flex:none}header,.row{flex-wrap:wrap}main{width:95%}.tag{font-size:11px}.detail{grid-template-columns:31% 1fr}.row{gap:6px}}
+@media(max-width:540px){button,select{padding:5px 8px;font-size:13px}.row input{min-width:100%;order:4}.stats{padding:10px}.stats p{font-size:11px}.stats .bar b,span,label{font-size:12px}.measures{gap:6%}strong{font-size:16px}.lines{line-height:1.4}.bar{flex-wrap:wrap}.opts span{display:none}.stats button{padding:4px}.actions{gap:6px}#legend span{font-size:10px}}

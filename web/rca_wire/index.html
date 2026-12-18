@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>右冠主干 · 双视角导丝模拟</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+ <header>
+  <div class="title"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M32 8C27 2 20 6 14 10S4 23 12 29s16 5 21-1M10 15Q15 19 21 15M15 31Q21 27 20 23" stroke="#f77e77" stroke-width="4"/><path d="M32 8C27 2 20 6 14 10S4 23 12 29" stroke="#ffdc85" stroke-width="1.6"/><circle cx="12" cy="29" r="3" fill="#ffdc85"/></svg>
+   <div><h1>右冠主干 · 导丝模拟</h1><div class="sub">S1 + S2　/　双视角静态重建</div></div>
+  </div>
+  <div class="row"><span class="badge">研究演示 · 绝对定位未验证</span><button id="about">方法与误差</button></div>
+ </header>
+ <div class="workspace">
+  <section class="stage">
+   <div class="topline">
+    <div class="row"><span class="live"></span><strong>三维路径</strong><span id="engine"></span></div>
+    <div class="seg" id="camera">
+     <button data-preset="home" class="active">斜视</button><button data-preset="full">全心</button><button data-preset="s1">S1 方向</button>
+     <button data-preset="s2">S2 方向</button><button data-preset="side">侧视</button>
+    </div>
+   </div>
+   <div id="viewport">
+    <div id="scene"></div>
+    <div class="leg"><span class="vessel">血管</span><span class="strand">模拟导丝</span><span class="point">尖端</span></div>
+    <div id="startLabel" class="marker">起点</div><div id="endLabel" class="marker">终点</div>
+    <div id="tip"></div>
+    <div class="hint">拖动旋转 · 滚轮缩放 · 点击管段定位</div>
+    <div id="depthHint" hidden>虚线对应深度假设 ±20 mm</div>
+    <div id="error" hidden role="alert"></div>
+   </div>
+   <div class="switches">
+    <label><input type="checkbox" id="heart" checked>CT 心脏参考</label>
+    <label><input type="checkbox" id="depth">深度对照</label>
+    <label><input type="checkbox" id="rotate">自动旋转</label>
+    <button id="reset">复位视角</button>
+   </div>
+  </section>
+  <aside>
+    <div class="topline"><strong>原片回投</strong><button id="overlay" aria-pressed="true">隐藏叠加</button></div>
+    <div class="panes">
+     <figure><canvas id="v1" width="512" height="512" aria-label="S1 第 17 帧，右冠投影"></canvas><figcaption>S1　帧 17</figcaption><small id="mean1"></small></figure>
+     <figure><canvas id="v2" width="512" height="512" aria-label="S2 第 21 帧，右冠投影"></canvas><figcaption>S2　帧 21</figcaption><small id="mean2"></small></figure>
+    </div>
+    <div class="caption"><span class="obs">提取线</span><span class="reproj">回投线</span><span class="strand">导丝</span></div>
+  </aside>
+ </div>
+ <section class="transport">
+  <div class="stat"><span>导丝推进</span><b id="percent">0%</b><span class="mono" id="mm"></span></div>
+  <input type="range" id="progress" min="0" max="10000" value="3900" aria-label="模拟导丝推进距离">
+  <div class="controls">
+   <div class="row">
+    <button id="zero" title="回到入口">归零</button>
+    <button id="back">◀ 回撤</button>
+    <button id="play" class="primary">▶ 推进</button>
+    <button id="pause">Ⅱ 暂停</button>
+   </div>
+   <div class="row"><label>速度 <select id="speed" aria-label="播放速度"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select></label>
+    <label><input type="checkbox" id="loop">往返</label><span class="hotkey">空格 播放 / 暂停　← → 微调</span></div>
+  </div>
+ </section>
+ <footer>两段造影异步采集　·　导丝仅沿候选中心线运动　·　模型长度仅供演示　·　不可用于临床导航</footer>
+</main>
+<dialog id="details">
+ <div class="topline"><strong>这条路径是怎样得到的</strong><button id="close">关闭</button></div>
+ <div class="copy">
+  <p>在 S1 第 17 帧和 S2 第 21 帧各选取 7 个近似对应位置，沿已有分割的连通中心线提取同一主干候选。按顺序匹配曲线，计算两条投影射线的最近点，再联合优化回投距离和三维平滑度。</p>
+  <p>两张图没有心电同步。采用上一轮 S2 双轴反向候选，S1 使用同一符号假设，并估计面内平移。用 CT 心脏表面约束参考深度。分支身份和相机位姿均未独立验证。</p>
+  <table><thead><tr><th>投影</th><th>平均偏差</th><th>95 分位</th></tr></thead><tbody id="numbers"></tbody></table>
+  <p>偏差以原生像素计算，比较拟合曲线的回投点与参与拟合的中心线。改变参考深度后重新估计 S1 平移，三维位置可移动约 <b id="shift"></b> mm，同时仍保留相近的二维投影。</p>
+  <p>管径由二维掩膜宽度估算并做显示平滑。金色导丝按模型弧长沿中心线推进，尖端在两张原片同步回投。未模拟摩擦、弯曲刚度、管壁接触、心脏运动或真实器械跟踪。</p>
+ </div>
+</dialog>
+<script src="three-local.js"></script><script src="data.js"></script><script src="app.js"></script>
+</body></html>

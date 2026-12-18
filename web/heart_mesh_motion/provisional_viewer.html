@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>S7条件性动态心脏Mesh · 当前粗标注</title>
+<style>:root{color-scheme:dark;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;background:#101c27;color:#e4edf5}*{box-sizing:border-box}body{max-width:1500px;margin:auto;padding:20px}h1{font-size:25px;margin:0 0 10px}h2{font-size:18px}.warning{padding:12px 16px;background:#33332c;border-left:4px solid #ffcd70}.toolbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:14px 0}label{display:flex;gap:7px;align-items:center}button,select,input{font:inherit}button,select{padding:6px 10px;background:#233b4c;border:1px solid #6e879a;color:inherit;border-radius:5px}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}.panels{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}#scene{width:100%;height:620px;min-height:320px;background:#09131c;border:1px solid #3a5262}#xa{width:100%;height:auto;aspect-ratio:1;background:#000}table{border-collapse:collapse;width:100%}th,td{padding:7px;text-align:left;border-bottom:1px solid #3e5362}.muted{color:#adc2d3;font-size:14px}a{color:#8cdcff}#message{color:#ffcd70}button:focus-visible,select:focus-visible{outline:2px solid #70e5d2}input[type=range]{width:180px}@media(max-width:900px){.panels{grid-template-columns:1fr}#scene{height:430px}body{padding:12px}}</style>
+<style id="viewport-layout">.panels{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.panels>section{min-width:0}#scene{overflow:hidden;position:relative}#scene>canvas{display:block;position:absolute;inset:0;width:100%;height:100%}#vertexDigest{overflow-wrap:anywhere}@media(max-width:900px){.panels{grid-template-columns:minmax(0,1fr)}}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<h1>S7：使用当前粗标注的条件性动态心脏Mesh</h1>
+<div class="warning">相机固定为用户选定T8/T9/T10研究位姿。这里显示实际优化出的网格，不是预设心跳；但所有7帧均参与拟合、没有独立验证。粉色轮廓贴近黄色描线不证明心脏真实运动，单视角深度及背面仍由CT先验决定。尚非临床配准或精确心外膜。</div>
+<p id="integrity" role="status">核验实际显示材料…</p>
+<fieldset id="controls" disabled><legend>比较静态、整体移动与受限形变</legend><div class="toolbar">
+<label>模型<select id="model"><option value="static">M0 静态原心脏</option><option value="rigid_inplane">M1 平面内刚体</option><option value="ffd_inplane_radial">M2 受限FFD＋缩放</option></select></label>
+<button id="play" aria-pressed="false">播放原始7帧时间</button><label>帧<input id="frame" type="range" min="0" max="6" value="0" step="1"></label>
+<label><input id="reference" type="checkbox" checked>3D静态参考线框</label><button id="reset">重置3D观察视角</button>
+<label><input id="target" type="checkbox" checked>黄色人工粗轮廓</label><label><input id="prediction" type="checkbox" checked>粉色Mesh投影</label></div></fieldset>
+<p id="frameStatus">尚未加载，不能据此评价。</p><p id="message" role="status" aria-live="polite"></p>
+<div class="panels"><section><h2>实际优化网格｜交互观察相机，不是XA摄影相机</h2><div id="scene"></div><p class="muted">拖动旋转，滚轮缩放。灰色为静态参考；固定faces，逐帧显示导出的LPS顶点，无额外“展示形变”。</p></section>
+<section><h2>同帧原始XA＋同一网格的独立硬投影</h2><canvas id="xa" width="512" height="512"></canvas><p id="metric"></p><p class="muted">轮廓残差以原生像素计，仅表示对当前人工粗线的拟合程度，不是独立准确率。未知区域不作为全心脏背景。</p></section></div>
+<h2>本次实际结果</h2><table><thead><tr><th>模型</th><th>平均拟合残差px</th><th>最大顶点位移mm</th><th>数值显示检查</th></tr></thead><tbody id="results"></tbody></table>
+<p class="muted">仅7帧、约0.93秒名义覆盖，无ECG，不保证完整心动周期；循环播放时末帧到首帧是回放跳转，不是周期闭合。没有恢复率、患者三维TRE、EF或应变精度结论，也未完成相机敏感性实验。</p>
+<p id="vertexDigest" class="muted"></p><p><a href="report.json" target="_blank" rel="noopener">结果与限制</a> · <a href="synthetic_gate.json" target="_blank" rel="noopener">已知运动软件门控</a> · <a href="inputs_frozen.json" target="_blank" rel="noopener">冻结来源与相机</a></p>
+<script src="data.js"></script><script src="provisional_viewer.js"></script>
+<script type="module">
+import * as THREE from 'three';import {OrbitControls} from './vendor/addons/controls/OrbitControls.js';
+(async()=>{'use strict';const $=id=>document.getElementById(id),C=window.ProvisionalMotion;
+const raw=Uint8Array.from(atob(window.MOTION_B64),c=>c.charCodeAt(0)),hex=bytes=>Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join(''),digest=hex(await crypto.subtle.digest('SHA-256',raw));if(digest!==window.EXPECTED_SHA256)throw Error('显示材料哈希不一致');
+const m=JSON.parse(new TextDecoder().decode(raw));if(m.schema!=='s7_provisional_fitted_mesh_v1'||!m.case_id||m.run_id!=='series_07'||m.frame_count!==7||m.labels.clinical_validation!==false||m.labels.absolute_geometry_accepted!==false)throw Error('病例/执行状态不匹配');
+const decode=s=>new Float32Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),reference=decode(m.reference_vertices_f32);if(reference.length!==m.vertex_count*3||!reference.every(Number.isFinite))throw Error('静态顶点无效');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#09131c');const host=$('scene'),renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.append(renderer.domElement);renderer.setClearAlpha(1);
+const camera=new THREE.PerspectiveCamera(42,1,1,5000);camera.up.set(0,0,1);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+const group=new THREE.Group();scene.add(group);const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(reference.slice(),3));geometry.setIndex(m.faces.flat());geometry.computeVertexNormals();geometry.computeBoundingBox();const center=geometry.boundingBox.getCenter(new THREE.Vector3()),extent=geometry.boundingBox.getSize(new THREE.Vector3()).length();group.position.copy(center).negate();
+const heart=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:'#c75e6b',roughness:.48,metalness:0,side:THREE.DoubleSide}));group.add(heart);
+const refGeometry=geometry.clone(),wire=new THREE.Mesh(refGeometry,new THREE.MeshBasicMaterial({color:'#a7bec7',wireframe:true,transparent:true,opacity:.13}));group.add(wire);
+scene.add(new THREE.HemisphereLight('#d5e6ff','#25364b',2.0));const light=new THREE.DirectionalLight('#fff0df',3.1);light.position.set(180,-250,250);scene.add(light);const fill=new THREE.DirectionalLight('#9fc7f7',1.4);fill.position.set(-200,100,70);scene.add(fill);
+function reset(){camera.position.set(extent*.6,-extent*1.3,extent*.35);controls.target.set(0,0,0);controls.update();}reset();function resize(){const r=host.getBoundingClientRect();renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();}new ResizeObserver(resize).observe(host);resize();renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);});
+const guard=C.createFrameGuard(),cache=new Map();let rawImage=null,outline=null,timer=null,startTime=null,playing=false;
+function image(url){if(!cache.has(url))cache.set(url,new Promise((resolve,reject)=>{const a=new Image();a.onload=()=>resolve(a);a.onerror=()=>reject(Error('帧图像加载失败'));a.src=url;}));return cache.get(url);}
+function draw(){if(!guard.shown||!rawImage)return;const ctx=$('xa').getContext('2d');ctx.clearRect(0,0,512,512);ctx.drawImage(rawImage,0,0);if($('prediction').checked&&outline)ctx.drawImage(outline,0,0);if($('target').checked){ctx.strokeStyle='#ffce55';ctx.lineWidth=1.5;for(const a of m.observations[guard.shown.frame].arcs){ctx.beginPath();a.xy_px.forEach((p,i)=>i?ctx.lineTo(p[0]+.5,p[1]+.5):ctx.moveTo(p[0]+.5,p[1]+.5));ctx.stroke();}}}
+function stop(){clearInterval(timer);timer=null;playing=false;$('play').textContent='播放原始7帧时间';$('play').setAttribute('aria-pressed','false');}
+async function show(name,index){
+ const request=guard.request(name,index);$('frameStatus').textContent='加载中：'+name+'／帧'+index+'；暂保留上一实际画面';
+ try{
+  const model=m.models[name],vertices=C.modelFrame(m,name,index),[a,b]=await Promise.all([image(m.frames[index]),image(model.outlines[index])]);
+  if(a.naturalWidth!==512||a.naturalHeight!==512||b.naturalWidth!==512||b.naturalHeight!==512)throw Error('原生图像尺寸不匹配');
+  const vertexHash=hex(await crypto.subtle.digest('SHA-256',vertices));if(!guard.accept(request))return;
+  geometry.attributes.position.array.set(vertices);geometry.attributes.position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  rawImage=a;outline=b;$('model').value=name;$('frame').value=index;draw();const metric=model.metrics[index];
+  $('frameStatus').textContent='实际显示 '+name+'／S7帧'+index+' · '+(m.frame_times_ms[index]/1000).toFixed(3)+'s · CT相机固定';
+  $('metric').textContent='当前粗轮廓拟合残差：'+(metric.mean_distance_px===null?'不可评价':metric.mean_distance_px.toFixed(2)+' px')+'；'+model.frame_status[index];
+  $('vertexDigest').textContent='当前实际上传3D顶点SHA256：'+vertexHash;
+  const touched=Object.entries(model.bound_hits||{}).filter(([key,frames])=>key.endsWith('_frames')&&frames.includes(index)).map(([key])=>key.replace('_frames',''));
+  const warnings=[];if(touched.length)warnings.push('参数触及边界：'+touched.join('、')+'；需要敏感性复核，不能解释为可靠心动幅度。');
+  const baseline=m.models.static.metrics[index].mean_distance_px;if(name!=='static'&&metric.mean_distance_px!==null&&baseline!==null&&metric.mean_distance_px>=baseline)warnings.push('本帧残差未优于静态基线；仅作失败/退化诊断。');
+  $('message').textContent=warnings.join(' ');
+ }catch(e){if(!guard.isCurrent(request))return;stop();$('message').textContent=e.message+'；没有用别的帧顶替。';if(guard.shown){$('model').value=guard.shown.model;$('frame').value=guard.shown.frame;$('frameStatus').textContent='加载失败，仍显示上一次已核验帧'+guard.shown.frame;}}
+}
+for(const name of Object.keys(m.models)){if(!m.models[name].available)$('model').querySelector('option[value="'+name+'"]').disabled=true;}
+$('model').addEventListener('change',()=>{stop();show($('model').value,Number($('frame').value));});$('frame').addEventListener('input',()=>{stop();show($('model').value,Number($('frame').value));});
+$('play').addEventListener('click',()=>{if(playing){stop();return;}if(!guard.shown)return;playing=true;const nominal=m.frame_times_ms.at(-1)+m.frame_durations_ms.at(-1);startTime=performance.now()-m.frame_times_ms[guard.shown.frame];$('play').textContent='暂停';$('play').setAttribute('aria-pressed','true');timer=setInterval(()=>{const i=C.frameAtTime(m.frame_times_ms,(performance.now()-startTime)%nominal);if(i!==Number($('frame').value)){ $('frame').value=i;show($('model').value,i);}},30);});
+$('reference').addEventListener('change',()=>{wire.visible=$('reference').checked;});$('reset').addEventListener('click',reset);$('target').addEventListener('change',draw);$('prediction').addEventListener('change',draw);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+for(const r of m.summary.models){const tr=document.createElement('tr');for(const s of [r.model,r.mean_native_provisional_residual_px===null?'不可评价':r.mean_native_provisional_residual_px.toFixed(2),r.max_displacement_mm.toFixed(2),r.display_available?'可显示（不等于解剖验证）':'拒绝显示']){const td=document.createElement('td');td.textContent=s;tr.append(td);}$('results').append(tr);}
+$('integrity').textContent='材料SHA256核验通过；7帧均为当前粗标注开发展示，没有独立留出或真实三维真值。';$('controls').disabled=false;
+const baseline=m.summary.models.find(r=>r.model==='static').mean_native_provisional_residual_px;
+const initial=['ffd_inplane_radial','rigid_inplane'].find(name=>{const r=m.summary.models.find(v=>v.model===name);return r.display_available&&!r.touches_parameter_bound&&r.mean_native_provisional_residual_px!==null&&r.mean_native_provisional_residual_px<baseline;})||'static';await show(initial,0);
+})().catch(e=>{document.getElementById('integrity').textContent='加载未通过：'+e.message;document.getElementById('controls').disabled=true;});
+</script></body></html>

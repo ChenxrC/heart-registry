@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>全心运动 · DR × XA</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 25h11l5-14 7 26 5-12h12"/><circle cx="24" cy="24" r="21" opacity=".28"/></svg>
+ <div><small>CT　/　DR　/　XA</small><h1>全心运动与右冠配准</h1></div></div>
+ <div class="notice">研究演示　·　分次采集，未验证心电同步</div>
+</header>
+<nav aria-label="运动模式">
+ <button data-mode="joint" class="on">DR + XA 联合</button>
+ <button data-mode="xa">仅 XA 驱动</button>
+ <button data-mode="static">静态网格</button>
+ <button data-mode="s7">S7 原片复核</button>
+ <span id="scope"></span>
+</nav>
+<div class="layout">
+<section class="scene">
+ <div class="bar"><b id="model">三维全心</b><div class="buttons"><button id="reset">全心</button><button id="front">正位</button><button id="focus">右冠近景</button></div></div>
+ <div id="scene">
+  <div id="loading">正在载入本地模型…</div>
+  <div class="metric"><small>网格位移 RMS</small><div><strong id="rms">—</strong> 模型毫米</div></div>
+  <span id="a" class="pin" hidden>A</span><span id="b" class="pin" hidden>B</span>
+  <div id="legend"><div id="scale">0 <i></i> ≥ 10 mm</div><span id="wireKey">● 右冠　<i>● 模拟导丝</i></span></div>
+ </div>
+ <div class="bar opts">
+  <label><input type="checkbox" checked id="heat"> 位移着色</label>
+  <label><input type="checkbox" id="net"> 网格线</label>
+  <label><input type="checkbox" checked id="vessels"> 右冠与导丝</label>
+  <span>拖动旋转 · 滚轮缩放</span>
+ </div>
+</section>
+<aside>
+ <section class="views">
+  <div class="bar"><b id="sourceTitle">双视角造影</b>
+   <div class="buttons"><label><input type="checkbox" checked id="project"> 回投</label><label><input type="checkbox" checked id="outline"> 轮廓</label></div>
+  </div>
+  <div class="pair" id="pair">
+   <figure><canvas id="v0" width="512" height="512"></canvas><figcaption id="f0"></figcaption></figure>
+   <figure><canvas id="v1" width="512" height="512"></canvas><figcaption id="f1"></figcaption></figure>
+  </div>
+  <div class="bar foot"><span id="residual"></span><span id="warning"></span></div>
+ </section>
+ <section class="compare">
+  <figure><canvas id="wide" width="512" height="512"></canvas><figcaption id="caption"></figcaption></figure>
+  <div class="desc">
+   <b id="source"></b>
+   <p id="detail"></p>
+   <div class="keys"><span class="green">━ 网格回投</span>　<span class="gold" id="label"></span></div>
+   <canvas id="plot" width="590" height="152" aria-label="七帧网格均方根位移"></canvas>
+   <div id="plotKey">网格位移　·　7 个关键帧</div>
+  </div>
+ </section>
+</aside>
+</div>
+<section class="controls">
+ <div class="row">
+  <button id="play" class="primary">暂停</button><button id="prev" aria-label="上一帧">‹</button>
+  <button id="next" aria-label="下一帧">›</button>
+  <input type="range" min="18" max="24" step=".01" value="21" id="time" aria-label="播放时间">
+  <output id="readout"></output>
+  <select id="speed" aria-label="播放速度"><option value=".2">0.2×</option><option value=".4" selected>0.4×</option><option value=".7">0.7×</option><option value="1">1×</option></select>
+ </div>
+ <div class="row" id="wireRow">
+  <select id="route" aria-label="导丝路径"><option value="">右冠主干　18–24</option><option value="A">侧支 A　22–23</option><option value="B">侧支 B　20–22</option></select>
+  <button id="wire">自动进退</button>
+  <input type="range" min="0" max="1000" value="560" id="depth" aria-label="导丝进度"><output id="percent"></output>
+  <button id="hold">全部暂停</button>
+ </div>
+</section>
+<details>
+ <summary>模型依据与留帧比较</summary>
+ <div class="notes">
+ <div><b>联合驱动</b>
+ <p>以 S7 七帧拟合网格的均值为共同基准，用其主要形变分量约束全心，再用 S1、S2 的右冠运动和 S1 候选弧线估计每帧位移。S7 与右冠造影独立采集，未按帧号对齐。</p>
+ <p>仅 XA 驱动保留相同基准和局部约束，去掉 S7 动态分量。切换模式可在相同时间和视角比较。S7 原片复核单独使用早期拟合结果，七帧的局部形变参数均曾触及上限。</p></div>
+ <div><b>内部五帧逐一留出 · px</b>
+ <table><thead><tr><th>驱动</th><th>S1 近右冠</th><th>S2 近右冠</th><th>弧线横移</th></tr></thead><tbody id="numbers"></tbody></table>
+ <p>比较网格投影运动与血管、弧线运动的差异。上游仍共享原序列，数值不代表独立定位精度。联合结果在 S1 近右冠略差，S2 略好。</p></div>
+ </div>
+</details>
+<footer>帧号从 0 开始。原片和回投使用整数帧，三维模型按时间插值并往返播放。右冠采用 S1 与 S2 相差 4 帧的候选配对。颜色表示相对平均网格的位移大小。血管始终绘于前景，不能据此判断前后遮挡。局部软约束允许血管与心脏表面滑动，导丝仅沿中心线模拟。未验证绝对位置、应变或器械力学，不用于临床导航。</footer>
+</main>
+<script src="three-local.js"></script><script src="fusion.js"></script><script src="app.js"></script>
+</body></html>

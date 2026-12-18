@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'">
+<title>心脏轮廓 · 双视角静态复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10151c;color:#e2e8ef;font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1280px;margin:0 auto;padding:18px}h1{font-size:21px;letter-spacing:.5px;margin:0}h2{margin:0;font-size:16px}
+header,nav,.bar,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}
+small,.muted{font-size:13px;color:#aab9c9}strong{color:#f4c67b}p{margin:6px 0}
+nav{padding:12px 0;border-top:1px solid #34404f;margin-top:14px;gap:12px 18px}
+select,button{font:inherit;background:#263443;color:inherit;border:1px solid #48586a;border-radius:6px;padding:6px 9px;cursor:pointer;max-width:100%}
+label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;flex-wrap:wrap}input{accent-color:#5fdccb}
+button:hover,select:hover{background:#34485a}button[aria-pressed=true],button.primary{background:#a3eadf;color:#102821;border-color:transparent}
+button:disabled{opacity:.48;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+article{background:#19222c;border-radius:10px;overflow:hidden;min-width:0}.bar{padding:10px 13px;justify-content:space-between}
+.plate{background:#070a0e;display:grid;place-items:center} canvas{width:min(100%,512px);height:auto;aspect-ratio:1;display:block}
+.info{padding:10px 13px;font-variant-numeric:tabular-nums}.legend{margin:12px 0;gap:8px 18px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+details{border-top:1px solid #34404f;padding:10px 0}summary{cursor:pointer}#note{color:#f6d490}
+table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}td,th{border-bottom:1px solid #303d49;text-align:right;padding:7px}td:first-child,th:first-child{text-align:left}
+tr.active{background:#1e3740}.bad{color:#ffbcad}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:10px}
+@media(max-width:780px){main{padding:10px}.grid{grid-template-columns:1fr}td,th{padding:5px 2px;font-size:12px}.bar{padding:9px}h1{font-size:18px}}
+</style>
+<main>
+<header><h1>心脏轮廓 · 双视角静态复核</h1><strong>研究候选　几何未验收</strong></header>
+<p class="muted">同一份 CT 心脏网格　/　原生 512 × 512　/　帧号从 0 开始　/　两段影像未同步</p>
+<nav>
+<label>S2 角度方向<select id="axis"><option value="old">原方向 − / ＋</option><option value="primary_flip">主轴反向 ＋ / ＋</option><option value="secondary_flip">副轴反向 − / −</option><option value="both_flip">双轴反向 ＋ / −</option></select></label>
+<label>心脏位姿<select id="fit"><option value="before">仅骨性定位</option><option value="only7">仅 S7 校正</option><option value="0.25">联合 · S2 权重 0.25</option><option value="1.0">联合 · S2 权重 1</option></select></label>
+<label><input type="checkbox" checked id="model">CT 心缘</label>
+<label><input type="checkbox" checked id="observed">S7 描边 / 筛查线</label>
+<label><input type="checkbox" checked id="vessel">自动血管中心线</label>
+<label><input type="checkbox" id="bone">S2 椎体</label>
+<label><input type="checkbox" id="auto">S2 边缘点</label>
+<button id="raw">只看原片</button>
+</nav>
+<div class="grid">
+<article>
+<div class="bar"><select aria-label="左侧序列" id="series"><option value="7">S7 · 心缘参考</option><option value="1">S1 · 左侧边缘筛查</option><option value="6">S6 · 右侧边缘筛查</option></select><label>帧<select id="lf"></select></label></div>
+<div class="plate"><canvas id="left" width="512" height="512" aria-label="参考序列原片与轮廓"></canvas></div>
+<div class="info" id="lm"></div>
+</article>
+<article>
+<div class="bar"><h2>S2 · 骨缘定位帧 21</h2><label>帧<select id="rf"></select></label></div>
+<div class="plate"><canvas id="right" width="512" height="512" aria-label="S2 原片、投影与心缘标记"></canvas></div>
+<div class="info" id="rm"></div>
+</article>
+</div>
+<div class="legend" id="legend"></div>
+<p id="note" aria-live="polite"></p>
+<details open>
+<summary>角度方向对照　·　仅骨性定位</summary>
+<table><thead><tr><th>角度约定</th><th>R1 检查</th><th>R2 拟合</th><th>R3 检查</th><th>血管入内</th></tr></thead><tbody id="metrics"></tbody></table>
+<p class="muted">骨缘距离单位为 px。血管入内表示自动提取的中心线像素落入心脏投影的比例。两项检查指向不同候选，不能用单项数值确认方向。</p>
+</details>
+<details open>
+<summary>补充 S2 第 21 帧心缘</summary>
+<p>开始后只显示原片与新描边。在右图逐点点击确实可见的连续心缘。遮挡处另起一段。看不清时可保留空白。切换帧时会退出描边，当前页面内保留草稿。</p>
+<div class="toolbar"><button id="mark" aria-pressed="false">开始描边</button><button id="next">另起一段</button><button id="undo">撤销一点</button><span id="count"></span>
+<label><input type="checkbox" id="verify">确认所画弧段可见</label><button class="primary" id="save" disabled>导出 S2 描边</button></div>
+<p class="muted">至少 12 个间隔约 2 px 的采样点。导出后可交给配准脚本复算。刷新会清空未导出草稿。</p>
+</details>
+<p class="muted">原片仅从本地病例目录读取。请保留目录结构，不要公开分享。自动边缘包含骨骼、膈肌等干扰，未验证为心缘。S1 与 S6 只做局部边缘筛查。</p>
+</main>
+<script src="data.js"></script>
+<script>
+'use strict';
+const d=window.STATIC_PAIR, el=id=>document.getElementById(id), val=id=>el(id).value, on=id=>el(id).checked;
+const C={model:'#54ffff',observed:'#ffb755',vessel:'#62f18d',bone:'#c291ff',auto:'#ff6f9f',manual:'#ffe34b'};
+const keys={model:'CT 心缘',observed:'原描边 / 筛查线',vessel:'自动中心线',bone:'CT 椎体',auto:'S2 边缘点',manual:'新描边'};
+for(const k of Object.keys(keys)){
+ const span=document.createElement('span'),i=document.createElement('i');i.className='dot';i.style.backgroundColor=C[k];
+ span.append(i,keys[k]);el('legend').append(span);
+}
+let marking=false,raw=false,serial=0,arcs=[[]],ready=false,images=[];
+const f=v=>v==null?'—':v.toFixed(2);
+function fill(id,i,active){
+ const select=el(id);select.replaceChildren(...d.series[i].map(j=>new Option(String(j),j)));select.value=String(active);
+}
+fill('lf',7,0);fill('rf',2,21);
+function load(i,j){
+ const image=new Image();image.src='series_0'+i+'_frame_'+String(j).padStart(4,'0')+'.png';
+ return image.decode().then(()=>image);
+}
+function pixels(c,points,color,size=1.8){
+ c.fillStyle=color;for(const [x,y] of points)c.fillRect(x+.5-size/2,y+.5-size/2,size,size);
+}
+function line(c,points,color){
+ c.strokeStyle=color;c.lineWidth=2;c.beginPath();for(const [x,y] of points)c.lineTo(x+.5,y+.5);c.stroke();
+}
+function table(){
+ const tbody=el('metrics');tbody.replaceChildren();
+ for(const opt of el('axis').options){
+  const k=opt.value,row=tbody.insertRow();if(k===val('axis'))row.className='active';
+  for(const item of [opt.text.split(' ')[0],...d.bones[k].map(f),f(d.results[k].pre.vessel?.inside_pct)+'%'])row.insertCell().textContent=item;
+ }
+}
+function draw(){
+ if(!ready)return;
+ const a=el('left').getContext('2d'),b=el('right').getContext('2d');
+ const i=+val('series'),j=+val('lf'),k=val('axis'),fit=val('fit'),anchor=+val('rf')===21;
+ a.drawImage(images[0],0,0);b.drawImage(images[1],0,0);
+ const layer=d.layers[k],stats=d.results[k],joint=layer.joint[fit];
+ const stat=fit==='before'?stats.pre:fit==='only7'?stats.only7:stats.joint[fit];
+ if(!raw&&!marking){
+  if(i===7){
+   if(on('model'))pixels(a,joint?joint.s7:fit==='before'?d.s7_base:d.s7_only,C.model,2.2);
+   if(on('observed'))for(const arc of d.s7_arcs[j])line(a,arc,C.observed);
+  }else if(on('observed')&&j===0)line(a,d.screen.find(s=>s.series===i).probe_xy,C.observed);
+  if(anchor){
+   if(on('bone')){
+    for(const edge of layer.bone)pixels(b,edge,C.bone);
+    for(const arc of d.bone_arcs)line(b,arc,C.observed);
+   }
+   if(on('model'))pixels(b,joint?joint.s2:layer[fit],C.model,2.2);
+   if(on('vessel'))pixels(b,d.center,C.vessel,1.6);
+   if(on('auto'))pixels(b,layer.points,C.auto,3);
+  }
+ }
+ if(!raw&&anchor)for(const arc of arcs){line(b,arc,C.manual);pixels(b,arc,C.manual,5)}
+ el('lm').textContent=i===7?'S7 全部 7 帧 · 描边到模型均距 '+f(stat?.s7?.mean_px)+' px':
+  j===0?'橙线为目视选取的图像边缘候选，未参与拟合。':'仅展示原片，未套用第 0 帧的筛查线。';
+ el('rm').textContent=anchor?'S2 边缘点均距 '+f(stat?.s2?.mean_px)+' px　·　血管入内 '+f(stat?.vessel?.inside_pct)+'%':'仅展示原片，其他帧不能直接套用第 21 帧位姿。';
+ el('note').textContent=marking?'正在标记 S2 第 21 帧。模型辅助线已隐藏。':raw?'原片模式，所有叠加已隐藏。':
+  d.mode==='manual_open_arcs'?'本次 S2 使用导入的可见弧段。':'S2 使用自动候选。不同方向采用不同的邻近边缘点，均距只适合在同一方向内比较。';
+ table();
+}
+async function reload(){
+ const token=++serial;ready=false;
+ for(const id of ['left','right'])el(id).getContext('2d').clearRect(0,0,512,512);
+ try{
+  const next=await Promise.all([load(val('series'),val('lf')),load(2,val('rf'))]);
+  if(token!==serial)return;images=next;ready=true;draw();
+ }catch{if(token===serial)el('note').textContent='无法读取本地原片，请检查目录结构。'}
+}
+function update(){
+ const complete=arcs.filter(p=>p.length),total=complete.flat().length;
+ const n=complete.reduce((sum,arc)=>sum+Math.ceil((1+arc.slice(1).reduce((s,[x,y],i)=>s+Math.ceil(Math.hypot(x-arc[i][0],y-arc[i][1])),0))/2),0);
+ el('count').textContent=complete.length+' 段 · '+total+' 点';el('undo').disabled=!total;
+ el('next').disabled=!marking||arcs.at(-1).length<2;
+ el('save').disabled=!on('verify')||n<12||complete.some(a=>a.length<2);
+ el('mark').textContent=marking?'结束描边':'开始描边';el('mark').setAttribute('aria-pressed',String(marking));
+ el('right').style.cursor=marking?'crosshair':'default';
+ el('raw').textContent=raw?'恢复叠加':'只看原片';
+}
+el('series').onchange=()=>{fill('lf',val('series'),0);reload()};
+el('lf').onchange=reload;
+el('rf').onchange=()=>{marking=false;update();reload()};
+for(const id of ['fit','axis','model','observed','vessel','bone','auto'])el(id).onchange=()=>{raw=false;update();draw()};
+el('raw').onclick=()=>{raw=!raw;marking=false;update();draw()};
+el('mark').onclick=()=>{marking=!marking;raw=false;el('rf').value='21';update();reload()};
+el('right').onclick=e=>{
+ if(!ready||!marking||val('rf')!=='21')return;
+ const r=e.target.getBoundingClientRect(),p=[(e.clientX-r.left)/r.width*512-.5,(e.clientY-r.top)/r.height*512-.5].map(v=>Math.round(v*10)/10);
+ if(p.some(x=>x<=0||x>=511))return;
+ const prev=arcs.at(-1).at(-1);if(prev&&Math.hypot(p[0]-prev[0],p[1]-prev[1])<1)return;
+ arcs.at(-1).push(p);el('verify').checked=false;update();draw();
+};
+el('next').onclick=()=>{arcs.push([]);update()};
+el('undo').onclick=()=>{while(arcs.length>1&&!arcs.at(-1).length)arcs.pop();arcs.at(-1).pop();el('verify').checked=false;update();draw()};
+el('verify').onchange=update;
+el('save').onclick=()=>{
+ if(el('save').disabled)return;
+ const data={schema:'s2_open_arcs_v1',run:'series_02',frame:21,size:[512,512],sha256:d.frame_hashes['2-21'],
+  confirmed_visible:true,geometry_accepted:false,independent_blinded_truth:false,arcs:arcs.filter(a=>a.length)};
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+ link.download='s2_frame21_open_arcs.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+};
+update();reload();
+</script></html>

@@ -1,0 +1,15 @@
+*{box-sizing:border-box}body{margin:0;background:#090f18;color:#e7f0fb;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color-scheme:dark}
+main{width:min(1260px,96%);margin:16px auto 24px}header,.actions,nav,.tools,.group,.bar,.decision,.bottom,.guide,.memo{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.tools,.decision,.bottom{justify-content:space-between}h1{font-size:24px;margin:0;letter-spacing:.04em}.kicker{font-size:11px;letter-spacing:2px;color:#71e4cb}
+button,input{font:inherit}button{padding:6px 14px;border:1px solid #334759;color:#dae5f5;border-radius:7px;background:#152231;cursor:pointer}
+button:hover:not(:disabled),button:focus-visible{border-color:#71e4cb}button:disabled{opacity:.43;cursor:default}button[aria-pressed=true]{color:#88f5db;background:#113533;border-color:#46c9b2}
+.primary{background:#79e6cf;color:#12302d;font-weight:700}.group{gap:6px}input{accent-color:#53cabb}nav{margin:14px 0 9px}nav button.done::after{content:"  ✓";color:#7ce3ce}
+.guide{background:#101f2f;padding:9px 14px;border-radius:7px;gap:15px}.guide strong{color:#7ce3ce}span,label,summary,footer,p{color:#aebfd1;font-size:13px}#instruction{color:#dce5ef}
+.tools{margin:9px 0}.tools label{color:#ffce89;cursor:pointer;margin-right:8px}#pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+article,.decision{border-radius:11px;border:1px solid #27394b;background:#101d2b;overflow:hidden;min-width:0}
+canvas{width:100%;display:block;cursor:crosshair;touch-action:manipulation}canvas.locked{cursor:default}
+.bar{padding:6px 12px}.bar span{margin-right:auto}.bar button{padding:2px 10px;font-size:13px}.state{color:#86e5d4}#pair .browsing{color:#ffd184}
+.decision{padding:11px 14px;margin:10px 0}.decision span{margin-left:10px;color:#8edbcf}#next{color:#99efdb}
+.memo{padding:2px 0}.memo input{min-width:150px;flex:1;padding:5px 10px;background:#0c1621;color:#e3f5f5;border:1px solid #304258;border-radius:6px}
+.bottom{margin:5px 0}.bottom button{font-size:12px;padding:3px 9px}details{padding:6px 0}summary{cursor:pointer;color:#70d9c6}footer{font-size:12px}p{margin:6px 0}
+@media(max-width:850px){#pair{grid-template-columns:1fr}nav{gap:4px}button{padding:5px 8px;font-size:13px}.guide{gap:4px}.actions{gap:5px}.guide,.decision{padding:8px}h1{font-size:19px}.state,.xy{font-size:12px}.bar{gap:5px;padding:6px 8px}.tools{gap:6px}#count{font-size:11px}}

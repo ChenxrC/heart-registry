@@ -33,3 +33,15 @@ checkpoints/
 .env
 .env.*
 !.env.example
+tmp/
+*.local.json
+*rca_profile*.json
+rca_bifurcation_review*.json
+review_original.json
+*.npz
+*.npy
+*.mha
+*.mhd
+*.dicom
+*.webm
+node_modules/

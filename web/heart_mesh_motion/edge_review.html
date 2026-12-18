@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>S7可见心缘时序复核 · T8/T9/T10固定研究位姿</title>
+<style>
+:root{color-scheme:dark;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;background:#101b25;color:#e4edf5}*{box-sizing:border-box}body{max-width:1480px;padding:20px;margin:auto}h1{font-size:24px;margin:0 0 8px}h2{font-size:19px;margin:12px 0}p{margin:8px 0}.warning{border-left:4px solid #ffd166;background:#2d3134;padding:12px 16px}.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0}label{display:flex;gap:7px;align-items:center;flex-wrap:wrap}button,select,input,textarea{font:inherit}button,select,input[type=text],textarea{background:#203343;color:inherit;border:1px solid #617b90;border-radius:5px;padding:7px 10px}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #7fe6d6;outline-offset:2px}.images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}canvas{display:block;background:#000;width:100%;height:auto;aspect-ratio:1;touch-action:none;cursor:crosshair}figure{margin:0;min-width:0}figcaption{padding:5px 0;color:#b7cddd}fieldset{border:1px solid #425968;border-radius:7px;margin:14px 0;min-width:0}textarea{width:100%;min-height:65px}input[type=range]{width:150px}#message{min-height:28px;color:#ffd166}#frameStatus,#draftStatus,#exportStatus{color:#bfd4e3}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:6px;border-bottom:1px solid #405564}.tableWrap{overflow:auto}.muted{color:#abc0d0;font-size:14px}a{color:#8cddff}[hidden]{display:none!important}@media(max-width:800px){.images{grid-template-columns:1fr}body{padding:12px}}
+</style></head><body>
+<h1>S7可见心缘时序复核：固定用户选定T8/T9/T10位姿</h1>
+<p>不用重画椎骨或血管。只记录原始XA中确实可见的局部心缘，供后续可微动态心脏拟合使用。</p>
+<div class="warning">本页的CT心脏模型保持静态；播放的是原始XA，不是已重建的心跳。T8/T9/T10为用户选定的研究对应，非临床验收。7帧无ECG，不保证覆盖完整心动周期；未知、遮挡和黑边不能补成心缘。</div>
+<p id="materialStatus" role="status">正在核对实际显示材料…</p>
+<fieldset id="navigation" disabled><legend>1. 查看原始时序</legend><div class="toolbar">
+<label>复核人 <input id="reviewer" type="text" placeholder="姓名或研究代号" autocomplete="off"></label>
+<label>帧 <select id="frame"></select></label><button id="play" aria-pressed="false">播放原始XA（模型静态）</button>
+<label><input id="model" type="checkbox">显示固定CT模型轮廓（参考，不照抄）</label>
+<label><input id="proposal" type="checkbox">显示原图梯度建议（非心脏分割）</label></div>
+<p id="frameStatus">尚未完成图像加载，禁止落笔。</p></fieldset>
+<div class="images"><figure><figcaption>原始S7：点击描心缘；Shift＋点击只移动放大窗</figcaption><canvas id="full" width="512" height="512" aria-label="原始S7图像，逐点描心缘"></canvas></figure>
+<figure><figcaption>同一帧局部放大：与左图使用同一原生坐标</figcaption><canvas id="zoom" width="512" height="512" aria-label="同帧心缘局部放大"></canvas></figure></div>
+<div class="toolbar"><label>放大中心X <input id="centerX" type="range" min="0" max="511" value="245"></label><label>Y <input id="centerY" type="range" min="0" max="511" value="313"></label><label>窗口 <select id="window"><option>128</option><option selected>192</option><option>256</option></select></label></div>
+<fieldset id="editing" disabled><legend>2. 描可见弧段，并指定心内侧</legend>
+<div class="toolbar"><label>点击用途 <select id="mode"><option value="arc">描心缘点</option><option value="side">指定当前段心内侧一点</option><option value="exclude">画排除区（可选）</option></select></label>
+<label>当前弧段 <select id="arc"></select></label><button id="newArc">另起一段（不跨遮挡连接）</button><button id="undo">撤销末点</button><button id="finishExclusion">完成排除区</button><button id="clear">清空当前草稿</button></div>
+<p class="muted">每段心缘至少两点；再切到“心内侧一点”，在整段心缘的心脏一侧点一下。它只确定局部内外方向，不是三维材料点。排除区可标导管、肋骨、膈肌等不确定部分，不当成背景。</p>
+<p id="draftStatus"></p><div class="toolbar"><label>可见性 <select id="state"><option value="">尚未复核</option><option value="visible_confirmed">确实为可见心缘</option><option value="uncertain">边缘或范围不确定</option><option value="not_visible">看不清／无法描边</option></select></label>
+<label><input id="confirmed" type="checkbox">我已核对当前原始XA，这些弧段确为可见心缘</label></div>
+<label for="note">备注（例如遮挡、横膈干扰、无法辨认）</label><textarea id="note"></textarea>
+<div class="toolbar"><button id="save">保存当前帧</button><button id="discard">放弃未保存草稿</button></div></fieldset>
+<p id="message" role="status" aria-live="polite"></p><p id="summary">已保存0/7帧。</p>
+<div class="tableWrap"><table><thead><tr><th>原始帧</th><th>相对时间</th><th>可见性</th><th>弧段／点数</th><th>排除区</th></tr></thead><tbody id="rows"></tbody></table></div>
+<fieldset id="exporting" disabled><legend>3. 导出／续审</legend><p>可先完成0、3、6帧，每帧1～2段清楚心缘即可；看不清就如实记录。不要凑齐整圈或7帧。</p><div class="toolbar">
+<button id="export">导出心缘JSON</button><button id="ack" disabled>已确认JSON文件已保存</button><label>空白页导入续审 <input id="resume" type="file" accept=".json,application/json"></label></div><p id="exportStatus">记录仅在本页内存中，关闭前请下载。</p></fieldset>
+<p class="muted">CT轮廓为粉色，原图梯度建议为绿色，实际草稿为黄色，心内侧点/方向为青色。所有目标弧段初始为空；自动建议不会被复制为目标。记录按建议辅助意见保存，不是独立盲态真值，也不自动启动形变拟合。</p>
+<p><a href="instructions.md" target="_blank" rel="noopener">操作说明</a> · <a href="selection.json" target="_blank" rel="noopener">用户选定位姿记录</a> · <a href="report.json" target="_blank" rel="noopener">来源与当前状态</a></p>
+<script src="data.js"></script><script src="shared_core.js" integrity="__SHARED_SRI__" crossorigin="anonymous"></script><script src="edge_review.js" integrity="__HEART_SRI__" crossorigin="anonymous"></script>
+<script>
+(async function(){'use strict';const $=id=>document.getElementById(id),C=window.HeartEdgeReview;
+const raw=Uint8Array.from(atob(window.HEART_EDGE_B64),c=>c.charCodeAt(0)),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!==window.EXPECTED_SHA256)throw Error('材料SHA256不一致，禁止标注');
+const m=JSON.parse(new TextDecoder().decode(raw));m.display_material_sha256=hash;const editor=C.createEditor(m),guard=C.createExportGuard(),cache=new Map();let image=null,modelImage=null,timer=null;
+const stateName={visible_confirmed:'可见且已核对',uncertain:'不确定',not_visible:'看不清'};
+function warning(text){$('message').textContent=text;}
+function error(e){warning(e.message||String(e));}
+function act(fn){try{fn();}catch(e){error(e);}}
+function stop(){if(timer!==null)clearInterval(timer);timer=null;editor.setPlaying(false);$('play').textContent='播放原始XA（模型静态）';$('play').setAttribute('aria-pressed','false');refresh();}
+function viewFor(id){if(id==='full')return {x:0,y:0,width:512,height:512};const size=Number($('window').value);return {x:Math.max(0,Math.min(512-size,Number($('centerX').value)-size/2)),y:Math.max(0,Math.min(512-size,Number($('centerY').value)-size/2)),width:size,height:size};}
+function draw(){for(const id of ['full','zoom']){const canvas=$(id),ctx=canvas.getContext('2d'),v=viewFor(id),to=p=>[(p[0]+.5-v.x)*512/v.width,(p[1]+.5-v.y)*512/v.height];ctx.fillStyle='#000';ctx.fillRect(0,0,512,512);if(!image)continue;ctx.imageSmoothingEnabled=false;ctx.drawImage(image,v.x,v.y,v.width,v.height,0,0,512,512);if($('model').checked&&modelImage)ctx.drawImage(modelImage,v.x,v.y,v.width,v.height,0,0,512,512);
+ if($('proposal').checked){ctx.fillStyle='#36e99b';for(const p of m.frames[editor.currentFrame].proposal.points_xy_px){const q=to(p);ctx.fillRect(q[0]-1,q[1]-1,2,2);}}
+ const d=editor.draft;function line(points,color,closed=false,fill=false){if(!points.length)return;ctx.beginPath();points.forEach((p,i)=>{const q=to(p);i?ctx.lineTo(...q):ctx.moveTo(...q);});if(closed)ctx.closePath();if(fill){ctx.fillStyle='rgba(255,95,75,.18)';ctx.fill();}ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();}
+ for(const p of d.excluded_polygons_xy_px)line(p,'#ff856f',true,true);line(d.pending_polygon,'#ff856f');
+ d.arcs.forEach((a,i)=>{line(a.xy_px,i===d.selected_arc?'#ffd166':'#ffe8ad');ctx.fillStyle='#ffd166';for(const p of a.xy_px){const q=to(p);ctx.beginPath();ctx.arc(...q,2,0,Math.PI*2);ctx.fill();}if(a.inward_side_point_xy_px){const p=to(a.inward_side_point_xy_px);ctx.fillStyle='#60eadc';ctx.beginPath();ctx.arc(...p,4,0,Math.PI*2);ctx.fill();try{const normals=C.inwardNormals(a.xy_px,a.inward_side_point_xy_px);normals.forEach((n,j)=>{const a0=a.xy_px[j],b=a.xy_px[j+1],mid=[(a0[0]+b[0])/2,(a0[1]+b[1])/2];line([mid,[mid[0]+n[0]*7,mid[1]+n[1]*7]],'#60eadc');});}catch{}}});}}
+function populateSaved(){const o=editor.savedCurrent;$('state').value=o?.review_state||'';$('confirmed').checked=o?.visible_heart_edge_confirmed||false;$('note').value=o?.note||'';}
+function refresh(){const ready=editor.loadedFrame===editor.currentFrame;$('editing').disabled=!ready||editor.playing;const d=editor.draft,observations=editor.observations;$('arc').replaceChildren();d.arcs.forEach((a,i)=>{const option=document.createElement('option');option.value=i;option.textContent='第'+(i+1)+'段（'+a.xy_px.length+'点）';$('arc').append(option);});if(d.arcs.length)$('arc').value=d.selected_arc;
+ $('draftStatus').textContent='当前'+d.arcs.length+'段、'+d.arcs.reduce((n,a)=>n+a.xy_px.length,0)+'个心缘点；'+d.excluded_polygons_xy_px.length+'个排除区。'+(d.pending_polygon.length?'排除区尚有'+d.pending_polygon.length+'点未完成。':'')+(editor.dirty?'有未保存草稿。':'没有未保存修改。');
+ $('summary').textContent='已保存'+observations.length+'/7帧，其中确认可见'+observations.filter(o=>o.review_state==='visible_confirmed').length+'帧；未复核仍为空，不计零误差。';$('rows').replaceChildren();for(const f of m.frames){const o=observations.find(o=>o.frame_index===f.frame_index),tr=document.createElement('tr');for(const text of [String(f.frame_index),(f.timestamp_ms/1000).toFixed(3)+'s',o?stateName[o.review_state]:'未复核',o?o.arcs.length+'段／'+o.arcs.reduce((n,a)=>n+a.xy_px.length,0)+'点':'—',o?String(o.excluded_polygons_xy_px.length):'—']){const td=document.createElement('td');td.textContent=text;tr.append(td);}$('rows').append(tr);}
+ $('ack').disabled=!guard.canAcknowledge(editor.dirty,$('reviewer').value);$('exportStatus').textContent=guard.needsWarning(editor.dirty,$('reviewer').value,observations.length>0)?'当前草稿或已保存意见尚未完成下载确认，关闭/刷新会提醒。':observations.length?'当前版本已由用户确认下载保存；继续修改后须重新导出。':'记录仅在本页内存中，关闭前请下载。';draw();}
+function loadImage(url){if(!cache.has(url))cache.set(url,new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('原始帧读取失败'));img.src=url;}));return cache.get(url);}
+async function loadFrame(index){let request;try{request=editor.requestFrame(index);}catch(e){$('frame').value=editor.currentFrame;error(e);return;}$('frame').value=index;image=null;populateSaved();$('frameStatus').textContent='正在加载S7帧'+index+'，此时禁止落笔。';refresh();try{const next=await loadImage(m.frames[index].image_url);if(next.naturalWidth!==512||next.naturalHeight!==512)throw Error('原始帧尺寸不匹配');if(!editor.acceptFrame(request.token,index))return;image=next;$('frameStatus').textContent='实际显示S7帧'+index+'／6 · '+(m.frames[index].timestamp_ms/1000).toFixed(3)+'s · 固定T8/T9/T10研究位姿；CT模型静态。';populateSaved();refresh();}catch(e){editor.failFrame(request.token);if(editor.currentFrame===index){image=null;refresh();$('frameStatus').textContent='帧加载失败，禁止标注：'+e.message;stop();}}}
+function edited(){if($('confirmed').checked)$('confirmed').checked=false;warning('');refresh();}
+for(const id of ['full','zoom'])$(id).addEventListener('pointerdown',event=>{event.preventDefault();act(()=>{if(editor.playing)throw Error('请先暂停播放');const p=C.canvasPoint([event.clientX,event.clientY],$(id).getBoundingClientRect(),viewFor(id),m.image_hw);if(id==='full'&&event.shiftKey){$('centerX').value=p[0];$('centerY').value=p[1];draw();return;}const mode=$('mode').value;if(mode==='arc')editor.addPoint(p);else if(mode==='side')editor.setSide(p);else editor.addExclusionPoint(p);edited();});});
+for(const id of ['centerX','centerY','window','model','proposal'])$(id).addEventListener('input',draw);
+$('frame').addEventListener('change',()=>{stop();loadFrame(Number($('frame').value));});
+$('play').addEventListener('click',()=>act(()=>{if(timer!==null){stop();return;}editor.setPlaying(true);$('play').textContent='暂停原始XA';$('play').setAttribute('aria-pressed','true');refresh();timer=setInterval(()=>loadFrame((editor.currentFrame+1)%m.frames.length),m.frames[0].frame_duration_ms);}));
+$('arc').addEventListener('change',()=>act(()=>{editor.selectArc(Number($('arc').value));refresh();}));
+for(const [id,fn] of [['newArc',()=>editor.newArc()],['undo',()=>editor.undo($('mode').value)],['finishExclusion',()=>editor.finishExclusion()],['clear',()=>editor.clear()]])$(id).addEventListener('click',()=>act(()=>{fn();edited();}));
+for(const id of ['state','confirmed','note'])$(id).addEventListener(id==='note'?'input':'change',()=>act(()=>{editor.touch();refresh();}));
+$('save').addEventListener('click',()=>act(()=>{editor.save($('state').value,$('note').value,$('confirmed').checked);guard.changed();warning('当前帧已保存到页面内存，请导出JSON后关闭。');populateSaved();refresh();}));
+$('discard').addEventListener('click',()=>act(()=>{editor.discard();populateSaved();warning('已恢复本帧上次保存的内容。');refresh();}));
+$('reviewer').addEventListener('input',refresh);
+$('export').addEventListener('click',()=>act(()=>{const name=$('reviewer').value,value=editor.exportReview(name),url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='s7_visible_heart_edges.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);guard.requested(name);warning('已请求下载，请确认文件保存成功，再按下载确认。');refresh();}));
+$('ack').addEventListener('click',()=>act(()=>{guard.acknowledge($('reviewer').value,editor.dirty);warning('已记录你的文件保存确认。');refresh();}));
+$('resume').addEventListener('change',async()=>{try{stop();const file=$('resume').files[0];if(!file)return;if(file.size>3*1024*1024)throw Error('JSON超过3MiB');const value=JSON.parse(await file.text()),loaded=editor.importReview(value);$('reviewer').value=loaded.reviewer;guard.changed();populateSaved();warning('续审文件已核验，未重建或自动补充任何心缘。');refresh();}catch(e){error(e);}finally{$('resume').value='';}});
+window.addEventListener('beforeunload',event=>{if(guard.needsWarning(editor.dirty,$('reviewer').value,editor.observations.length>0)){event.preventDefault();event.returnValue='';}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+for(const f of m.frames){const o=document.createElement('option');o.value=f.frame_index;o.textContent=f.frame_index+' / '+(f.timestamp_ms/1000).toFixed(3)+'s';$('frame').append(o);}
+$('materialStatus').textContent='实际材料SHA256通过。T8/T9/T10已冻结；7帧目标心缘初始为空。末帧起始约'+(m.last_frame_start_ms/1000).toFixed(3)+'s，名义覆盖'+(m.nominal_coverage_ms/1000).toFixed(3)+'s。';$('navigation').disabled=false;$('exporting').disabled=false;
+loadImage(m.static_model_overlay_url).then(img=>{modelImage=img;draw();}).catch(()=>warning('CT参考轮廓无法加载；原始XA仍可复核。'));
+await loadFrame(0);
+})().catch(error=>{document.getElementById('materialStatus').textContent='材料校验失败，禁止标注：'+error.message;});
+</script></body></html>

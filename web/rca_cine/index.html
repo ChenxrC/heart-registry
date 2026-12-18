@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>右冠主干 · 双视角联合重建</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+ <header>
+  <div class="title"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M32 8C27 2 20 6 14 10S4 23 12 29s16 5 21-1M10 15Q15 19 21 15M15 31Q21 27 20 23" stroke="#f77e77" stroke-width="4"/><path d="M32 8C27 2 20 6 14 10S4 23 12 29" stroke="#ffdc85" stroke-width="1.6"/><circle cx="12" cy="29" r="3" fill="#ffdc85"/></svg>
+   <div><h1>右冠主干 · 双视角联合重建</h1><div class="sub">两路原片回投　/　分叉约束与三维运动</div></div>
+  </div>
+  <div class="row"><span class="badge">异步采集 · 深度未验证</span><button id="hold">全部暂停</button><button id="about">方法与误差</button></div>
+ </header>
+ <div class="phasebar">
+  <div class="seg" id="layout"><button id="model" class="active">三维导丝</button><button id="compare">分叉对照</button></div>
+  <select id="match" aria-label="两路时序配对">
+    <option value="best">主候选</option><option value="alternative">备选</option>
+    <option value="equal_index">同帧号对照</option><option value="free">原独立回放</option>
+  </select>
+  <select id="timemap" aria-label="帧间配准方法"><option value="fixed">固定帧差</option><option value="warp">非线性配对</option></select>
+  <span id="windows"></span><span id="phaseScore"></span>
+ </div>
+ <div class="workspace">
+  <section class="stage">
+   <div class="topline">
+    <div class="row"><span class="live"></span><strong id="driverLabel">动态血管</strong><span id="engine"></span></div>
+    <div class="seg" id="camera">
+     <button data-preset="home" class="active">斜视</button><button data-preset="full">全心</button><button data-preset="s1">S1 方向</button>
+     <button data-preset="s2">S2 方向</button><button data-preset="side">侧视</button>
+    </div>
+   </div>
+   <div id="viewport">
+    <div id="scene"></div>
+    <div class="leg"><span class="vessel">血管</span><span class="strand">模拟导丝</span><span class="point">尖端</span></div>
+    <div id="startLabel" class="marker">起点</div><div id="endLabel" class="marker">终点</div>
+    <div id="tip"></div>
+    <div id="pairInfo" hidden></div>
+    <div class="hint">拖动旋转 · 滚轮缩放 · 点击管段定位</div>
+    <div id="depthHint" hidden>虚线为静态基准</div>
+    <div id="unsupported" hidden>当前帧未提取连续主干<br><span>仅播放原片，已隐藏血管与导丝</span></div>
+    <div id="error" hidden role="alert"></div>
+   </div>
+   <div class="switches">
+    <label class="smooth"><input type="checkbox" id="smooth" checked>平滑插值</label>
+    <label><input type="checkbox" id="heart" checked>静态 CT 参考</label>
+    <label><input type="checkbox" id="depth">静态对照</label>
+    <label><input type="checkbox" id="rotate">自动旋转</label>
+    <button id="reset">复位视角</button>
+   </div>
+  </section>
+  <aside>
+    <div class="topline"><strong>DSA 原片</strong><span class="onlyCompare note">虚线圈未纳入空间约束</span><button id="overlay" aria-pressed="true">隐藏叠加</button></div>
+    <div class="panes">
+     <figure><canvas id="v1" width="512" height="512" aria-label="S1 造影序列"></canvas><figcaption>S1</figcaption><small id="mean1"></small></figure>
+     <figure><canvas id="v2" width="512" height="512" aria-label="S2 造影序列"></canvas><figcaption>S2</figcaption><small id="mean2"></small></figure>
+    </div>
+    <div class="onlyCompare pairCaption"><b class="markA">A</b> 近端　<b class="markB">B</b> 远端　<b class="markC">C</b> 近端弯曲　<b class="markD">D</b> 中段侧支</div><div class="caption"><span class="obs">主干</span><span class="reproj">回投</span><span class="strand">导丝</span></div>
+  </aside>
+ </div>
+ <div class="deck">
+ <section class="transport cine">
+  <div class="stat">
+   <div class="seg" id="source"><button data-source="2" class="active">双视角</button><button data-source="0">仅 S1</button><button data-source="1">仅 S2</button></div>
+   <b id="frame"></b><span class="mono" id="timing"></span>
+  </div>
+  <input type="range" id="timeline" min="0" max="30" value="17" aria-label="当前驱动序列的 DSA 帧">
+  <div class="controls">
+   <div class="row">
+    <button id="prev" aria-label="上一帧">❮</button>
+    <button id="run" class="aqua">Ⅱ 暂停</button>
+    <button id="next" aria-label="下一帧">❯</button>
+   </div>
+   <div class="row">
+    <select id="scope" aria-label="循环帧范围"><option value="bounce">片段往返</option><option value="segment">片段顺播</option><option value="all">完整原片</option></select>
+    <select id="rate" aria-label="DSA 回放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select>
+   </div>
+  </div>
+ </section>
+ <section class="transport onlyCompare plotCard">
+  <div class="row"><strong>A–B 间距变化</strong><span class="note">各视角分别标准化</span><b class="markB">S1</b><b class="markA">S2</b></div>
+  <canvas id="plot" width="1100" height="140" aria-label="两路分叉间距变化曲线，点击选择对应帧"></canvas>
+ </section>
+ <section class="transport wire">
+  <div class="stat"><span>模拟导丝</span><b id="percent">0%</b><span class="mono" id="mm"></span></div>
+  <input type="range" id="progress" min="0" max="10000" value="3900" aria-label="模拟导丝推进距离">
+  <div class="controls">
+   <div class="row">
+    <button id="zero" title="回到入口">归零</button>
+    <button id="back">◀ 回撤</button>
+    <button id="play" class="primary">▶ 推进</button>
+    <button id="pause">Ⅱ 暂停</button>
+   </div>
+   <div class="row"><label>速度 <select id="speed" aria-label="播放速度"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select></label>
+    <label><input type="checkbox" id="loop" checked>往返</label></div>
+  </div>
+ </section>
+ </div>
+ <footer>两路帧号从 0 开始，配对仅表示运动相似　·　小数帧为模型估计，原片未插帧　·　空格 全部暂停或继续　·　← → 逐帧　·　仅供研究演示，不可用于临床导航</footer>
+</main>
+<dialog id="details">
+ <div class="topline"><strong>分叉配对与三维运动</strong><button id="close">关闭</button></div>
+ <div class="copy">
+  <p>双视角模式在固定相机假设下同时拟合两路主干射线，并约束沿线和帧间形变。导丝位于同一条三维曲线上，两边显示对应帧对的回投。投影与白色分割线之间的差异保留显示。</p>
+  <p>C、D 为额外的侧支连接候选，存在投影交叉的可能。四处候选均要求两路有骨架支持，射线间距不超过 4 模型毫米，路径顺序相差不超过 5%。阈值在本例上探索选取。没有通过的点用虚线圈标记，仍可使用整段中心线。</p>
+  <p>非线性配对以 S1 为时间轴，按 A–B 间距微调 S2 曲线的采样时刻，保持两端和时间顺序。表中列出每个窗口对原片中心线的平均回投距离，单位为像素。原片和叠加使用整数帧对，未生成新造影图像。</p>
+  <table><thead><tr><th>窗口</th><th>间距 r</th><th>S1 均距</th><th>S2 均距</th></tr></thead><tbody id="jointStats"></tbody></table>
+  <p>主候选的非线性修正略微提高了间距相关性，平均回投距离也增大了。默认保留固定帧差。深度估计受相机、分支对应、整体漂移及形变约束影响，无法据此测量心脏真实运动。</p>
+  <p>根据人工提示把近端分叉候选 A 定位到主干中心线。远端候选 B 取主干末段唯一可识别的侧支连接处。A 附近缺少骨架侧支时用虚线圈标记。S1 第 14 帧没有可靠 B，排除在配对之外。</p>
+  <p>每个偏移至少保留 6 对连续原帧。按 A–B 二维投影距离随时间变化的相关系数 r 排序，另用主干中段弯曲处相对起点的纵向高度做交叉检查。两个指标使用同一分割，均无法证明解剖对应或真实心相。</p>
+  <table><thead><tr><th>S2 − S1</th><th>帧对</th><th>间距 r</th><th>高度 r</th><th>双侧支持 A</th></tr></thead><tbody id="lags"></tbody></table>
+  <p id="fairCheck"></p>
+  <p>两个候选相差 7 帧，可能来自相邻心搏。每个窗口单独统计，偏移只适用于所选片段。两路共用播放方向和时间轴，选择“完整原片”回到独立模式。三维基准及相机未重拟合。</p>
+  <p>三维基准采用 S1 第 17 帧与 S2 第 21 帧。两个视角各取 7 个近似对应点，拟合一条右冠候选主干。相机方向、面内偏移和 CT 参考深度均有不确定性。</p>
+  <p>两段造影没有心电同步。原始帧间隔为 133.333 毫秒，帧号从 0 开始。切换“仅 S1”或“仅 S2”可与上一版固定深度模型对照。</p>
+  <p>逐帧在分割骨架上用人工提示点选择连通主干，按归一化弧长匹配。单视角模式保留每点在对应视角下的参考深度。运动可能含呼吸及整体漂移。其余帧仅显示原片。</p>
+  <p>开启平滑插值后，采用三次插值估算相邻帧之间的三维主干，导丝按新弧长定位。小数帧表示插值时刻。右侧始终显示原帧和对应的回投，未生成新的造影图像。</p>
+  <p>片段往返会在两端减速并反向播放，仅为方便观察。选择片段顺播可以按采集方向循环。关闭平滑插值或点逐帧按钮可核对原始时刻。下表为单视角模式在原帧上的统计。</p>
+  <table><thead><tr><th>驱动帧</th><th>静态均距</th><th>动态均距</th></tr></thead><tbody id="numbers"></tbody></table>
+  <p>表中是回投到参与拟合的中心线的平均像素距离，无法证明三维精度。分支身份尚未核验。S2 第 20 帧的上游分割标记为待复核。</p>
+  <p>管径取自基准掩膜，CT 心脏保持静止。导丝保持在当前中心线，按相对弧长推进和回撤。未模拟接触力、摩擦和弯曲刚度，未追踪真实器械。</p>
+ </div>
+</dialog>
+<script src="three-local.js"></script><script src="data.js"></script><script src="cine.js"></script><script src="motion.js"></script><script src="phase.js"></script><script src="joint.js"></script><script src="phase-view.js"></script><script src="app.js"></script>
+</body></html>

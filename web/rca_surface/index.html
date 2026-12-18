@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>心缘候选与右冠分支 · 双视角运动复核</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header><div><small>DSA　/　CT　　·　　动态配准实验</small><h1>心缘候选与右冠分支</h1></div>
+<div class="tag">研究预览　·　期相、轮廓身份与空间位置待核实</div></header>
+<div class="layout">
+<section class="scene">
+<div class="bar"><b>三维重建</b><div><button id="reset">全心</button> <button id="focus">血管近景</button></div></div>
+<div id="scene"><div id="loading">正在载入本地模型…</div>
+<span id="state"></span><span id="a" class="pin" hidden>A</span><span id="b" class="pin" hidden>B</span>
+<div id="legend"><span class="red">● 主干</span>　<span class="pink">● 候选侧支</span>　<span class="gold">● 模拟导丝</span>　<span class="mint">● 局部作用区</span></div>
+</div>
+<div class="bar opts"><label><input id="mesh" type="checkbox" checked> CT 网格</label>
+<label><input id="drive" type="checkbox" checked> 边缘驱动 1×</label>
+<span>拖动旋转 · 滚轮缩放</span></div>
+</section>
+<div class="evidence">
+<section class="pair">
+<div class="bar"><b id="modeTitle">双视角原片</b><button id="full">S1 全段 · 31 帧</button><label id="projectLabel"><input id="project" type="checkbox" checked> 血管与导丝回投</label></div>
+<div class="duo">
+<figure><canvas id="v0" width="512" height="512"></canvas><figcaption id="f0"></figcaption></figure>
+<figure><canvas id="v1" width="512" height="512"></canvas><figcaption id="f1"></figcaption></figure>
+</div>
+<div class="bar" id="residual"><span id="error"></span><span id="warn"></span></div>
+</section>
+<section class="detail">
+<div class="zoom"><canvas id="crop" width="340" height="400"></canvas></div>
+<div class="stats">
+<div class="bar"><b>S1 局部放大</b><label><input id="outline" type="checkbox" checked> 轮廓</label></div>
+<div class="lines"><span class="mint">● 弧线采样</span>　<span class="gold">━ 动态 CT</span>　<span class="violet">┄ 静态 CT</span></div>
+<div class="measures"><div><strong id="bg"></strong>背景 Δx</div><div><strong id="dx"></strong>扣背景 Δx</div><div><strong id="valid"></strong>有效行</div></div>
+<p>以 S1 第 22 帧为参考，单位为像素。仅传递相对运动，基准左缘平均仍差约 40 px。两条 CT 线均叠加背景平移。</p>
+<div class="actions"><button id="ref">参考帧 22</button> <button id="early">查看早期帧 2</button></div>
+</div>
+</section>
+</div>
+</div>
+<section class="controls">
+<div class="row"><button id="play" class="primary">暂停</button><button id="prev" aria-label="上一帧">‹</button>
+<button id="next" aria-label="下一帧">›</button><input id="time" aria-label="S1 时间" type="range" step=".01" min="18" max="24" value="22">
+<output id="clock"></output><select id="speed" aria-label="播放速度"><option value=".15">0.15×</option><option value=".35" selected>0.35×</option><option value="1">1×</option></select></div>
+<div class="row"><select id="route" aria-label="导丝路线"><option value="">主干　18–24</option><option value="A">侧支 A　22–23</option><option value="B">侧支 B　20–22</option></select>
+<button id="wire">自动进退</button><input id="depth" aria-label="导丝进度" type="range" min="0" max="1000" value="610"><output id="percent"></output><button id="hold">全部暂停</button></div>
+</section>
+<section class="review">
+<div class="bar"><b>人工复核</b><span id="count">0 个点</span></div>
+<p>可在两幅原片或 S1 放大图上逐点标出可见弧线。建议先标 S1 第 22、19、23 帧，每帧从上到下选 3–5 点，遮挡处跳过。S2 仅在能认出对应弧段时标注。</p>
+<div class="actions"><button id="mark">开始点选</button><button id="undo" disabled>撤销</button><button id="save" disabled>导出 JSON</button><span>点位仅保留在本页，刷新前请导出。</span></div>
+</section>
+<footer>帧号从 0 开始。S1 与 S2 按 −4 帧配对，往返播放，只有三维模型做帧间插值。切换 S1 全段后只展示网格和位移曲线。分支按可追踪窗口显示，导丝沿中心线运动。无心电同步或器械力学验证。仅供研究。</footer>
+</main>
+<script src="three-local.js"></script><script src="surface.js"></script><script src="app.js"></script>
+</body></html>

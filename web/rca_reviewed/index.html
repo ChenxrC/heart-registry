@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>人工分叉约束 · DR × XA</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 25h11l5-14 7 26 5-12h12"/><circle cx="24" cy="24" r="21" opacity=".28"/></svg>
+ <div><small>CT　/　DR　/　XA</small><h1>右冠分叉与心脏运动</h1></div></div>
+ <div class="notice">研究演示　·　相机位姿与解剖位置待核实</div>
+</header>
+<nav aria-label="约束对照">
+ <button data-mode="raw">原始配准</button>
+ <button data-mode="previous">上版附着</button>
+ <button data-mode="fit" class="on">人工约束后</button>
+ <span id="scope">三组分叉已确认　·　期相和相机位姿待验证</span>
+</nav>
+<div class="layout">
+<section class="scene">
+ <div class="bar"><b id="model">三维全心</b><div class="buttons"><button id="reset">全心</button><button id="front">正位</button><button id="focus">右冠近景</button></div></div>
+ <div id="scene">
+  <div id="loading">正在载入本地模型…</div>
+  <div class="metric"><small>主干在壳内的弧长占比</small><div><strong id="inside">—</strong></div><div id="closest"></div></div>
+  <span id="a" class="pin" hidden>A</span><span id="b" class="pin" hidden>B</span>
+  <div id="legend"><div id="wireKey"><span class="green">● 壳外</span>　● 壳内　<i>● 模拟导丝</i></div><span id="occ"></span></div>
+ </div>
+ <div class="bar opts">
+  <label><input type="checkbox" id="xray"> 透视血管</label>
+  <label><input type="checkbox" checked id="color"> 内外着色</label>
+  <label><input type="checkbox" id="net"> 网格线</label>
+  <label><input type="checkbox" checked id="vessels"> 右冠与导丝</label>
+  <span>拖动旋转 · 滚轮缩放</span>
+ </div>
+</section>
+<aside>
+ <section class="views">
+  <div class="bar"><b id="sourceTitle">双视角原片</b>
+   <div class="buttons"><label><input type="checkbox" checked id="project"> 血管</label><label><input type="checkbox" id="outline"> 心缘</label><label><input type="checkbox" checked id="reference"> 上版</label><label><input type="checkbox" checked id="marks"> 人工点</label></div>
+  </div>
+  <div class="pair" id="pair">
+   <figure><canvas id="v0" width="512" height="512"></canvas><figcaption id="f0"></figcaption></figure>
+   <figure><canvas id="v1" width="512" height="512"></canvas><figcaption id="f1"></figcaption></figure>
+  </div>
+  <div class="bar foot"><span id="residual"></span><span id="warning"></span></div>
+ </section>
+ <section class="compare">
+  <div class="desc">
+   <div class="chart-title"><b>分叉根部偏差 · S1 / S2</b><span>原生像素</span></div>
+   <table id="review"><thead><tr><th>点击放大</th><th>上版附着</th><th>人工约束后</th><th>留出复测</th></tr></thead><tbody id="reviewRows"></tbody></table>
+   <div class="chart-title"><div class="keys"><span class="green">＋ 人工根部</span>　<span class="pink">● 当前回投</span>　<span class="gold">┄ 上版</span></div><button id="whole">看全图</button></div>
+   <p id="detail"></p>
+  </div>
+ </section>
+</aside>
+</div>
+<section class="controls">
+ <div class="row">
+  <button id="play" class="primary">暂停</button><button id="prev" aria-label="上一帧">‹</button>
+  <button id="next" aria-label="下一帧">›</button>
+  <input type="range" min="18" max="24" step=".01" value="21" id="time" aria-label="播放时间">
+  <output id="readout"></output>
+  <select id="speed" aria-label="播放速度"><option value=".2">0.2×</option><option value=".4" selected>0.4×</option><option value=".7">0.7×</option><option value="1">1×</option></select>
+ </div>
+ <div class="row" id="wireRow">
+  <select id="route" aria-label="导丝路径"><option value="">右冠主干　18–24</option><option value="A">侧支 A　22–23</option><option value="B">侧支 B　20–22</option></select>
+  <button id="wire">自动进退</button>
+  <input type="range" min="0" max="1000" value="560" id="depth" aria-label="导丝进度"><output id="percent"></output>
+  <button id="hold">全部暂停</button>
+ </div>
+</section>
+<details open>
+ <summary>七帧对照与约束说明</summary>
+ <div class="notes">
+ <div><b>主干统计　·　七对 XA 原帧</b>
+ <table><thead><tr><th>方案</th><th>壳内弧长</th><th>S1 / px</th><th>S2 / px</th></tr></thead><tbody id="numbers"></tbody></table>
+ <p>回投值为中心线投影到各自原片骨架的平均最近距离。左图按三维深度遮挡，勾选“透视血管”可看到被遮住的部分。内外颜色和数值取最近原帧。</p></div>
+ <div><b>怎样读分叉偏差</b>
+ <p>按表中按钮，暂停并放大两幅原片。绿十字为人工根部，短线指向人工方向点。A 22 / 18 采用主干来向，其余方向点沿用侧支提示。原始配准、上版附着和本次结果可切换对照。</p>
+ <p>根部偏差为分叉投影到手点的直线距离。留出复测时移除该组人工标记并重算，其余骨架与分叉索引共享。未做独立验证。B 的双视角射线存在较大偏差，本次降低了它的拟合权重。</p></div>
+ </div>
+</details>
+<footer>帧号从 0 开始。S7 与两次 XA 分次采集，未经心电同步。网格为全心外壳，不能据此判断心肌或心腔。影像、曲线和回投显示整数帧，三维画面插值往返。A、B 为候选侧支，切换导丝路径可查看各自回投，B 的走行仍需复核，导丝沿中心线模拟，未计算受力。仅供研究，不用于诊断或手术导航。</footer>
+</main>
+<script src="three-local.js"></script><script src="attachment.js"></script><script src="app.js"></script>
+</body></html>

@@ -4,6 +4,18 @@
 可从 Python API 调用，也可通过命令行运行。仓库只保存源码、配置模板和
 合成测试，不包含医院病例、医生标注 PPTX、模型权重或实验输出。
 
+## 从哪里开始
+
+| 目标 | 入口 |
+| --- | --- |
+| 准备标注、匹配 DICOM、完成 CT–DR 配准 | 下方的 `ctdr run-case` 与 [Python API](heart_registry/api.py) |
+| 从 XA 序列提取血管、做时间融合和单视角重建 | 下方的 `xa-*` 命令 |
+| 双视角右冠重建、分叉配准、动态心脏与模拟导丝 | [操作说明、输入清单和验收方法](docs/RCA_WORKFLOW.md) |
+| 检查本机安装，无需病例文件 | 完成环境安装后运行 `uv run python -m heart_registry.paired_demo` |
+
+右冠实验保留了影像期相、心脏表面和人工复核各自的约束及局限。
+合成示例可直接复现。真实序列回放依赖本地配置、已审核的中间产物及原始复核文件。
+
 ## 环境
 
 需要 Python 3.11 和 [uv](https://docs.astral.sh/uv/)。CPU：

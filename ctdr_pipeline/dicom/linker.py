@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import heapq
 import math
 from pathlib import Path
 
@@ -7,6 +8,7 @@ import cv2
 import numpy as np
 import pydicom
 from PIL import Image
+from pydicom.pixels import iter_pixels
 from pydantic import Field
 
 from ctdr_pipeline.bundle import BundleCaseRecord
@@ -306,27 +308,39 @@ def _series_candidates(
     requested_frame_index: int | None = None,
     instance_uid: str | None = None,
 ) -> list[ImageMatchCandidate]:
-    first_pass: list[
-        tuple[ImageMatchCandidate, np.ndarray, Path, str, int]
-    ] = []
+    # Keep every lightweight score, but retain image arrays only for the
+    # highest-scoring frames that receive the more expensive orientation pass.
+    # Multi-frame XA series can contain thousands of frames; keeping every
+    # normalized frame here made peak RAM grow with the full series size.
+    candidates: list[ImageMatchCandidate] = []
+    top_frames: list[tuple[float, int, np.ndarray, Path, str, int]] = []
+    orientation_limit = 12
+    frame_order = 0
     for series_uid in series_uids:
         series = case.series_by_uid(series_uid)
         for relative in series.relative_paths:
             path = data_root / Path(relative)
-            dataset = pydicom.dcmread(path, force=True)
+            dataset = pydicom.dcmread(path, force=True, stop_before_pixels=True)
             if instance_uid is not None and str(getattr(dataset, "SOPInstanceUID", "")) != instance_uid:
                 continue
-            pixels = np.asarray(dataset.pixel_array)
-            frames = pixels[None] if pixels.ndim == 2 else pixels
             photometric = str(
                 getattr(dataset, "PhotometricInterpretation", "MONOCHROME2")
             )
-            for candidate_frame_index, frame in enumerate(frames):
-                if (
-                    requested_frame_index is not None
-                    and candidate_frame_index != requested_frame_index
-                ):
+            frame_count = int(getattr(dataset, "NumberOfFrames", 1) or 1)
+            if requested_frame_index is not None:
+                if requested_frame_index < 0 or requested_frame_index >= frame_count:
                     continue
+                requested_indices = [requested_frame_index]
+            else:
+                requested_indices = None
+            for decoded_index, frame in enumerate(
+                iter_pixels(path, raw=True, indices=requested_indices)
+            ):
+                candidate_frame_index = (
+                    requested_indices[decoded_index]
+                    if requested_indices is not None
+                    else decoded_index
+                )
                 normalized = normalize_u8(frame, photometric)
                 identity = _match_one(
                     normalized,
@@ -338,13 +352,25 @@ def _series_candidates(
                     diagnostic_only=False,
                     vertical_flip=False,
                 )
-                first_pass.append(
-                    (identity, normalized, path, series_uid, candidate_frame_index)
+                candidates.append(identity)
+                # The negative order preserves the previous stable-sort tie
+                # behavior: earlier frames win when confidence is identical.
+                item = (
+                    identity.confidence,
+                    -frame_order,
+                    normalized,
+                    path,
+                    series_uid,
+                    candidate_frame_index,
                 )
-    candidates = [record[0] for record in first_pass]
-    for _, normalized, path, series_uid, frame_index in sorted(
-        first_pass, key=lambda record: record[0].confidence, reverse=True
-    )[:12]:
+                if len(top_frames) < orientation_limit:
+                    heapq.heappush(top_frames, item)
+                elif item[:2] > top_frames[0][:2]:
+                    heapq.heapreplace(top_frames, item)
+                frame_order += 1
+    for _, _, normalized, path, series_uid, frame_index in sorted(
+        top_frames, key=lambda record: (record[0], record[1]), reverse=True
+    ):
         for name, oriented, diagnostic, vertical in _orientation_variants(normalized)[1:]:
             candidates.append(
                 _match_one(

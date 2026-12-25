@@ -11,6 +11,8 @@
 | 准备标注、匹配 DICOM、完成 CT–DR 配准 | 下方的 `ctdr run-case` 与 [Python API](heart_registry/api.py) |
 | 从 XA 序列提取血管、做时间融合和单视角重建 | 下方的 `xa-*` 命令 |
 | 双视角右冠重建、分叉配准、动态心脏与模拟导丝 | [操作说明、输入清单和验收方法](docs/RCA_WORKFLOW.md) |
+| 查找多视角标定、时序 DRR、整树形变和实拍回投的代码 | [冠脉动态配准研究索引](docs/RCA_RESEARCH_GUIDE.md) |
+| 在新病例上执行工作流，隔离拟合、微调和留出视角 | [病例复核与验证分组](docs/RCA_CASE_WORKFLOW.md) |
 | 检查本机安装，无需病例文件 | 完成环境安装后运行 `uv run python -m heart_registry.paired_demo` |
 
 右冠实验保留了影像期相、心脏表面和人工复核各自的约束及局限。
@@ -32,6 +34,8 @@ Linux/NVIDIA CUDA 12.1 wheel：
 uv sync --extra cuda121 --extra dev
 uv run python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
 ```
+
+远程只读研究脚本需要另装 Paramiko，例如 `uv run --with "paramiko>=3.5,<5" python tools/rca_h_run.py --help`。该可选工具独立于基础环境的锁文件。仅在已获授权的环境使用这些脚本。病例数据、模型权重、标注和生成页面均留在仓库外，具体边界见 [SECURITY.md](SECURITY.md)。
 
 若要做 TotalSegmentator 分割，再同步 `--extra segmentation`。动态心脏
 可微网格实验是隔离环境，见

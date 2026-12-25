@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>右冠主干运动分解 · G 组配准复核</title>
+<style>
+:root{color-scheme:dark;--bg:#08141e;--card:#102230;--ink:#e7f1f6;--faint:#a5bbcd;--line:#294356;--teal:#72e4cf;--cyan:#52e4fa;--gold:#ffd76b;--old:#d9bbff;--orange:#ffad90;--soft:#193344}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1260px,96%);margin:0 auto;padding:17px 0 40px}
+p,h1,h2,h3,figure{margin:0}h1{font-size:clamp(23px,2.25vw,31px);line-height:1.32}h2{font-size:19px;margin-bottom:4px}h3{font-size:16px}
+p,small,footer{color:var(--faint)}small,.small{font-size:13px}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+button,select{cursor:pointer;color:inherit;border:1px solid #36556b;background:#162d3e;font:inherit;font-size:14px;line-height:1.4;border-radius:7px;padding:6px 11px}
+button:hover,button[aria-pressed=true],select.active{background:#19403f;color:var(--teal);border-color:#4c9387}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}input{accent-color:var(--teal)}input[type=range],label{cursor:pointer}
+.row,.controls,.layers,nav,.toolbar,.readout,.stat,.headline,.group,.movie,.playback{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.row,.readout,.toolbar,.headline,.stat,nav{justify-content:space-between}
+nav{font-size:14px;color:var(--faint);margin-bottom:4px}.headline{align-items:baseline;margin-bottom:14px}.headline p{font-size:14px}
+section,article,details{border-radius:14px;background:var(--card);border:1px solid var(--line);padding:16px;min-width:0}
+#review{padding:14px;scroll-margin:8px}
+.toolbar{border-bottom:1px solid var(--line);padding-bottom:11px;margin-bottom:11px}
+.controls{gap:6px}.controls button,.controls select{font-size:14px;padding:6px 10px}
+.layers{gap:11px;font-size:14px}label{display:inline-flex;align-items:center;gap:4px}label input{margin:0;width:14px;height:14px}
+label.gold input{accent-color:var(--gold)}label.cyan input{accent-color:var(--cyan)}label.old input{accent-color:var(--old)}
+.gold{color:var(--gold)}.cyan{color:var(--cyan)}.old{color:var(--old)}.plus{color:var(--teal)}.minus{color:var(--orange)}.faint{color:var(--faint)}
+.focus{display:grid;grid-template-columns:1fr 1fr .85fr;gap:16px}
+figure,aside,.scrub{min-width:0}
+figure .row{margin-bottom:6px;font-size:16px}.row b{font-weight:600}
+.viewport{position:relative;overflow:hidden;aspect-ratio:1;background:#06101a;border-radius:8px}
+.viewport img,.viewport svg{position:absolute;width:100%;height:100%;inset:0}
+.viewport svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.viewport .missing{position:absolute;top:46%;left:0;right:0;text-align:center;color:var(--orange);background:#08141eaa;padding:8px}
+.readout{font-size:14px;margin-top:6px;color:var(--faint);gap:5px}.readout b{font-size:21px;color:var(--ink);font-weight:600}
+aside{border-left:1px solid var(--line);padding-left:15px}
+aside p{font-size:14px;margin:5px 0 9px}aside h3{font-size:17px}
+.stat span{font-size:13px}.stat strong{font-size:19px}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+.levels div{padding:7px 10px;background:#0a1a26;border-radius:7px;border:1px solid #233b4b}
+.levels b{display:block;font:600 19px/1.3 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink)}
+.levels small{display:block}
+#loads{margin:8px 0}.meters{margin:6px 0}
+.meter{display:grid;grid-template-columns:65px 1fr 44px;align-items:center;gap:10px;font-size:13px;padding:3px 0;color:var(--faint)}
+.meter b{text-align:right;font-weight:500}.meter i{height:5px;border-radius:3px;background:#284257}.meter em{display:block;height:100%;border-radius:3px;background:#7195b3}
+.meter.selected{color:var(--gold)}.meter.selected em{background:var(--gold)}.meter.before{color:var(--old)}.meter.before em{background:var(--old)}
+#jump{display:block;margin-top:5px}
+#tip{display:block;min-height:3.1em}
+#explain{min-height:3.1em}
+#simulation{margin-bottom:15px}
+#sensitivity,#impact{margin:14px 0}
+#impact{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;align-items:center}
+#impact .scroll{margin:0}
+#impact td,#impact th{padding:5px 8px}
+#impact td:nth-child(5){color:var(--ink);font-weight:650}
+#sensitivity p{margin-top:8px}
+#sensitivity td:nth-child(4){border-left:1px solid var(--line)}
+#sensitivity .controls{gap:5px}
+@media(max-width:1010px){#impact{grid-template-columns:1fr;gap:5px}}
+#decision{margin-top:5px}
+.movie{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;gap:18px}
+.playback{flex-shrink:0;gap:5px}.playback button,.playback select{padding:6px 10px}
+#play{background:var(--teal);color:#092525;border-color:var(--teal);font-weight:600}
+.scrub{flex:1;min-width:300px}.scrub .row{font-size:13px;gap:4px}
+#position{font-weight:600;font-size:15px}.scrub input{width:100%;margin:2px 0 0;display:block;height:17px}
+#quality{display:grid;grid-template-columns:repeat(36,minmax(0,1fr));gap:3px;margin:2px 0}
+#quality button{border:0;border-radius:3px;height:12px;padding:0;background:#425365}
+#quality button.dual,.key.dual{background:#5ed9c6}
+#quality button.one,.key.one{background:#e2bc74}
+#quality button.sel{outline:2px solid #fff;outline-offset:1px}
+.key{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px;background:#425365}
+#keys{display:flex;gap:9px;color:var(--faint);align-items:center}
+.report{margin-top:16px}
+#finding{font-size:15px;color:var(--ink);margin-top:7px}
+.scroll{overflow-x:auto;margin-top:12px}
+table{width:100%;white-space:nowrap;border-collapse:collapse;text-align:right}
+th{font-weight:500;color:var(--faint);font-size:14px;padding:6px 9px}
+td{border-top:1px solid var(--line);padding:6px 9px}
+td:nth-child(1),th:nth-child(1){text-align:left}
+td button{padding:3px 7px;border:1px solid transparent;background:none;color:var(--teal);text-align:left}
+tr.chosen{background:#183747}tr.chosen td button{color:var(--gold)}
+th[colspan]{background:#152f42;text-align:center}td.fit,td.held{font-weight:650;color:#ecf6fa}
+#rows td:nth-child(7),#rows td:nth-child(8){border-right:1px solid var(--line)}
+#legend{margin-top:10px}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px 0}
+article p{margin-top:8px;font-size:14px}
+.gain{display:grid;grid-template-columns:88px 1fr 78px;align-items:center;gap:9px;font-size:14px;margin:12px 0}
+.gain i{position:relative;height:9px;background:#263d4e;border-radius:3px}
+.gain i::after{content:"";position:absolute;top:-4px;bottom:-4px;left:var(--zero);width:1px;background:#86a2b7}
+.gain em{height:100%;position:absolute;border-radius:2px;background:var(--teal)}.gain em.neg{background:var(--orange)}
+.gain b{text-align:right}#holdout{margin-top:12px}#holdout .stat{margin-top:7px;border-bottom:1px solid var(--line);padding-bottom:6px}
+summary{cursor:pointer;color:var(--teal)}details p{margin:10px 0 0}footer{margin-top:12px;font-size:13px}
+@media(max-width:1270px){main{width:97%}.controls button,.controls select,.layers button{padding:5px 8px;font-size:13px}.layers{gap:8px;font-size:13px}.focus{gap:12px}.levels div{padding:6px 8px}.levels b{font-size:17px}aside{padding-left:12px}}
+@media(min-width:1051px) and (max-height:840px){
+ main{max-width:1190px;padding-top:10px}nav{margin-bottom:2px}.headline{margin-bottom:9px}h1{font-size:25px}
+ #review{padding:12px}.toolbar{padding-bottom:8px;margin-bottom:8px}.movie{margin-top:8px;padding-top:8px}
+}
+@media(min-width:1051px) and (max-height:730px){
+ .headline p{font-size:13px}.focus{grid-template-columns:minmax(0,1fr) minmax(0,1fr) .92fr}
+ main{max-width:1100px}.levels{gap:5px;margin:6px 0}.levels div{padding:5px 7px}
+ .readout b{font-size:18px}aside p{font-size:13px}.meter{padding:2px 0}
+ #loads{margin:4px 0}.meters{margin:4px 0}
+}
+@media(max-width:1110px){.focus{grid-template-columns:1fr 1fr .93fr}.headline p{font-size:13px}.toolbar{gap:8px}#review{padding:11px}.readout{font-size:13px}.readout b{font-size:18px}.levels{gap:6px}.meter{padding:2px 0}.levels div{padding:5px 8px}.levels b{font-size:17px}.movie{gap:12px}}
+@media(max-width:1000px){.focus{grid-template-columns:1fr 1fr}.meter{padding:3px 0}aside{grid-column:1/-1;border:0;padding:8px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:15px}#review{display:flex;flex-direction:column}.focus{display:contents}.viewpair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.toolbar{order:1}.viewpair{order:2}.movie{order:3}aside{order:4;margin-top:11px}.twocol{grid-template-columns:1fr}main{padding-top:12px;width:96%}.playback button,.playback select{padding:5px 8px}.headline{gap:3px}}
+@media(min-width:1001px){.viewpair{display:contents}}
+@media(max-width:690px){.headline p{display:none}nav{font-size:13px}section,article,details{padding:11px}.row b{font-size:14px}.controls{gap:5px}.layers{gap:8px}.viewpair{gap:8px}.readout{font-size:12px}.readout b{font-size:17px}aside{display:block}aside section{margin-top:12px}.levels{grid-template-columns:repeat(2,1fr)}.movie{gap:9px}.scrub{flex-basis:100%;min-width:0}.playback{width:100%;justify-content:space-between}.playback button,.playback select{padding:6px 9px}.scrub .row{font-size:12px}#keys{gap:6px}#position{font-size:14px}.report p{font-size:14px}.controls select{max-width:112px}#quality{gap:2px}.readout span{display:block;width:100%}}
+@media(max-width:400px){.layers label,.layers button,.controls button,.controls select,.playback button,.playback select{font-size:12px}.layers label{gap:3px}.layers{gap:6px}.controls button,.controls select{padding:5px 7px}.playback{gap:4px}.playback button,.playback select{padding:5px 6px}.key{width:7px;height:7px}.scrub .row{font-size:11px}}
+@media(max-width:600px){figure .row{min-height:50px;flex-direction:column;align-items:start;justify-content:center;gap:1px}}
+</style>
+</head>
+<body>
+<main>
+<nav><span>G 组　/　CTA × 双视角 XA</span><span><a href="clock.html">时间与约束复核 ↗</a>　<a href="../rca_g_step15_01/index.html">偏差复核 ↗</a>　<a id="history" href="../rca_g_arms_01/cine.html?step=15">旧版三维 ↗</a></span></nav>
+<div class="headline"><h1>右冠主干的整体运动与局部形变</h1><p>双视角配对 · 仅供研究复核</p></div>
+<section id="review" aria-label="双视角回投复核">
+<div class="toolbar">
+<div id="choices" class="controls" role="group" aria-label="选择运动模型">
+<select id="subsets" aria-label="选择双因素组合"><option value="">双因素组合</option></select>
+</div>
+<div class="layers">
+<label class="gold"><input id="model" type="checkbox" checked>选中模型</label>
+<label class="cyan"><input id="trace" type="checkbox" checked>XA 提取</label>
+<label class="old"><input id="base" type="checkbox">旧版叠加</label>
+<button id="raw" aria-pressed="false">仅底图</button>
+</div>
+</div>
+<div class="focus">
+<div class="viewpair">
+<figure id="s2"></figure><figure id="s3"></figure>
+</div>
+<aside aria-label="当前模型运动与误差">
+<div>
+<div class="row"><h3 id="label" class="gold"></h3><small id="held"></small></div>
+<p id="explain"></p>
+<div class="levels">
+<div><small>等效 CTA 时相</small><b id="phase"></b></div>
+<div><small>整体平移</small><b id="shift"></b></div>
+<div><small>整体旋转</small><b id="angle"></b></div>
+<div><small>局部位移 RMS</small><b id="local"></b></div>
+</div>
+<small id="jump"></small>
+</div>
+<div id="loads">
+<div class="row"><h3 id="stepTitle">本步主干均距</h3><small id="support"></small></div>
+<div class="meters" id="meters"></div>
+<small id="tip"></small>
+</div>
+</aside>
+</div>
+<div class="movie">
+<div class="playback">
+<button id="prev" aria-label="上一配对步" title="上一配对步（左箭头）">◀</button>
+<button id="play" aria-pressed="false">播放</button>
+<button id="next" aria-label="下一配对步" title="下一配对步（右箭头）">▶</button>
+<select id="rate" aria-label="选择播放速度"><option value="1">1 步/秒</option><option value="3" selected>3 步/秒</option><option value="6">6 步/秒</option></select>
+<button id="focusStep">第 15 步</button>
+</div>
+<div class="scrub">
+<div class="row"><output id="position" for="step"></output><span id="keys"><span><i class="key dual"></i>双路可评</span><span><i class="key one"></i>单路可评</span><span><i class="key"></i>无主干评分</span></span></div>
+<input id="step" type="range" min="1" max="36" step="1" value="15" aria-label="选择配对步">
+<div id="quality" aria-label="主干质检与配对步"></div>
+</div>
+</div>
+</section>
+<section id="impact" aria-label="逐步分解">
+<div><h2 id="impactTitle">本步误差分解</h2>
+<p class="small">相对固定 57%，各因素分别使均距降低多少。<span class="plus">正数代表改善</span>，<span class="minus">负数代表偏差增大</span>。按本步 8 种组合计算，单位为原片像素。</p></div>
+<div class="scroll" tabindex="0">
+<table><thead><tr><th>视角</th><th>整体刚体</th><th>等效时相</th><th>局部形变</th><th>联合降幅</th></tr></thead>
+<tbody id="impactRows"></tbody></table>
+</div></section>
+<section class="report" aria-label="全序列汇总">
+<div class="row"><h2>全序列与留出试验</h2><small>点模型名查看该模型回投 · 距离为原片像素，跳变为 mm</small></div>
+<p id="finding"></p>
+<p id="decision"></p>
+<div class="scroll" tabindex="0">
+<table>
+<thead>
+<tr><th></th><th colspan="6">全序列拟合</th><th colspan="3">已知配对 · 只用一路驱动</th></tr>
+<tr><th>运动模型</th><th>S2</th><th>S3</th><th>合计</th><th>帧均距 P95</th><th>双路步</th><th>最大跳变</th><th>驱动侧</th><th>留出侧</th><th>分叉点</th></tr>
+</thead><tbody id="rows"></tbody>
+</table>
+</div>
+<p id="legend" class="small">仅计入主干通过质检的实拍帧。复用帧先在该帧内求均值，再按独立曝光等权计算。双路步仅统计两侧均通过质检的配对步。破折号表示缺少可比数值。</p>
+</section>
+<div class="twocol">
+<article>
+<h2>三个因素分别降低了多少拟合误差？</h2>
+<p id="decrease"></p><div id="gains"></div>
+<p>从固定形状到三项联合，按三项加入模型的全部顺序，分别求每项带来的平均误差降幅（Shapley 值）。负值表示平均误差增加。各项收益取决于已给出的配对、基函数与正则约束，无法推断各因素在真实心动中所占的比例。</p>
+<p><strong>固定配对下，形态插值收益小，也不能排除时相错配。</strong>本次没有重新估计两路帧之间的时间映射。</p>
+</article>
+<article>
+<h2>能否预测未参与拟合的另一侧？</h2>
+<p>把人工标注分成前后两组，交换训练和检验。每折用训练组重新估计机位，检验组只给出驱动侧，按已知配对预测另一侧。</p>
+<div id="holdout"></div>
+<p id="interpret"></p>
+<p><strong>第 15 步没有进入留出检验。</strong>四对标注是第 19–22 步，两个方向的结果相关，不能据此判断困难步已经改善。</p>
+</article>
+</div>
+<section id="simulation" hidden>
+<div class="row"><h2>合成试验 · 已知三维真值</h2><small>对应点三维距离的均方根 · mm · 越小越好</small></div>
+<p id="simSummary"></p>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th>模拟运动</th><th>固定 57%</th><th>仅刚体</th><th>仅时相</th><th>仅局部</th><th>三项联合</th></tr></thead>
+<tbody id="simulationRows"></tbody>
+</table>
+</div>
+<p id="simNote" class="small"></p>
+</section>
+<section id="sensitivity">
+<div class="row"><h2>放宽运动约束会怎样？</h2><div class="controls" id="trials" role="group" aria-label="选择灵敏度试验模型"></div></div>
+<p>σ 为运动参数、速度与加速度先验标准差的共同倍率。依次放宽到 2 倍、4 倍，对应惩罚权重降为原来的 1/4、1/16。机位、配对、参数边界与长度约束保持不变。</p>
+<div class="scroll" tabindex="0">
+<table><thead>
+<tr><th></th><th colspan="2">合成混合运动 · 三维 RMS（mm）</th><th colspan="3">本例已知配对检验（px）</th></tr>
+<tr><th>σ 倍率</th><th>两路同步</th><th>错开一步</th><th>驱动侧主干</th><th>留出侧主干</th><th>分叉点</th></tr></thead>
+<tbody id="trialRows"></tbody></table>
+</div>
+<p id="trialEffect"></p>
+<p class="small" id="trialCaution"></p>
+<p><a href="clock.html">查看时间与约束复核 ↗</a></p>
+</section>
+<details open>
+<summary>如何理解这里的时相、运动和误差？</summary>
+<p><strong>时间。</strong>沿用既有 DTW 配对，两路分次采集，播放速度是复核速度。45%、57%、69% CTA 提供有限的形态参考。页面中的等效时相来自去除整体刚体运动后的形态插值，不能当作 XA 的实测心电时相。</p>
+<p><strong>空间。</strong>整体平移和旋转描述主干的刚体变化，局部量为剔除整体运动与 CTA 模态后，主干采样点额外位移的均方根。跳变取相邻配对步 193 个对应点三维位移的中位数。距离变化可受配对步复用影响。</p>
+<p><strong>测量。</strong>回投和提取线在原片坐标中计算双向平均最近距离。图像使用 240 × 240 裁边预览。主干未通过质检时只使用其分割响应，提取线和相应主干距离留空。通过质检仍可能错分。分叉点检验先在驱动侧按人工点击匹配主干弧长，再把同一位置投到另一侧，测量与对应人工点的欧氏距离。</p>
+<p><strong>局限。</strong>当前比较只针对主干。两路投影误差降低，仍可能伴随不可靠的深度或形状变化。人工分叉验证仅覆盖已知配对，不能用来证明时相同步或三维位置准确。</p>
+</details>
+<footer>本地去标识研究结果 · 投影仅供复核 · 原三维演示保持不变</footer>
+</main>
+<template id="tile"><div class="row"><b></b><small></small></div>
+<div class="viewport"><img alt=""><svg viewBox="-.5 -.5 240 240" aria-hidden="true"></svg><div class="missing" hidden>底图不可用</div></div>
+<div class="readout"><span class="current"></span><span class="diff"></span></div></template>
+<script type="application/json" id="data">__DECOMP__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const D=JSON.parse($('data').textContent);
+const info={
+ fixed:['固定 57%','固定形状','采用 57% 主干与既有机位，不施加逐步运动。'],
+ rigid:['仅刚体','刚体','只允许整段平移和旋转，主干形状保持不变。'],
+ phase:['仅时相','时相','只调整去除刚体运动后的 CTA 形态插值。两路的帧配对保持不变。'],
+ local:['仅局部','局部','只允许局部弯曲。额外位移基已移除刚体与 CTA 形态分量。'],
+ joint:['三项联合','三项联合','同时估计主干整体运动、等效 CTA 时相和局部弯曲。固定两路帧配对。'],
+ old:['旧版联合','旧版联合','保留此前的联合轨迹作对照。旧模型的运动分量未按本次定义拆分。'],
+ rigid_phase:['刚体 + 时相','刚体与时相','保留整段平移、旋转和 CTA 形态插值，关闭额外局部弯曲。'],
+ rigid_local:['刚体 + 局部','刚体与局部','允许整段刚体运动与局部弯曲，固定 57% 的 CTA 参考形状。'],
+ phase_local:['时相 + 局部','时相与局部','允许 CTA 形态插值与额外局部弯曲，关闭整体平移和旋转。']
+};
+const main=D.order.slice(0,6), extra=D.order.slice(6);
+const query=new URLSearchParams(location.search);
+let k=Math.round(Math.min(36,Math.max(1,Number(query.get('step'))||15)))-1;
+let selected=D.order.includes(query.get('model'))?query.get('model'):'joint';
+let timer=null;
+const fmt=(v,n=2)=>v===null?'—':v.toFixed(n);
+const unit=(v,s,n=2)=>v===null?'—':fmt(v,n)+s;
+const avg=arr=>arr.reduce((a,b)=>a+b,0)/arr.length;
+const good=row=>row.obs.filter(Boolean).length;
+const isRaw=()=>$('raw').getAttribute('aria-pressed')==='true';
+const source=(j,t)=>'../rca_g_coupled_01/images/s'+(j+2)+'_'+t+'.png';
+const images=[{},{}];
+for(const row of D.steps)for(const [j,t] of row.pair.entries())if(!images[j][t]){
+ const image=new Image();image.src=source(j,t);images[j][t]=image
+}
+const layers={model:['#ffda66','',1.3],trace:['#55edff','3.6 1.5',1.12],base:['#d7abff','1.1 1.7',1.5]};
+function overlay(svg,id,line){
+ const [color,dash,w]=layers[id],points=line.map(p=>p.join(',')).join(' ');
+ for(const outline of [true,false]){
+  const el=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+  el.setAttribute('points',points);
+  el.setAttribute('stroke',outline?'#06111c':color);
+  el.setAttribute('stroke-width',outline?w+1:w);
+  if(dash)el.setAttribute('stroke-dasharray',dash);
+  if(!outline)el.dataset.layer=id;
+  svg.append(el)
+ }
+}
+function tile(j){
+ const pane=$('s'+(2+j)),find=s=>pane.querySelector(s);
+ pane.append($('tile').content.cloneNode(true));
+ const img=find('img'),svg=find('svg');
+ img.onload=()=>find('.missing').hidden=true;
+ img.onerror=()=>find('.missing').hidden=false;
+ return row=>{
+  const frame=row.pair[j],repeat=k>0&&D.steps[k-1].pair[j]===frame;
+  const src=images[j][frame].src,ok=!!row.obs[j];
+  if(img.src!==src)img.src=src;
+  img.alt='S'+(2+j)+' 第 '+frame+' 帧 XA';
+  find('b').textContent='S'+(2+j)+' · 第 '+frame+' 帧';
+  const status=find('small');
+  status.textContent=(repeat?'复用上帧 · ':'')+(ok?'主干可评':'主干未通过');
+  status.className=ok?'plus':'faint';
+  const r=row.models[selected],v=r.px[j],old=row.models.old.px[j];
+  find('.current').innerHTML=ok?'整线均距 <b>'+fmt(v)+'</b> px':'整线均距 <b>—</b>';
+  const side=find('.diff');
+  side.className='diff';
+  if(!ok)side.textContent='不计主干距离';
+  else if(selected==='old')side.textContent='此前联合结果';
+  else{
+   const change=v-old;
+   side.textContent='较旧版 '+(Math.abs(change)<.005?'持平':(change<0?'−':'+')+fmt(Math.abs(change))+' px');
+   if(Math.abs(change)>=.005)side.classList.add(change<0?'plus':'minus')
+  }
+  svg.replaceChildren();
+  if(isRaw())return;
+  if($('base').checked&&selected!=='old')overlay(svg,'base',row.models.old.p[j]);
+  if($('model').checked)overlay(svg,'model',r.p[j]);
+  if(ok&&$('trace').checked)overlay(svg,'trace',row.obs[j])
+ }
+}
+const panes=[tile(0),tile(1)];
+function renderStep(){
+ const r=D.steps[k],model=r.models[selected],n=good(r);
+ $('held').textContent=n===2?'两路可评':n===1?'单路可评':'无主干评分';
+ $('label').textContent=info[selected][0];
+ $('explain').textContent=info[selected][2];
+ $('phase').textContent=unit(model.phase,'%',1);
+ $('shift').textContent=unit(model.shift,' mm');
+ $('angle').textContent=unit(model.angle,'°');
+ $('local').textContent=unit(model.local,' mm');
+ $('jump').textContent='与上一步的点位移中位数　'+unit(model.jump,' mm');
+ $('base').disabled=selected==='old';
+ $('base').parentElement.style.opacity=selected==='old'?'.5':'1';
+ $('support').textContent=['无可评观测',(r.obs[0]?'S2':'S3')+' · px','两路平均 · px'][n];
+ const names=extra.includes(selected)?[...main,selected]:main;
+ const values=names.map(name=>n?avg(r.models[name].px.filter(v=>v!==null)):null);
+ const largest=Math.max(1,...values);
+ $('meters').innerHTML=names.map((name,i)=>{
+  const cls=selected===name?'selected':name==='old'?'before':'';
+  return '<div class="meter '+cls+'"><span>'+info[name][1]+'</span><i><em style="width:'+(values[i]||0)/largest*100+'%"></em></i><b>'+fmt(values[i])+'</b></div>'
+ }).join('');
+ $('tip').textContent=!n?'两路主干都未通过质检，本步的运动参数只能作为模型估计。':
+  n===1?'本步仅一侧有主干评分，缺乏双路核对。':
+  k===14?'下一步仍用 S2 第 10 帧。对比两步可看出 S3 的快速变化。':
+  k>=18&&k<=21?'本步位于人工标注配对段。下方另列交叉检验结果。':'条长仅比较本步各模型的投影均距，越短越贴近提取线。';
+ $('position').textContent='配对步 '+(k+1)+' / 36';
+ $('impactTitle').textContent='第 '+(k+1)+' 步 · 从固定形状到三项联合';
+ $('impactRows').replaceChildren();
+ r.impacts.forEach((part,j)=>{
+  const tr=$('impactRows').insertRow();tr.insertCell().textContent='S'+(j+2)+' 第 '+r.pair[j]+' 帧';
+  if(!part){addCells(tr,[null,null,null,null]);return}
+  const gains=[part.rigid,part.phase,part.local];
+  for(const x of [...gains,gains.reduce((a,b)=>a+b,0)]){
+   const td=tr.insertCell();td.textContent=Math.abs(x)<.0005?'0.000':(x>0?'+':'−')+fmt(Math.abs(x),3);
+   td.className=Math.abs(x)<.0005?'':x>0?'plus':'minus'
+  }
+ });
+ $('step').value=k+1;
+ $('prev').disabled=k===0;
+ $('next').disabled=k===35;
+ $('history').href='../rca_g_arms_01/cine.html?step='+(k+1);
+ Array.from($('quality').children).forEach((b,i)=>{b.classList.toggle('sel',k===i);b.setAttribute('aria-current',k===i?'step':'false')});
+ for(const f of panes)f(r);
+}
+function select(name){
+ selected=name;
+ $('subsets').value=extra.includes(name)?name:'';
+ $('subsets').classList.toggle('active',extra.includes(selected));
+ document.querySelectorAll('#choices button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.model===name));
+ for(const id of D.order)$('row-'+id).classList.toggle('chosen',id===name);
+ $('raw').setAttribute('aria-pressed',false);
+ $('model').checked=true;
+ renderStep()
+}
+function stop(){
+ clearInterval(timer);timer=null;
+ $('play').setAttribute('aria-pressed',false);$('play').textContent='播放'
+}
+function jump(i){stop();k=Math.max(0,Math.min(35,i));renderStep()}
+function play(){
+ if(timer!==null){stop();return}
+ if(k===35){k=0;renderStep()}
+ $('play').setAttribute('aria-pressed',true);$('play').textContent='暂停';
+ timer=setInterval(()=>{if(k<35){k++;renderStep()}if(k===35)stop()},1000/Number($('rate').value))
+}
+$('play').onclick=play;
+$('rate').onchange=()=>{if(timer!==null){stop();play()}};
+$('prev').onclick=()=>jump(k-1);
+$('next').onclick=()=>jump(k+1);
+$('focusStep').onclick=()=>jump(14);
+$('step').oninput=e=>jump(Number(e.target.value)-1);
+$('raw').onclick=()=>{$('raw').setAttribute('aria-pressed',String(!isRaw()));renderStep()};
+for(const key of Object.keys(layers))$(key).onchange=()=>{$('raw').setAttribute('aria-pressed',false);renderStep()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,select,summary,.scroll'))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(k+(e.key==='ArrowRight'?1:-1))}
+ if(e.code==='Space'&&!e.repeat&&!e.target.closest('a,button')){e.preventDefault();play()}
+});
+for(const id of main){
+ const btn=document.createElement('button');btn.textContent=info[id][0];
+ btn.title=info[id][2];btn.dataset.model=id;
+ btn.onclick=()=>{stop();select(id)};$('choices').insertBefore(btn,$('subsets'))
+}
+for(const id of extra)$('subsets').add(new Option(info[id][0],id));
+$('subsets').onchange=e=>{stop();select(e.target.value||'joint')};
+D.steps.forEach((r,i)=>{
+ const b=document.createElement('button');
+ b.title='第 '+(i+1)+' 步，S2 / S3 第 '+r.pair.join(' / ')+' 帧，'+['无主干评分','单路可评','双路可评'][good(r)];
+ b.setAttribute('aria-label',b.title);b.className=['none','one','dual'][good(r)];
+ b.onclick=()=>jump(i);$('quality').append(b)
+});
+function addCells(tr,values){
+ for(const v of values)tr.insertCell().textContent=fmt(v)
+}
+for(const id of D.order){
+ const r=D.summary[id],h=D.validation[id];
+ const tr=$('rows').insertRow();tr.id='row-'+id;
+ const btn=document.createElement('button');btn.textContent=info[id][0]+' ↗';btn.onclick=()=>{stop();select(id);$('review').scrollIntoView()};
+ if(!r.ok||(h&&!h.ok)){
+  btn.textContent+=' *';
+  $('legend').textContent+=' '+info[id][0]+' 的'+(!r.ok?'全序列拟合':'留出试验')+'存在未收敛的结果，数值仅供排查。'
+ }
+ tr.insertCell().append(btn);
+ addCells(tr,[r.s2,r.s3,r.mean,r.p95,r.dual,r.max_jump,...(h?[h.source_mean_px,h.target_mean_px,h.fork_mean_px]:[null,null,null])]);
+ tr.cells[3].className='fit';tr.cells[8].className='held'
+}
+function trend(change,d=2){return Math.abs(change)<0.5*10**(-d)?'基本持平':(change>0?'增加 ':'减少 ')+fmt(Math.abs(change),d)+' px'}
+const summary=D.summary,held=D.validation;
+$('finding').textContent='三项联合的整线均距为 '+fmt(summary.joint.mean)+' px。与固定 57% 相比'+trend(summary.joint.mean-summary.fixed.mean)+'，与旧版联合相比'+trend(summary.joint.mean-summary.old.mean)+'。';
+$('decision').textContent='旧版的最大跳变为 '+fmt(summary.old.max_jump)+' mm，三项联合为 '+fmt(summary.joint.max_jump)+' mm。较小的跳变也可能低估快速运动。本轮只比较模型，保留旧版轨迹。';
+const gains=D.contributions,vals=Object.values(gains);
+const lo=Math.min(...vals,0),hi=Math.max(...vals,0),span=Math.max(.001,hi-lo);
+$('decrease').textContent='固定 57% 的均距为 '+fmt(summary.fixed.mean)+' px。加入三项运动后，均距'+trend(summary.joint.mean-summary.fixed.mean)+'。';
+for(const [id,label] of [['rigid','整体刚体'],['phase','等效时相'],['local','局部形变']]){
+ const value=gains[id],line=document.createElement('div');line.className='gain';
+ line.innerHTML='<span>'+label+'</span><i style="--zero:'+(-lo/span*100)+'%"><em class="'+(value<0?'neg':'')+'" style="left:'+((Math.min(0,value)-lo)/span*100)+'%;width:'+Math.abs(value)/span*100+'%"></em></i><b class="'+(value<0?'minus':'plus')+'">'+(value>0?'+':'')+fmt(value,3)+' px</b>';
+ $('gains').append(line)
+}
+for(const [key,title] of [['target_mean_px','留出侧主干 · 8 次预测'],['fork_mean_px','分叉点 · 16 次预测']]){
+ const el=document.createElement('div');el.className='stat';
+ el.innerHTML='<span>'+title+'</span><strong>'+fmt(held.joint[key])+' px</strong>';
+ $('holdout').append(el)
+}
+$('interpret').textContent='相对固定 57%，三项联合的留出侧主干均距'+trend(held.joint.target_mean_px-held.fixed.target_mean_px)+'，分叉误差'+trend(held.joint.fork_mean_px-held.fixed.fork_mean_px)+'。在刚体与时相上再加局部形变，主干均距'+trend(held.joint.target_mean_px-held.rigid_phase.target_mean_px,3)+'，分叉误差'+trend(held.joint.fork_mean_px-held.rigid_phase.fork_mean_px,3)+'。';
+if(D.synthetic){
+ $('simulation').hidden=false;
+ const S=D.synthetic;
+ $('simSummary').textContent='在已知机位、可见完整主干的模拟数据上，比较不同来源的运动能否被恢复。每种情况 '+S.frames+' 步，视角夹角 '+fmt(S.angle,1)+'°。';
+ const failures=[];
+ for(const [key,label] of [['rigid','整体刚体'],['phase','时相变化'],['local','局部弯曲'],['mixed','混合运动 · 同步'],['mixed_async','混合运动 · 错开一步']]){
+  const tr=$('simulationRows').insertRow();
+  tr.insertCell().textContent=label;
+  for(const id of main.slice(0,5)){
+   const r=S.scenarios[key][id],td=tr.insertCell();
+   td.textContent=fmt(r.rms,3)+(r.ok?'':' *');
+   if(!r.ok)failures.push(id)
+  }
+ }
+ $('simNote').textContent='错开一步时，第二路取下一时刻并首尾循环，两路没有共同真值，误差只按第一路时钟计算。模拟结果不能用于估计本例的三维定位精度。'+(failures.length?'星号表示优化未收敛。':'');
+}
+function changeTrial(id){
+ for(const button of $('trials').children)button.setAttribute('aria-pressed',button.dataset.test===id);
+ $('trialRows').replaceChildren();
+ const warnings=[];
+ for(const key of ['1','2','4']){
+  const tr=$('trialRows').insertRow(),r=D.scales[key][id];
+  tr.insertCell().textContent=key+' 倍';
+  for(const [name,label] of [['mixed','同步'],['mixed_async','错开一步']]){
+   const metric=r[name];
+   tr.insertCell().textContent=fmt(metric.rms,3);
+   if(!metric.ok)warnings.push(key+' 倍'+label+'未收敛');
+   if(metric.at_bound)warnings.push(key+' 倍'+label+'有 '+metric.at_bound+' 步触界');
+  }
+  for(const val of [r.source_mean_px,r.target_mean_px,r.fork_mean_px])tr.insertCell().textContent=fmt(val,3);
+  if(!r.held_ok)warnings.push(key+' 倍检验有未收敛的预测')
+ }
+ const weak=D.scales['4'][id],base=D.scales['1'][id];
+ $('trialEffect').textContent='从 1 倍放宽至 4 倍，合成同步误差从 '+fmt(base.mixed.rms,3)+' 变为 '+fmt(weak.mixed.rms,3)+' mm，错开一步时从 '+fmt(base.mixed_async.rms,3)+' 变为 '+fmt(weak.mixed_async.rms,3)+' mm。本例驱动侧均距'+trend(weak.source_mean_px-base.source_mean_px,3)+'，留出侧均距'+trend(weak.target_mean_px-base.target_mean_px,3)+'。';
+ $('trialCaution').textContent=(warnings.length?'合成或留出检查中，'+warnings.join('，')+'。':'')+'同一批留出数据被反复比较，只用于检查结果对约束强弱的敏感性。每折检验仅有两步，无法验证长程加速度约束。'
+}
+for(const id of ['joint','rigid_phase','rigid']){
+ const btn=document.createElement('button');btn.dataset.test=id;btn.textContent=info[id][0];
+ btn.onclick=()=>changeTrial(id);$('trials').append(btn)
+}
+changeTrial('joint');
+select(selected);
+</script>
+</body>
+</html>

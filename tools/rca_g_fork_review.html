@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>G 组 · 双视角分叉复核</title>
+<style>
+:root{color-scheme:dark;--bg:#091923;--card:#102734;--edge:#304c5b;--text:#ecf6fa;--soft:#b4ccd9;--a:#63efd2;--b:#ffbd69;--select:var(--a);font:15px/1.55 "Microsoft YaHei UI",system-ui,sans-serif;color:var(--text);background:var(--bg)}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+main{width:min(1120px,95%);margin:auto;padding:18px 0 32px}
+header,footer,.row,.tools,.group,.decisions,.framing,.hint{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer,.framing,.row,.tools,.decisions{justify-content:space-between}
+header,footer{font-size:13px;color:var(--soft)}
+a{color:var(--a);text-underline-offset:4px}
+h1{font-size:clamp(20px,3vw,27px);line-height:1.35;margin:7px 0}
+h2{font-size:16px;font-weight:600}
+p,details,.hint,small{color:var(--soft);font-size:13px}
+summary{cursor:pointer;color:var(--a)}
+details p{margin-top:6px}
+button{background:#193746;border:1px solid #446374;border-radius:8px;color:var(--text);min-height:36px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.43;cursor:default}
+button:hover:enabled{border-color:var(--a)}
+button:focus-visible,canvas:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+button[aria-pressed=true]{background:var(--select);border-color:var(--select);color:#08222a;font-weight:600}
+#pairs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+#pairs button{white-space:nowrap;--select:#bbdcfa;font-variant-numeric:tabular-nums}
+#pairs button span{padding-left:12px;font-size:12px;opacity:.83}
+.controls,.panel,.review{border-radius:13px;background:var(--card);border:1px solid var(--edge)}
+.controls,.review{padding:10px 14px}
+.choices{display:flex;gap:6px}
+.branch{color:var(--branch);--select:var(--branch)}
+.branch span{font-size:12px;font-weight:400}
+.tools{gap:10px}
+.tools small{color:var(--select)}
+.hint{justify-content:space-between;margin-top:8px;line-height:1.4}
+#status{color:var(--select);font-weight:500}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.panel{min-width:0;padding:10px 13px}
+.panel.current{border-color:var(--select)}
+.framing{gap:5px}
+.framing .group{gap:5px}
+.framing button,.moves button{padding:3px 10px;min-width:34px;min-height:33px}
+.framing button[data-action=home]{min-width:58px;font-variant-numeric:tabular-nums}
+.square{width:min(100%,54vh,480px);margin:10px auto;aspect-ratio:1}
+canvas{display:block;width:100%;height:100%;background:#06121a;border-radius:6px;touch-action:none;cursor:crosshair}
+canvas.drag{cursor:grabbing}
+.moves{gap:5px}
+.moves button{font-size:17px}
+.coordinates{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.review{margin-bottom:12px}
+.review .group{gap:6px}
+.review strong{color:var(--select);font-weight:600}
+.review p{margin-top:6px}
+.accent{color:var(--b)}
+footer{padding-top:12px;margin-top:12px;border-top:1px solid var(--edge)}
+#export{background:var(--a);border-color:var(--a);color:#092329;font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:760px){
+  main{padding-top:10px}.tools,.decisions{gap:7px}.controls,.review,.panel{padding:9px 10px}
+  .panels{grid-template-columns:1fr;gap:9px;margin:9px 0}
+  .square{width:min(100%,410px)}button{padding:6px 10px;min-height:39px}
+  .framing button,.moves button{min-width:36px;min-height:36px}
+  .hint{margin-top:6px}.short{display:none}
+  .coordinates{font-size:12px}.intro{margin-bottom:3px}
+}
+@media(max-width:440px){
+  .controls .group:first-child{flex:1 0 100%;justify-content:space-between}
+  .branch span{display:block}
+  .framing h2{font-size:14px}.review .group{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%}
+  .review .group button{padding:6px 3px}.review .group button:last-child{grid-column:1/-1}
+  .row{justify-content:center}.coordinates{flex:1 0 100%;text-align:center}
+}
+</style>
+</head>
+<body>
+<main>
+  <header><span>G 组　/　XA　/　人工复核</span><a href="index.html">返回研究报告 ↗</a></header>
+  <div class="row"><h1>两幅造影中的分叉能对应吗？</h1><small id="progress"></small></div>
+  <p class="intro">先试 12 / 19 和 14 / 21。每对图各点同一分叉的根部，再选判断。A、B 代表两处不同分叉。能看清一处就只标一处。两对都有确认点即可检验校正。</p>
+  <nav id="pairs" aria-label="选择候选帧对"></nav>
+  <section class="controls" aria-label="标注工具">
+    <div class="tools">
+      <div class="group">
+        <div class="choices" role="group" aria-label="分叉">
+          <button class="branch" id="forkA" style="--branch:var(--a)">A　<span></span></button>
+          <button class="branch" id="forkB" style="--branch:var(--b)">B　<span></span></button>
+        </div>
+        <div class="choices" role="group" aria-label="标记类型">
+          <button id="root">根部</button><button id="direction">侧支方向<span class="short">（可选）</span></button>
+        </div>
+      </div>
+      <div class="group">
+        <button id="show" aria-pressed="false">隐藏标记</button>
+        <button id="undo" title="撤销上一次标注或判断">撤销</button>
+        <button id="clear">清除此点</button>
+      </div>
+    </div>
+    <div class="hint"><span id="status" role="status" aria-live="polite"></span><span>点按放置　·　拖动平移　·　滚轮或 ± 缩放</span></div>
+  </section>
+  <div id="panels" class="panels"></div>
+  <template id="panel">
+    <section class="panel">
+      <div class="framing">
+        <h2></h2>
+        <div class="group">
+          <button data-action="minus" aria-label="缩小">−</button>
+          <button data-action="home" title="恢复全图"></button>
+          <button data-action="plus" aria-label="放大">＋</button>
+          <button data-action="focus">定位</button>
+        </div>
+      </div>
+      <div class="square"><canvas tabindex="0" width="480" height="480"></canvas></div>
+      <div class="row">
+        <span class="coordinates"></span>
+        <div class="group moves" role="group" aria-label="微调当前点">
+          <button data-move="-1,0" aria-label="左移 0.1 像素">←</button>
+          <button data-move="0,-1" aria-label="上移 0.1 像素">↑</button>
+          <button data-move="0,1" aria-label="下移 0.1 像素">↓</button>
+          <button data-move="1,0" aria-label="右移 0.1 像素">→</button>
+        </div>
+      </div>
+    </section>
+  </template>
+  <section class="review">
+    <div class="decisions">
+      <h2><strong id="chosen"></strong>　两幅图是否对应同一分叉？</h2>
+      <div class="group" role="group" aria-label="同名判断">
+        <button data-choice="same">是同一分叉</button>
+        <button data-choice="different">不同分叉</button>
+        <button data-choice="unclear">看不清</button>
+        <button id="resetDecision">取消判断</button>
+      </div>
+    </div>
+    <p>移动或清除任一点会清空这一分叉的判断。改动根部还会清空同一幅图上的侧支方向。两幅图都点好根部后，才能确认相同或不同。</p>
+  </section>
+  <details><summary>怎样选择根部和方向点？</summary>
+    <p>沿主干观察起始处，找一条确实从主干分出的侧支。在两幅图中核对它与相邻分支的先后次序，在两条中心线相交的位置点根部。</p>
+    <p>若需补方向，切换到「侧支方向」，沿侧支离开根部的方向再点一点。避开主干来向、导管尖端、裁边处断口和仅在投影中重叠的线。无法判断可选「看不清」，不需要猜点。</p>
+    <p>使用箭头按钮或键盘方向键微调 0.1 个预览像素，按住 Shift 加方向键移动 1 个像素。定位会放大并居中所选点。切换帧对时，A 和 B 在新的一对中需要独立判断。</p>
+  </details>
+  <footer><span id="privacy" class="accent">标记仅留在当前页面内存。刷新、关闭或离开后丢失。</span><button id="export" hidden disabled>手动导出复核 JSON</button></footer>
+</main>
+<script>
+"use strict";
+const config=@@CONFIG@@;
+const $=id=>document.getElementById(id);
+const labels={same:"已确认",different:"不同",unclear:"看不清"};
+const names=["A","B"],colors=["#63efd2","#ffbd69"],S=240;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const copy=o=>JSON.parse(JSON.stringify(o));
+const validPair=v=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isSafeInteger(n)&&n>0);
+const validFile=v=>typeof v==="string"&&/^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(png|jpg|jpeg|webp)$/i.test(v);
+if(!config||config.schema!=="rca-g-fork-review-v1"||!validPair(config.views)||config.views[0]===config.views[1]||
+   !Array.isArray(config.pairs)||!config.pairs.length||!config.pairs.every(p=>validPair(p.frames)&&Array.isArray(p.images)&&p.images.length===2&&p.images.every(validFile))){
+  $("status").textContent="配置有误，无法载入本地复核图。";
+  throw Error("Invalid review configuration");
+}
+const pairs=config.pairs.map(p=>({frames:[...p.frames],branches:names.map(id=>({id,roots:[null,null],directions:[null,null],decision:null}))}));
+let pair=0,branch=0,active=0,mode="roots",hidden=false;
+const historyStack=[],panels=[];
+const current=()=>pairs[pair].branches[branch];
+const point=i=>current()[mode][i];
+const complete=b=>b.roots.every(Boolean);
+const changed=b=>!!b.decision||b.roots.some(Boolean);
+const description=b=>labels[b.decision]||(complete(b)?"待判断":b.roots.some(Boolean)?"已点一幅":"未标");
+const selected=(el,state)=>el.setAttribute("aria-pressed",String(state));
+const decisionButtons=[...document.querySelectorAll("[data-choice]")];
+const pairButtons=pairs.map((p,k)=>{
+  const btn=document.createElement("button");
+  btn.textContent=config.views.map((v,i)=>"S"+v+" · "+p.frames[i]).join("　/　");
+  btn.appendChild(document.createElement("span"));
+  btn.onclick=()=>{if(k===pair)return;pair=k;branch=0;mode="roots";active=0;hidden=false;loadPair()};
+  $("pairs").appendChild(btn);return btn;
+});
+function remember(){
+  historyStack.push({pair,branch,active,mode,record:copy(current())});
+  if(historyStack.length>150)historyStack.shift();
+}
+function undo(){
+  const prev=historyStack.pop();if(!prev)return;
+  const reload=pair!==prev.pair;
+  ({pair,branch,active,mode}=prev);
+  pairs[pair].branches[branch]=prev.record;hidden=false;
+  if(reload)loadPair();else update("已撤销上一步。");
+}
+function edit(i,q){
+  active=i;
+  const b=current(),old=point(i);
+  if(!panels[i].ready||hidden)return;
+  if(q&&mode==="roots"&&pairs[pair].branches[1-branch].roots[i]&&Math.hypot(...q.map((x,k)=>x-pairs[pair].branches[1-branch].roots[i][k]))<1){
+    update("这处根部已标给另一个分叉，请选择不同根部。");return
+  }
+  if(q&&mode==="directions"&&!b.roots[i]){update("请先在这幅图上点出根部。");return}
+  if(q)q=q.map(x=>Math.round(clamp(x,0,S-1)*10)/10);
+  if(JSON.stringify(old)===JSON.stringify(q)){update();return}
+  if(q&&mode==="directions"&&q.every((v,k)=>v===b.roots[i][k])){update("方向点需要离开根部。");return}
+  const cleared=b.decision!==null;
+  remember();b[mode][i]=q;b.decision=null;
+  if(mode==="roots")b.directions[i]=null;
+  update(cleared?"点位有变，请重新判断分叉 "+b.id+"。":"");
+}
+function move(i,dx,dy,step=.1){
+  if(!point(i)||hidden)return;
+  edit(i,[point(i)[0]+dx*step,point(i)[1]+dy*step]);
+}
+function judge(value){
+  const b=current();
+  if(value===b.decision||(value&&value!=="unclear"&&!complete(b)))return;
+  remember(); b.decision=value;update(value?"已记录 "+b.id+" 的判断。":"已取消判断。");
+}
+function constrain(v){
+  const radius=S/(2*v.zoom);
+  v.center=v.center.map(x=>clamp(x,radius-.5,S-radius-.5));
+}
+function reset(v){v.zoom=1;v.center=[119.5,119.5];v.drag=null;v.canvas.classList.remove("drag")}
+function onscreen(v,q){return q.map((x,k)=>(x-v.center[k])*v.zoom+S/2)}
+function onimage(v,q){return q.map((x,k)=>(x-S/2)/v.zoom+v.center[k])}
+function local(v,e){
+  const box=v.canvas.getBoundingClientRect();
+  return [(e.clientX-box.left)*S/box.width,(e.clientY-box.top)*S/box.height];
+}
+function zoom(i,factor,q){
+  const v=panels[i];if(!v.ready)return;
+  active=i;
+  const screen=q||[S/2,S/2],pixel=onimage(v,screen);
+  v.zoom=clamp(v.zoom*factor,1,8);
+  v.center=pixel.map((x,k)=>x-(screen[k]-S/2)/v.zoom);
+  constrain(v); update();
+}
+function mark(ctx,v,i,b,k){
+  if(!b.roots[i])return;
+  const [x,y]=onscreen(v,b.roots[i]),color=colors[k],r=k===branch?5:4;
+  ctx.save();ctx.globalAlpha=k===branch?1:.78;
+  ctx.lineJoin="round";ctx.lineCap="round";
+  function stroke(){
+    ctx.strokeStyle="#07141d";ctx.lineWidth=2.6;ctx.stroke();
+    ctx.strokeStyle=color;ctx.lineWidth=1.15;ctx.stroke();
+  }
+  if(b.directions[i]){
+    const [u,w]=onscreen(v,b.directions[i]);
+    const theta=Math.atan2(w-y,u-x);
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,w);
+    for(const angle of [theta-.52,theta+.52]){
+      ctx.moveTo(u,w);ctx.lineTo(u-4*Math.cos(angle),w-4*Math.sin(angle));
+    }
+    stroke();
+  }
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+  for(const sign of [-1,1]){
+    ctx.moveTo(x+sign*2,y);ctx.lineTo(x+sign*(r+2),y);
+    ctx.moveTo(x,y+sign*2);ctx.lineTo(x,y+sign*(r+2));
+  }
+  stroke();
+  ctx.font="bold 10px sans-serif";ctx.lineWidth=2.5;ctx.strokeStyle="#051521";
+  ctx.fillStyle=color;
+  const tx=x>220?x-16:x+8,ty=y<14?y+12:y-6;
+  ctx.strokeText(b.id,tx,ty);ctx.fillText(b.id,tx,ty);ctx.restore();
+}
+function draw(i){
+  const v=panels[i],c=v.canvas,ctx=c.getContext("2d");
+  const size=Math.max(240,Math.round(c.getBoundingClientRect().width*Math.min(3,window.devicePixelRatio||1)));
+  if(c.width!==size||c.height!==size){c.width=size;c.height=size}
+  ctx.setTransform(size/S,0,0,size/S,0,0);
+  ctx.clearRect(0,0,S,S);
+  if(!v.ready){
+    ctx.fillStyle="#bbcedb";ctx.textAlign="center";ctx.font="10px sans-serif";
+    ctx.fillText(v.failed?"无法加载 240 × 240 预览图":"载入中…",S/2,S/2);ctx.textAlign="start";return;
+  }
+  const [x,y]=onscreen(v,[-.5,-.5]);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  ctx.drawImage(v.image,x,y,S*v.zoom,S*v.zoom);
+  if(!hidden)for(const k of [1-branch,branch])mark(ctx,v,i,pairs[pair].branches[k],k);
+}
+function update(note=""){
+  const b=current();
+  document.documentElement.style.setProperty("--select",colors[branch]);
+  let total=0;
+  pairButtons.forEach((btn,k)=>{
+    const count=pairs[k].branches.filter(a=>a.decision).length;
+    total+=count;selected(btn,k===pair);
+    btn.querySelector("span").textContent=count+"/2";
+  });
+  $("progress").textContent="已判断 "+total+" / "+pairs.length*2+" 项";
+  for(const k of [0,1]){
+    const el=$("fork"+names[k]);selected(el,k===branch);
+    el.querySelector("span").textContent=description(pairs[pair].branches[k]);
+  }
+  selected($("root"),mode==="roots");selected($("direction"),mode==="directions");
+  selected($("show"),hidden);$("show").textContent=hidden?"显示标记":"隐藏标记";
+  $("chosen").textContent="分叉 "+b.id+" · "+description(b);
+  $("clear").disabled=!point(active)||hidden||!panels[active].ready;
+  $("undo").disabled=!historyStack.length;
+  $("resetDecision").disabled=!b.decision;
+  $("direction").disabled=!b.roots.some(Boolean);
+  decisionButtons.forEach(btn=>{
+    selected(btn,btn.dataset.choice===b.decision);
+    btn.disabled=panels.some(v=>!v.ready)||(btn.dataset.choice!=="unclear"&&!complete(b));
+  });
+  $("status").textContent=note||(hidden?"当前只看原图，显示标记后可编辑。":
+    "分叉 "+b.id+"　·　"+(mode==="roots"?"点选根部":"沿侧支点选方向")+"　·　当前 S"+config.views[active]);
+  if(config.allowExport===true)$("export").disabled=!pairs.some(p=>p.branches.some(changed));
+  panels.forEach((v,i)=>{
+    const q=point(i),id=config.views[i];
+    v.el.classList.toggle("current",i===active);
+    v.el.querySelector("h2").textContent="S"+id+"　·　第 "+pairs[pair].frames[i]+" 帧";
+    v.canvas.setAttribute("aria-label","S"+id+" 第 "+pairs[pair].frames[i]+" 帧，分叉 "+b.id);
+    v.el.querySelector(".coordinates").textContent=b.id+" "+(mode==="roots"?"根部":"方向")+"　"+(q?q.map(a=>a.toFixed(1)).join("，"):"未标");
+    v.el.querySelectorAll("[data-move]").forEach(btn=>btn.disabled=!q||!v.ready||hidden);
+    for(const btn of v.el.querySelectorAll("[data-action]")){
+      const f=btn.dataset.action;
+      if(f==="home")btn.textContent=Number(v.zoom.toFixed(1))+"×";
+      btn.disabled=!v.ready||(f==="minus"&&v.zoom<=1)||(f==="plus"&&v.zoom>=8)||(f==="focus"&&!q&&!b.roots[i]);
+    }
+    draw(i);
+  });
+}
+function loadPair(){
+  panels.forEach((v,i)=>{
+    reset(v);v.failed=false;v.ready=false;
+    const image=v.image=new Image();
+    image.onload=image.onerror=()=>{
+      if(v.image!==image)return;
+      v.ready=image.naturalWidth===S&&image.naturalHeight===S;
+      v.failed=!v.ready;update();
+    };
+    image.src=config.pairs[pair].images[i];
+  });
+  update();
+}
+for(const i of [0,1]){
+  const el=$("panel").content.firstElementChild.cloneNode(true);
+  const c=el.querySelector("canvas"),v={el,canvas:c};
+  $("panels").appendChild(el);panels.push(v);
+  c.addEventListener("pointerdown",e=>{
+    if(!v.ready||e.button!==0||!e.isPrimary)return;
+    c.focus({preventScroll:true});active=i;update();
+    c.setPointerCapture(e.pointerId);
+    v.drag={id:e.pointerId,start:local(v,e),origin:[...v.center],moved:false};
+  });
+  c.addEventListener("pointermove",e=>{
+    const drag=v.drag;if(!drag||drag.id!==e.pointerId)return;
+    const d=local(v,e).map((q,k)=>q-drag.start[k]);
+    if(Math.hypot(...d)>2)drag.moved=true;
+    if(!drag.moved)return;
+    v.center=drag.origin.map((x,k)=>x-d[k]/v.zoom);constrain(v);
+    c.classList.add("drag");draw(i);
+  });
+  c.addEventListener("pointerup",e=>{
+    const drag=v.drag;if(!drag||drag.id!==e.pointerId)return;
+    v.drag=null;c.classList.remove("drag");
+    const q=local(v,e);
+    if(!drag.moved&&Math.hypot(q[0]-drag.start[0],q[1]-drag.start[1])<=2&&q.every(x=>x>=0&&x<=S))edit(i,onimage(v,q));
+  });
+  c.addEventListener("lostpointercapture",()=>{v.drag=null;c.classList.remove("drag")});
+  c.addEventListener("wheel",e=>{
+    if(!e.deltaY||e.ctrlKey)return;
+    e.preventDefault();zoom(i,e.deltaY<0?1.25:.8,local(v,e));
+  },{passive:false});
+  c.addEventListener("focus",()=>{active=i;update()});
+  el.querySelectorAll("[data-action]").forEach(btn=>btn.onclick=()=>{
+    const f=btn.dataset.action;active=i;
+    if(f==="plus"||f==="minus")zoom(i,f==="plus"?2:.5);
+    if(f==="home"){reset(v);update()}
+    if(f==="focus"){v.zoom=Math.max(3,v.zoom);v.center=[...(point(i)||current().roots[i])];constrain(v);update()}
+  });
+  el.querySelectorAll("[data-move]").forEach(btn=>btn.onclick=()=>move(i,...btn.dataset.move.split(",").map(Number)));
+}
+names.forEach((name,i)=>$("fork"+name).onclick=()=>{branch=i;mode="roots";hidden=false;update()});
+for(const [id,value] of [["root","roots"],["direction","directions"]]){
+  $(id).onclick=()=>{mode=value;hidden=false;update()};
+}
+decisionButtons.forEach(btn=>btn.onclick=()=>judge(btn.dataset.choice));
+$("resetDecision").onclick=()=>judge(null);
+$("undo").onclick=undo;
+$("clear").onclick=()=>edit(active,null);
+$("show").onclick=()=>{hidden=!hidden;update()};
+document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!e.shiftKey){e.preventDefault();undo();return}
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(step&&point(active)&&!hidden){e.preventDefault();move(active,...step,e.shiftKey?1:.1)}
+});
+if(config.allowExport===true){
+  $("privacy").textContent="仅手动导出去标识点位和判断，未判断项保留为空。离开页面后标记丢失。";
+  $("export").hidden=false;
+  $("export").onclick=e=>{
+    if(!e.isTrusted||$("export").disabled)return;
+    const data={schema:config.schema,views:[...config.views],grid:[S,S],frame_base:1,pairs};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    const a=document.createElement("a");
+    a.download="rca_g_fork_review.json";a.href=URL.createObjectURL(blob);
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+}
+new ResizeObserver(()=>panels.forEach((_,i)=>draw(i))).observe($("panels"));
+loadPair();
+</script></body></html>

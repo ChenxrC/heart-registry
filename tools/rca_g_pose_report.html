@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none'; base-uri 'none'">
+<title>G 组 · 相机校正与分叉复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182f40;background:#eff4f6;font:15px/1.65 'Segoe UI','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1130px;margin:auto;padding:24px 22px 46px}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(24px,3vw,32px);line-height:1.45;margin:18px 0 5px}h2{font-size:19px}h3{font-size:15px}p{margin:6px 0}
+a{color:#076e60;text-underline-offset:4px}.row,header,nav,.buttons,.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,.row{justify-content:space-between}header{border-bottom:1px solid #cfdddf;padding-bottom:14px}header b{letter-spacing:1.5px;color:#106c61}
+nav{gap:16px;font-size:14px}.go,a.go{color:#fff;text-decoration:none;background:#056d60;border-radius:7px;font-weight:600;padding:9px 16px;display:inline-block}
+.box,details{background:#fff;padding:20px;margin:18px 0 0;border:1px solid #d5e1e5;border-radius:14px}small,.note,footer{font-size:13px;color:#536977}.note{margin-top:10px}.cols,.pictures{display:grid;grid-template-columns:1.13fr 1fr;gap:22px;margin-top:14px}.cols>*,.pictures>*{min-width:0}
+.pictures{grid-template-columns:1fr 1fr;gap:10px;margin:0}.photobox{background:#0e202d;color:white;padding:12px;border-radius:10px;align-self:start}img{border-radius:6px;display:block;width:100%;max-width:300px;margin:auto}figcaption{font-size:14px;text-align:center;margin-top:5px}.line{justify-content:center;color:#d8e2ee;font-size:13px;margin:8px auto 0;gap:16px}.line i{display:inline-block;width:14px;height:3px;background:var(--c);vertical-align:middle;margin-right:5px}
+button{background:white;color:#2a4357;border:1px solid #ccdade;padding:6px 11px;cursor:pointer;border-radius:7px;font:inherit;font-size:14px}
+button[aria-pressed=true]{background:#076b61;border-color:#076b61;color:white}button:focus-visible,a:focus-visible{outline:3px solid #eb973b;outline-offset:2px}
+.right p{font-size:14px}.right h3{margin-bottom:8px}.scroll{overflow:auto}table{width:100%;text-align:right;border-collapse:collapse;font-size:14px;margin:9px 0}th,td{padding:8px 7px;white-space:nowrap;border-bottom:1px solid #e4edef}th{background:#eff4f7;color:#415b6a;font-size:13px;font-weight:500}td:first-child,th:first-child{text-align:left}tr.active{color:#036657;background:#eaf7f3;font-weight:600}
+#call{background:#e3f1ef;border-color:#b9dcd6;padding:15px 20px}#call p{font-size:14px;margin:2px 0 0}
+.arc{display:grid;grid-template-columns:45px repeat(5,1fr);gap:4px;margin-top:4px;text-align:center;align-items:center;font-size:14px}.arc span{padding:8px 1px;border-radius:5px}.arc.labels{font-size:13px;color:#627884}summary{cursor:pointer;font-weight:600}footer{margin:20px 0}
+@media(max-width:880px){.cols{grid-template-columns:1fr}main{max-width:700px}.photobox{padding:10px}.arc{grid-template-columns:30px repeat(5,1fr)}}
+@media(max-width:550px){main{padding:15px 10px}.box,details,#call{padding:12px}.photobox{padding:6px}.pictures,.buttons{gap:5px}button{padding:6px 8px;font-size:13px}figcaption,table{font-size:13px}th,td{padding:7px 4px}.arc,.arc.labels{font-size:11px}.cols{gap:12px}nav{gap:10px}.row{gap:10px}}
+</style></head>
+<body><main>
+<header><b>RCA　/　G 组　·　机位检验</b><nav><a href="../rca_g_01/index.html">上一轮时相</a><a href="#bone">骨性验证</a><a href="review.html" class="go">复核分叉 ↗</a></nav></header>
+<h1>额外校正未降低双视角主干误差</h1>
+<p id="lead"></p>
+<section class="box">
+<div class="row"><h2>投影与实测主干</h2><div class="buttons" id="pairs" aria-label="选择 S2 和 S3 帧对"></div></div>
+<div class="cols"><div class="photobox"><div class="pictures">
+<figure><img id="i2" alt="S2 主干对照"><figcaption id="f2"></figcaption></figure>
+<figure><img id="i3" alt="S3 主干对照"><figcaption id="f3"></figcaption></figure>
+</div><div class="line" id="legend"></div></div>
+<div class="right"><h3>切换投影方案</h3><div class="buttons" id="modes"></div>
+<p class="note" id="method"></p>
+<div class="scroll"><table><thead><tr><th>帧对均值</th><th>S2</th><th>S3</th><th>两侧</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p id="individual"></p>
+</div></div>
+<p class="note">固定 CTA 57%。先用另外两对帧估计姿态，再投影到所选帧上评分。误差为可见主干中心线的双向平均最近距离，单位为 512 × 512 原图像素。彩线绘在 240 × 240 裁边预览上。</p>
+</section>
+<section class="box row" id="call"><div><h3>下一步需要确认两视角是否指向同一分叉</h3><p>先看 12 / 19、14 / 21。每对能确认一处就有用，两处更好。看不清可跳过。</p></div><a href="review.html" class="go">进入标注页 →</a></section>
+<section class="box"><h2>误差集中在哪段主干？</h2>
+<p id="arcNote"></p>
+<div class="arc labels"><b></b><span>起始 20%</span><span>20–40%</span><span>40–60%</span><span>60–80%</span><span>末端 20%</span></div>
+<div id="arc"></div>
+<p class="note" id="trim"></p></section>
+<section class="box" id="bone"><h2>独立骨性检验未通过</h2>
+<p id="boneLead"></p>
+<div class="scroll"><table><thead><tr><th>背景视角</th><th>初始 NCC</th><th>校正后 NCC</th><th>扰动最佳 NCC</th><th>结果</th></tr></thead><tbody id="bg"></tbody></table></div>
+<p class="note">NCC 为归一化互相关，越高越好。用 S2、S3 前半段的部分区域拟合，再用后半段的其他区域验证。S4 只作背景验证。扰动对照将位姿在成像平面沿四个方向分别移动 6、12 毫米。骨性候选主要集中在后部，当前解无法作为绝对机位依据。</p>
+</section>
+<details><summary>短时背景移动、时相搜索及误差边界</summary>
+<p id="motion"></p><div class="scroll"><table><thead><tr><th>机位方案</th><th>固定 57%</th><th>25 期原版</th><th>25 期管腔修正版</th></tr></thead><tbody id="phases"></tbody></table></div>
+<p>在各自训练段估计机位后冻结，S2 选期由 S3 评分，再交换视角。三期实测形状之间插值，共 25 个候选。仅使用 DTW 配对一致且通过双侧主干跟踪的帧。跟踪模板与时序筛选使用完整序列，缺少可靠心电同步及独立心搏验证。</p>
+<p id="p95"></p>
+</details>
+<footer>单例探索性分析 · 相对机位和血管同名性尚未确认 · 不用于诊断或导航　<a href="summary.json">统计摘要</a></footer>
+</main>
+<script>
+const d=@@RESULT@@,r=d.relative,b=d.background,base=r.summary.shared
+const $=k=>document.getElementById(k),put=(k,t)=>$(k).textContent=t,fmt=x=>x.toFixed(2)
+const modes={shared:'共享基线',shift:'S3 平移',rotation:'S3 平移＋旋转',joint:'联合校正',pair:'XA 底图'}
+const help={shared:'两幅图共用一个刚体变换，保留设备给出的相对几何。',shift:'共同姿态不变，只允许 S3 在探测器平面平移。',rotation:'共同姿态不变，S3 允许平移和最多 3° 的平面内旋转。',joint:'同时拟合两视角共享的刚体姿态与 S3 的平面偏移。',pair:'隐藏所有投影和跟踪线，直接查看裁边后的原始灰度预览。'}
+const row=(a,active=false)=>'<tr class="'+(active?'active':'')+'">'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+let ix=0,mode='shared'
+function buttons(id,options,change){for(const [k,t] of Object.entries(options)){let el=document.createElement('button');el.textContent=t;el.dataset.key=k;el.onclick=()=>{change(k);paint()};$(id).appendChild(el)}}
+buttons('pairs',Object.fromEntries(r.rows.map((item,i)=>[i,item.frames.join(' / ')])),k=>ix=+k)
+buttons('modes',modes,k=>mode=k)
+function paint(){
+ for(let id of ['pairs','modes'])for(let el of $(id).children)el.setAttribute('aria-pressed',String(el.dataset.key===(id==='pairs'?String(ix):mode)))
+ let t=r.rows[ix],raw=mode==='pair',color=mode==='shared'?'#ffb450':'#e0a2ff'
+ for(const v of [0,1]){
+  let k=v+2,key=v===0&&['shift','rotation'].includes(mode)?'shared':mode
+  $('i'+k).src=key+'_'+ix+'_s'+k+'.png'
+  put('f'+k,'S'+k+'　帧 '+t.frames[v]+(raw?'':'　·　'+fmt(t.modes[mode][v].mean_px)+' px'))
+ }
+ $('legend').innerHTML=raw?'XA 底图 · 无标记':'<span><i style="--c:#59f7d2"></i>XA 跟踪</span>'+(mode==='shared'||['shift','rotation'].includes(mode)?'<span><i style="--c:#ffb450"></i>基线投影</span>':'')+(mode==='shared'?'':'<span><i style="--c:'+color+'"></i>校正投影</span>')
+ put('method',help[mode])
+ $('scores').innerHTML=Object.entries(r.summary).map(([k,h])=>row([modes[k],...h.by_view.map(x=>fmt(x.mean_px)),fmt(h.mean)],k===mode)).join('')
+ const train=r.folds[t.fold].train
+ put('individual','当前位姿由 '+train.map(x=>x.join('/')).join('、')+' 拟合。表中汇总留出帧对。')
+}
+paint()
+put('lead','保留共享基线 '+fmt(base.mean)+' 像素。样本有限，尚不足以判断真实机位。')
+const arc=d.arc_ct_to_xa_px.shared
+put('arcNote','按 CTA 三维弧长分为五段，查看各段投影到 XA 主干的单向距离。S2 起始段偏差最大，需优先复核近端跟踪是否转入细支。')
+$('arc').innerHTML=arc.map((a,v)=>'<div class="arc"><b>S'+(2+v)+'</b>'+a.map(n=>'<span style="background:rgba(234,144,56,'+(Math.min(.74,n/42))+')">'+fmt(n)+'</span>').join('')+'</div>').join('')
+put('trim','单位为原图像素。只在拟合时去掉 S2 与对应 CTA 曲线开头或末尾的 20%，再对完整主干评分，双侧平均分别为 '+fmt(d.s2_trim_control.first.mean)+' 和 '+fmt(d.s2_trim_control.last.mean)+' 像素。')
+put('boneLead','仅用背景求解的前后两次平移相差 '+fmt(b.split_shift_mm)+' 毫米，表明机位解不稳定。这个差值不能当成血管的三维定位误差。')
+$('bg').innerHTML=Object.entries(b.views).map(([k,v])=>row([k+(k==='S4'?' · 留出':' '),...[v.held_before,v.held_after,v.control_best].map(x=>x.toFixed(3)),v.passed?'通过':'未通过'])).join('')
+const m=d.motion
+put('motion','避开分割区域后，S2 的背景跟踪只通过 '+m[0].valid+' / '+m[0].tested+' 次，无法作可靠校正。S3 通过 '+m[1].valid+' / '+m[1].tested+' 次，位移中位数为 '+fmt(m[1].median_shift_px)+' 像素。补偿后 S3 误差从 '+fmt(m[1].before_px)+' 变成 '+fmt(m[1].after_px)+' 像素。')
+$('phases').innerHTML=Object.keys(r.summary).map(k=>row([modes[k],fmt(r.summary[k].mean),...['original','refined'].map(a=>fmt(d.phase_checks[a][k].summary.joint.mean))])).join('')
+put('p95','基线下各帧双向距离 P95 的均值为 S2 '+fmt(base.by_view[0].p95_px)+'、S3 '+fmt(base.by_view[1].p95_px)+' 像素。中心线接近不能证明分叉同名，人工标志尚未参与本轮优化。')
+</script></body></html>

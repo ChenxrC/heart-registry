@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>G 组 · 多视角造影合成</title>
+<style>
+:root{color-scheme:dark;--bg:#08131e;--card:#102130;--line:#294357;--ink:#eaf3fc;--muted:#a7becf;--mint:#77ecd1;--amber:#ffc788;--gap:clamp(10px,1.35vw,22px)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+body{background:var(--bg);color:var(--ink);font:clamp(13px,1.03vw,16px)/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(96%,1560px);margin:0 auto;padding:16px 0 24px}
+header,.line,nav,.row,.tabs,.controls,.stack,.stats,.tag,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.line,.row,footer{justify-content:space-between}
+header{margin-bottom:12px}
+h1{font-size:clamp(22px,1.95vw,32px);letter-spacing:.5px;line-height:1.4}
+h2{font-size:1.25em;line-height:1.4;font-weight:640}
+h3{font-size:1.12em}
+.eyebrow{color:var(--mint);font-size:.88em;letter-spacing:1.8px}
+small,.dim,.note,footer{color:var(--muted);font-size:.93em}
+.warm{color:var(--amber)}
+.mint{color:var(--mint)}
+a,button,input,select{touch-action:manipulation}
+a,button,select{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:.94em;color:var(--ink);text-decoration:none;border:1px solid #345268;border-radius:7px;background:#152c40;cursor:pointer;min-height:34px;padding:.36em .86em;white-space:nowrap}
+button:hover,a:hover,select:hover{border-color:#67b4c0;color:white}
+button[aria-pressed=true],a[aria-current=page]{background:#143938;color:var(--mint);border-color:#578f85}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button:disabled{cursor:default;opacity:.38}
+nav{gap:7px}
+nav span{margin-right:8px;font-size:.95em}
+.tabs{gap:22px;position:relative;padding-left:2px}
+.tabs a{padding:8px 3px 10px;border:none;border-radius:0;color:var(--muted);background:none;font-weight:600;font-size:1.05em}
+.tabs a[aria-current=page]{color:var(--mint);box-shadow:inset 0 -2px var(--mint)}
+.line{border-bottom:1px solid var(--line);align-items:baseline}
+[hidden]{display:none!important}
+section{padding-top:var(--gap)}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,20%);gap:var(--gap)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:clamp(10px,1vw,18px);min-width:0}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+figure{min-width:0}
+figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;margin:0 0 9px}
+figcaption b{font-size:1.19em;font-weight:620}
+.emphasis b{color:var(--mint)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1;background:#06111d;border-radius:9px;box-shadow:0 0 0 1px #365065}
+.emphasis canvas{box-shadow:0 0 0 2px #47897d}
+#where{color:#bcdced}
+#where strong{color:#f2fbff}
+#method{display:flex;gap:4px;padding-bottom:5px}
+#method button{min-height:31px;padding:.28em .75em}
+#rail{display:flex;flex-direction:column;gap:13px}
+#rail p{line-height:1.6}
+#angles{display:grid;gap:7px}
+#angles button{display:flex;justify-content:space-between;padding:.52em .92em;font-size:1em}
+#angles button::after{content:"";display:block;height:10px;width:10px;border-radius:50%;border:1px solid #6190a5}
+#angles button[aria-pressed=true]::after{background:var(--mint);border-color:var(--mint);box-shadow:0 0 0 3px #386a68}
+#rail .note{border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+#player{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-top:13px}
+#play{background:var(--mint);color:#072324;border-color:var(--mint);font-weight:650;min-width:79px}
+.ctrl{display:inline-block;width:14px;height:14px;fill:currentColor;vertical-align:middle}
+#play[aria-pressed=true] .go,#play[aria-pressed=false] .stop{display:none}
+#clock{font-size:.96em;color:#d5efe8}
+.scrub{min-width:0}
+input[type=range]{display:block;width:100%;accent-color:var(--mint);cursor:pointer;margin:3px 0 0}
+.controls{gap:6px}
+.controls button{min-height:37px}
+#prev,#next{padding:0 11px}
+#heldGrid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+#heldButtons{margin-top:10px;gap:6px}
+#heldButtons button{padding:.32em .68em}
+#heldStamp{color:var(--mint)}
+#heldSummary{margin-top:12px}
+.stats{gap:24px}
+.stats b{font-size:1.2em;color:var(--ink);margin-left:4px;font-weight:600}
+#metrics .panel{margin-top:12px}
+.metric{display:grid;grid-template-columns:minmax(196px,28%) 1fr 72px;gap:14px;align-items:center;padding:11px 0;border-top:1px solid #233c4f}
+.metric:first-child{border:0}
+.metric strong{font-size:1.12em;text-align:right}
+.meter{background:#213949;height:10px;border-radius:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:#779fbd;border-radius:8px}
+.metric.primary{color:var(--mint)}
+.metric.primary i{background:var(--mint)}
+#breakdown{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:var(--gap)}
+#breakdown h3{margin-bottom:9px}
+#breakdown p{margin-bottom:12px}
+#breakdown p:last-child{margin-bottom:0}
+footer{font-size:.92em;margin-top:13px;padding-inline:2px}
+#failure{padding:15px;background:#492b29;color:#ffe4bf}
+@media(min-width:1030px){
+ main{max-width:min(1560px,max(1010px,calc(250vh - 775px)))}
+ #heldGrid{max-width:min(100%,max(920px,calc(300vh - 1030px)));margin-inline:auto}
+}
+@media(min-width:1030px) and (max-height:810px){
+ main{padding-block:10px}header{margin-bottom:5px}section{padding-top:10px}
+ :root{--gap:12px}#rail{gap:10px}#angles{gap:6px}#angles button{padding:.35em .8em}
+ #rail .note{padding-top:9px}.panel{padding:11px}#player{margin-top:10px}footer{margin-top:9px}
+}
+@media(max-width:1029px){
+ .lab,#breakdown{grid-template-columns:minmax(0,1fr)}
+ #rail{grid-row:1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px}
+ #angles{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(5,1fr);gap:5px}
+ #angles button::after{display:none}#angles button{justify-content:center}
+ #rail .note{grid-column:1/-1;border:none;padding:0}
+}
+@media(max-width:720px){
+ :root{--gap:10px}
+ main{padding-top:10px}.line{gap:4px}.tabs{gap:16px}
+ #where{padding-bottom:6px}#angles{display:flex;flex-wrap:wrap}
+ #angles button{font-size:12px;flex:1 1 auto;padding:5px}
+ #player{grid-template-columns:1fr;gap:9px}.scrub{grid-row:1}
+ #heldGrid{grid-template-columns:1fr 1fr}#heldGrid figure:first-child{grid-column:1/-1;max-width:60%;margin:auto}
+ #heldGrid figure:first-child canvas{width:100%}
+ figcaption{align-items:start;flex-direction:column}figcaption b{font-size:1.05em}
+ .metric{grid-template-columns:minmax(112px,44%) minmax(36px,1fr) 50px;gap:8px}
+ .stats{gap:6px 15px}.stats b{font-size:1em}
+ #rail{grid-template-columns:1fr}#angles{grid-row:2}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="eyebrow">G 组　/　动态右冠血管树</div><h1>多视角造影合成</h1></div>
+<nav><span class="warm">研究演示 · 不可用于临床导航</span><a id="orbitPage" href="../rca_g_orbit_01/index.html">0°–80° 旋转投影</a><a href="cine.html">三维回投</a><a href="index.html">实验报告 ↗</a></nav>
+</header>
+<div class="line"><div class="tabs" aria-label="切换对照内容">
+<a href="#motion">动态对照</a><a href="#held">留出实拍</a><a href="#metrics">指标与限制</a>
+</div><div id="method" role="group" aria-label="选择扩散版本" hidden><button id="structured" aria-pressed="true">结构约束扩散</button><button id="raw" aria-pressed="false">原始扩散</button></div><div id="where"></div></div>
+<div hidden id="failure" role="alert"></div>
+<section id="motion">
+<div class="lab">
+<div class="panel">
+<div class="views">
+<figure><figcaption><b>三维几何投影</b><small>训练集拟合强度</small></figcaption><canvas id="geo" width="640" height="640" aria-label="几何投影合成图"></canvas></figure>
+<figure class="emphasis"><figcaption><b class="model">结构约束扩散</b><small>学习局部显影强度</small></figcaption><canvas id="synth" width="640" height="640" aria-label="条件扩散合成图"></canvas></figure>
+</div>
+<div id="player">
+<div class="controls">
+<button id="play" aria-pressed="false"><svg class="ctrl" viewBox="0 0 20 20"><path class="go" d="M4 2 18 10 4 18Z"/><path class="stop" d="M3 3H8V17H3ZM12 3H17V17H12Z"/></svg><span>播放</span></button>
+<button id="prev" title="前移 0.25 步" aria-label="前移 0.25 步"><svg class="ctrl" viewBox="0 0 20 20"><path d="M3 3H5V17H3ZM17 3 6 10 17 17Z"/></svg></button>
+<button id="next" title="后移 0.25 步" aria-label="后移 0.25 步"><svg class="ctrl" viewBox="0 0 20 20"><path d="M15 3H17V17H15ZM3 3 14 10 3 17Z"/></svg></button>
+<select id="speed" aria-label="回放速度"><option value="7.5">¼ 速</option><option value="15">½ 速</option><option value="30" selected>S3 原速</option></select>
+</div>
+<div class="scrub"><div class="row"><output id="clock"></output><small>6 至 22 步 · 末尾回到第 6 步</small></div>
+<input type="range" id="time" aria-label="S3 步号" min="6" max="22" step="0.25"></div>
+</div>
+</div>
+<aside id="rail" class="panel">
+<div class="row"><h2>观察方向</h2><small>5 档</small></div>
+<div id="angles" role="group" aria-label="视角选择"></div>
+<p class="warm" id="warning"></p>
+<div class="note"><p id="methodNote"></p>
+<p style="margin-top:9px">背景取自 S2、S3 各一张低显影 XA 底片，随角度插值，不含 CT 背景。</p></div>
+</aside>
+</div>
+</section>
+<section id="held" hidden>
+<div class="panel">
+<div class="row"><h2>同一次曝光对照</h2><span id="heldStamp"></span></div>
+<p class="warm">只从强度学习中留出这些帧。几何配准与方案开发已使用这些实拍信息。</p>
+<div class="stack" id="heldButtons" role="group" aria-label="选择实拍帧"></div>
+<div class="views" id="heldGrid">
+<figure><figcaption><b>XA 实拍</b><small id="realLabel"></small></figcaption><canvas id="heldReal" width="640" height="640" aria-label="留出帧实拍预览"></canvas></figure>
+<figure><figcaption><b>三维几何投影</b><small id="heldGeoValue"></small></figcaption><canvas id="heldGeo" width="640" height="640" aria-label="几何投影合成图"></canvas></figure>
+<figure class="emphasis"><figcaption><b class="model">结构约束扩散</b><small id="heldSynthValue"></small></figcaption><canvas id="heldSynth" width="640" height="640" aria-label="条件扩散合成图"></canvas></figure>
+</div>
+<div class="row" id="heldSummary"><span id="change"></span><small>投影血管核心区 · 平均绝对误差（MAE）· 灰度级 0–255</small></div>
+</div>
+</section>
+<section id="metrics" hidden>
+<div class="row"><h2>留出帧的灰度误差</h2><div class="stats" id="stats"></div></div>
+<div id="breakdown">
+<div class="panel"><div class="row"><h3>投影血管核心区 MAE</h3><small>灰度级 0–255，越小越好</small></div><div id="bars"></div></div>
+<div class="panel"><h3>这些数值能说明什么</h3>
+<p id="comparison"></p><p id="phase"></p>
+<p class="note">前两项基线分别使用固定强度和训练集拟合的强度。角度与相位试验保留几何投影，改变的是条件编码。</p>
+<p class="note" id="xview"></p>
+<p class="warm">这组留出对照已用于方案开发，几何估计也使用过这些帧。结果不能独立验证三维定位、整幅影像真实性或中间视角。</p>
+</div>
+</div>
+<div class="panel"><h3>从运动到合成</h3>
+<p>在 S3 步号上插值三维血管轨迹，投影到五个观察方向。模型根据主干、分支、深度、视角、相位、背景和可显影区域，估计局部亮度变化。播放的是离线计算结果。</p>
+<p id="fusion"></p>
+<p class="note" id="period"></p><p class="note">每个间隔插值 4 份，原速播放每秒 30 个位置。回放首尾属于不同实拍时刻。</p>
+<p class="note">相关研究分别讨论了<a href="https://papers.miccai.org/miccai-2025/0888-Paper4926.html" rel="noreferrer" target="_blank">视角条件扩散 SV-DRR</a>、<a href="https://kirstenmaas.github.io/nerfca/" rel="noreferrer" target="_blank">动态冠脉重建 NeRF-CA</a>和<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10786317/" rel="noreferrer" target="_blank">模拟冠脉造影的风格迁移</a>。这些链接仅在点击时联网。当前模型独立训练。</p></div>
+</section>
+<footer><span>合成图用于与几何基线对照，不可作为实测证据。</span><span>灰度 MAE 与回投位置的像素误差分开评估。</span></footer>
+</main>
+<script>
+'use strict';
+const data=__SYNTHESIS__;
+const $=id=>document.getElementById(id);
+const bounds=(n,max)=>Number.isFinite(n)?Math.min(max,Math.max(0,Math.round(n))):0;
+const url=new URLSearchParams(location.search);
+const hasRaw=Number.isFinite(data.metrics.mae_raw)&&Boolean(data.frames[0][0].raw);
+const defaultName=hasRaw?'结构约束扩散':'条件扩散';
+let raw=hasRaw&&url.get('method')==='raw';
+const methodName=()=>raw?'原始扩散':defaultName;
+let angle=bounds(Number(url.get('angle')??2),data.angles.length-1);
+let tick=bounds((Number(url.get('step')??6)-6)*4,data.times.length-1);
+let heldIndex=bounds(Number(url.get('held')??0),data.held.length-1);
+let page='motion',playing=false,last=0,animation=0;
+const images=new Map();
+async function load(src){
+ if(!images.has(src)){
+  if(images.size>=160)images.delete(images.keys().next().value);
+  const image=new Image();
+  image.src=src;images.set(src,image.decode().then(()=>image));
+ }
+ return images.get(src)
+}
+// Burn the label into each displayed canvas, including saved canvas snapshots.
+function paint(id,image,mark){
+ const canvas=$(id),ctx=canvas.getContext('2d');
+ ctx.drawImage(image,0,0,640,640);
+ const real=id==='heldReal';
+ ctx.font='600 20px "Segoe UI","Microsoft YaHei",sans-serif';
+ ctx.textBaseline='middle';
+ ctx.fillStyle='rgba(4,16,26,.86)';
+ ctx.fillRect(14,14,Math.ceil(ctx.measureText(mark).width)+28,41);
+ ctx.fillStyle=real?'#f6f9ff':id.toLowerCase().includes('synth')?'#84f5da':'#d5eaff';
+ ctx.fillText(mark,28,35);
+ canvas.dataset.label=mark;
+}
+let revision=0;
+function failed(e){stop();$('failure').hidden=false;$('failure').textContent='图像解码失败，请检查本地页面是否完整。';console.error(e)}
+async function motion(){
+ const id=++revision,frame=data.frames[angle][tick],a=data.angles[angle],t=data.times[tick];
+ const [left,right]=await Promise.all([load(frame.geo),load(raw?frame.raw:frame.synth)]);
+ if(revision!==id||page!=='motion')return;
+ paint('geo',left,'合成 · 几何');paint('synth',right,'合成 · '+methodName());
+ $('where').textContent=a.name+'　/　S3 第 '+t.toFixed(2)+' 步';
+ $('clock').textContent='第 '+t.toFixed(2)+' 步　'+(tick+1)+' / '+data.times.length;
+ $('time').value=t;
+ $('warning').textContent=a.u>0&&a.u<1?'中间方向为虚拟视角，缺少同角度实拍验证。':'当前为实拍机位方向。两幅动态图均为合成结果。';
+ [...$('angles').children].forEach((btn,i)=>btn.setAttribute('aria-pressed',i===angle));
+ $('motion').dataset.ready=angle+'-'+tick;
+ $('orbitPage').href='../rca_g_orbit_01/index.html?step='+data.times[tick];
+}
+function diff(a,b){
+ const d=Number((a-b).toFixed(2));
+ return d<0?'减少 '+(-d).toFixed(2):d>0?'增加 '+d.toFixed(2):'相同'
+}
+async function held(){
+ const id=++revision,h=data.held[heldIndex];
+ const [real,geo,synth]=await Promise.all([load(h.real),load(h.geo),load(raw?h.raw:h.synth)]);
+ if(revision!==id||page!=='held')return;
+ paint('heldReal',real,'实拍 · XA');paint('heldGeo',geo,'合成 · 几何');paint('heldSynth',synth,'合成 · '+methodName());
+ const name='S'+h.view+' 第 '+h.frame+' 帧';
+ $('realLabel').textContent=name;
+ $('heldStamp').textContent=name+'　/　S3 步号 '+h.t.toFixed(2);
+ $('heldGeoValue').textContent='MAE '+h.mae_geo.toFixed(2);
+ const error=raw?h.mae_raw:h.mae_synth;
+ $('heldSynthValue').textContent='MAE '+error.toFixed(2);
+ $('change').textContent='当前帧'+methodName()+'相对几何的 MAE '+diff(error,h.mae_geo);
+ $('where').textContent='留出 '+(heldIndex+1)+' / '+data.held.length;
+ [...$('heldButtons').children].forEach((btn,i)=>btn.setAttribute('aria-pressed',i===heldIndex));
+ $('held').dataset.ready=heldIndex
+}
+function button(parent,label,handler){
+ const b=document.createElement('button');b.textContent=label;b.onclick=handler;$(parent).append(b);
+}
+data.angles.forEach((a,i)=>button('angles',a.name,()=>{angle=i;motion().catch(failed)}));
+data.held.forEach((h,i)=>button('heldButtons','S'+h.view+' · '+h.frame+' 帧',()=>{heldIndex=i;held().catch(failed)}));
+function metrics(){
+ const m=data.metrics;
+ for(const [k,label] of [['train','训练帧'],['test','留出帧'],['steps','训练步数'],['params','参数量']]){
+  const node=document.createElement('small');node.textContent=label;
+  const n=document.createElement('b');n.textContent=m[k].toLocaleString('zh-CN');
+  node.append(n);$('stats').append(node)
+ }
+ const labels=[
+  ['mae_fixed','固定强度几何投影'],['mae_geo','拟合强度几何投影'],['mae_synth',defaultName],
+  ['mae_noangle','扩散 · 角度编码换成对侧'],['mae_nophase','扩散 · 相位翻转半周'],['mae_shift','扩散 · 几何投影水平移 12 预览像素']
+ ];
+ if(hasRaw)labels.splice(2,0,['mae_raw','原始扩散']);
+ if(Number.isFinite(m.mae_prior))labels.splice(2,0,['mae_prior','仅结构透射先验']);
+ if(Number.isFinite(m.mae_xview))labels.push(['mae_xview','结构约束扩散 · 仅用对侧训练']);
+ const max=Math.max(1,...labels.map(([key])=>m[key]));
+ for(const [key,label] of labels){
+  const row=document.createElement('div');row.className='metric'+(key==='mae_synth'?' primary':'');row.dataset.metric=key;
+  const name=document.createElement('span');name.textContent=label;
+  const bar=document.createElement('div');bar.className='meter';
+  const value=document.createElement('i');value.style.width=100*m[key]/max+'%';bar.append(value);
+  const n=document.createElement('strong');n.textContent=m[key].toFixed(2);
+  row.append(name,bar,n);$('bars').append(row);
+ }
+ $('comparison').textContent='在 '+m.test+' 张留出帧上，'+defaultName+'相对拟合强度的几何投影，平均绝对误差'+diff(m.mae_synth,m.mae_geo)+' 个灰度级。';
+ $('phase').textContent='保留几何投影、翻转半周相位后，MAE '+diff(m.mae_nophase,m.mae_synth)+'。'+(m.mae_nophase<=m.mae_synth?'相位翻转未使误差变大，当前没有证据说明显式相位编码提高了准确性。':'该对照不足以说明模型学会了心动周期。');
+ if(hasRaw)$('fusion').textContent='结构约束版融合平滑后的扩散暗化图与管状透射先验。先验根据背景亮度衰减，固定占 55%，扩散结果占 45%。仅结构透射先验一项未使用网络。';
+ if(Number.isFinite(m.mae_xview))$('xview').textContent='对侧训练仅用另一方向的图像拟合扩散模型，仍保留目标方向的低显影底片和三维条件。在相同 '+m.test+' 张留出帧上评估结构约束版本。';
+ $('period').textContent='相位编码采用约 '+data.period.toFixed(2)+' 个 S3 步的运动周期估计值。该值来自图像运动，未用心电信号确认。'
+}
+function stop(){
+ playing=false;last=0;cancelAnimationFrame(animation);
+ $('play').setAttribute('aria-pressed','false');$('play').querySelector('span').textContent='播放'
+}
+function loop(now){
+ if(!playing)return;
+ const dt=1000/Number($('speed').value);
+ if(!last)last=now;
+ if(now-last>=dt){
+  last=now-(now-last)%dt;
+  tick=(tick+1)%data.times.length;motion().catch(failed)
+ }
+ animation=requestAnimationFrame(loop)
+}
+function play(){
+ if(playing){stop();return}
+ playing=true;$('play').setAttribute('aria-pressed','true');$('play').querySelector('span').textContent='暂停';
+ animation=requestAnimationFrame(loop)
+}
+function seek(i){stop();tick=bounds(i,data.times.length-1);motion().catch(failed)}
+$('prev').onclick=()=>seek(tick-1);$('next').onclick=()=>seek(tick+1);$('play').onclick=play;
+$('time').oninput=e=>seek((Number(e.target.value)-6)*4);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+document.addEventListener('keydown',e=>{
+ if(page!=='motion'||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,select'))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(tick+(e.key==='ArrowRight'?1:-1))}
+ if(e.code==='Space'&&!e.repeat&&!e.target.closest('a,button')){e.preventDefault();play()}
+});
+function showModel(original){
+ raw=Boolean(hasRaw&&original);
+ $('methodNote').textContent=hasRaw&&!raw?'两图共享三维几何和背景。右图融合平滑后的扩散暗化图（45%）和随背景亮度衰减的管状先验（55%）。':'两图共享三维几何和背景。右图用投影、深度、角度和相位等条件估计显影强度，局部可能出现断裂。';
+ $('structured').setAttribute('aria-pressed',!raw);$('raw').setAttribute('aria-pressed',raw);
+ for(const label of document.querySelectorAll('.model'))label.textContent=methodName();
+ if(page==='motion')motion().catch(failed);
+ if(page==='held')held().catch(failed)
+}
+$('structured').onclick=()=>showModel(false);
+$('raw').onclick=()=>showModel(true);
+function switchPage(){
+ stop();revision++;
+ page=['motion','held','metrics'].find(s=>'#'+s===location.hash)||'motion';
+ for(const tab of document.querySelectorAll('.tabs a')){
+  const on=tab.hash==='#'+page;
+  $(tab.hash.slice(1)).hidden=!on;
+  if(on)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current')
+ }
+ $('method').hidden=!hasRaw||page==='metrics';
+ showModel(raw);
+ if(page==='metrics')$('where').textContent='按留出曝光计';
+ window.scrollTo(0,0)
+}
+metrics();
+window.addEventListener('hashchange',switchPage);switchPage();
+</script>
+</body>
+</html>

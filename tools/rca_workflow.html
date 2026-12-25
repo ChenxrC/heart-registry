@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src 'self' file: data:;style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>冠脉动态配准工作流 · CTA × XA</title>
+<style>
+:root{color-scheme:dark;--bg:#08121d;--panel:#101f2e;--line:#273c50;--type:#ebf3f9;--dim:#a2b7c9;--mint:#66e6cd;--blue:#80baff;--gold:#f2bc72;--violet:#c2a2ff}
+*{box-sizing:border-box}body{margin:0;font:clamp(13px,1vw,16px)/1.56 "Segoe UI","Microsoft YaHei",sans-serif;letter-spacing:.01em;background:var(--bg);color:var(--type);font-variant-numeric:tabular-nums}button,a,select{cursor:pointer;font:inherit;color:inherit}button{background:none;border:none}a{text-decoration:none}button:hover,a:hover{color:#8eebdf}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}h1,h2,h3,h4,figure,p,ul{margin:0}h2,h3{font-weight:600}h1{font-size:clamp(25px,2.12vw,36px);font-weight:650;line-height:1.36}h2{font-size:1.3em}h3{font-size:1.11em}p{color:var(--dim)}.wrap{width:min(96%,1640px);margin:auto}.flex,nav,.actions,.head,.key,.btn,.navlinks,.node,.links,.legend,.status,.meta,.owner,.switch{display:flex;align-items:center;gap:10px}.between,.head,.meta{justify-content:space-between}.actions,.links,.legend,.navlinks{flex-wrap:wrap}header{border-bottom:1px solid var(--line);background:#0b1723}nav{min-height:60px;justify-content:space-between}.brand{font-size:1.12em;font-weight:600;white-space:nowrap}.brand svg,.node svg{color:var(--c,var(--mint));width:26px;height:26px;flex-shrink:0}.navlinks{gap:clamp(14px,2.3vw,36px)}.navlinks a{padding:17px 0 15px;color:var(--dim);border-bottom:3px solid transparent;font-weight:550}.navlinks a[aria-current=page]{color:var(--mint);border-color:var(--mint)}.btn{border:1px solid #3a526a;padding:.47em .94em;background:#142739;border-radius:7px;display:inline-flex;justify-content:center;font-size:.94em;gap:6px;white-space:nowrap}.btn:hover{border-color:var(--mint)}.primary{background:var(--mint);border-color:var(--mint);color:#052320;font-weight:650}.primary:hover{background:#9df1e0;color:#04151d}.head{padding:clamp(13px,2vh,23px) 0;flex-wrap:wrap}.head p{margin-top:4px}.head .actions{justify-content:flex-end}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;min-width:0}.board{display:grid;grid-template-columns:minmax(0,1.61fr) minmax(390px,1fr);gap:16px;align-items:start}.diagram{overflow:hidden}.legend{gap:clamp(8px,1.1vw,18px)}.meta{padding:12px 17px;border-bottom:1px solid var(--line);flex-wrap:wrap}.key{gap:6px;font-size:.89em;color:var(--dim);padding:1px}.key[aria-pressed=true]{color:#fff;text-decoration:underline;text-underline-offset:4px}.badge,.pip{display:inline-block;width:8px;height:8px;background:var(--c);border-radius:50%;flex-shrink:0}.chart{position:relative;padding:12px 16px 16px;display:grid;gap:clamp(17px,2.32vh,27px);background:radial-gradient(#253549 0.8px,transparent 0.9px) 0 0/18px 18px,#0b1926;isolation:isolate}
+#edges{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}.lane{display:flex;justify-content:center;gap:clamp(20px,2.3vw,42px)}.lane.pair{padding-inline:3.5%}.lane.one .node{flex:0 0 54%}.lane.triple{gap:clamp(17px,1.85vw,31px)}.node{position:relative;flex:1 1 0;min-width:0;text-align:left;justify-content:flex-start;gap:11px;background:#132536;border:1px solid #354b61;border-radius:11px;min-height:clamp(65px,8.3vh,91px);padding:8px 13px;transition:border .16s,background .16s,opacity .16s}.node:hover,.node.active{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,#11202d);color:#fff}.node.active{box-shadow:inset 0 0 0 1px var(--c),0 0 17px #0003}.node.faded{opacity:.42}.node .idx{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:3px;font:600 .82em/1 Consolas,monospace;color:var(--c)}.node b{font-size:1.1em;display:block;line-height:1.4;font-weight:620}.node small{color:#a9becf;display:block;font-size:.88em;margin-top:3px;line-height:1.4}.node .dots{margin-left:auto;align-self:flex-start;display:flex;gap:4px;padding-top:4px}.dots i{width:6px;height:6px}.triple .node{padding-inline:10px;gap:8px}.triple .dots{position:absolute;top:4px;right:8px}.triple b{font-size:1.04em}.triple small{font-size:.83em}.eyebrow{font-size:.82em;letter-spacing:.12em;color:var(--mint);font-weight:600}.muted,small{color:var(--dim)}.gold{color:var(--gold)}.mint{color:var(--mint)}.foot{padding:11px 17px;font-size:.91em;color:var(--dim);border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;justify-content:space-between}.foot a{color:var(--mint);white-space:nowrap}.foot b{font-weight:600;color:var(--gold)}.detail{padding:clamp(15px,1.3vw,22px)}.detail h2{font-size:1.55em;margin:7px 0}.status{justify-content:space-between}.tag{display:inline-block;border-radius:6px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 38%,transparent);background:color-mix(in srgb,var(--c) 8%,transparent);padding:2px 9px;font-size:.86em}.detail .picture{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:9px;margin:10px 0}.picture figure{position:relative;border-radius:8px;overflow:hidden;background:#081621}.picture img{display:block;width:100%;height:clamp(125px,18.7vh,217px);object-fit:contain}.picture .dual img{object-fit:contain}.picture figcaption{text-align:center;padding:4px;font-size:.83em;color:#b9cedb}.desc{border-top:1px solid var(--line);margin-top:12px;padding-top:11px;display:grid;gap:8px}.tuple,.task{display:grid;grid-template-columns:4.2em 1fr;gap:10px}.tuple b,.task b{font-weight:550;color:var(--c,var(--dim))}.detail .tuple span{color:#dce8f1}.tabs{display:flex;border-bottom:1px solid var(--line);margin-top:10px;gap:16px}.tabs button{padding:6px 0;border-bottom:2px solid transparent;color:var(--dim)}.tabs button.on{border-color:var(--mint);color:var(--mint)}.detail .links{margin-top:15px;gap:8px}.detail .links a{font-size:.9em;padding:.42em .75em}.stageText{padding-top:11px;display:grid;gap:9px}.task{grid-template-columns:5em 1fr}.detail p{font-size:.94em}.alert{padding:10px 13px;border-left:3px solid var(--gold);border-radius:3px;background:#342b2066;color:#e7c897}.notes{margin-top:12px;padding:10px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--dim);font-size:.86em}.mono{font: .9em/1.65 Consolas,monospace;overflow-wrap:anywhere;color:var(--blue)}.pad{padding:clamp(16px,1.5vw,26px)}.col{display:grid;gap:14px}.grid2,.grid3,.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}.pad p,.pad .links{margin-top:7px}.divider{margin-block:12px;border-top:1px solid var(--line)}.matrix{overflow:auto}.matrix table{width:100%;border-collapse:collapse;min-width:990px}.matrix tr:hover{background:#142b3d}.matrix td,.matrix th{vertical-align:top;padding:.94em .95em;text-align:left;border-bottom:1px solid var(--line);font-weight:400;line-height:1.65}.matrix th{color:var(--c);background:#0e1a29;font-weight:600}.matrix td{font-size:.96em;color:#c2d2de}.matrix td:first-child{width:15%;color:#fff}.matrix td:nth-child(2){width:15%}.matrix td:nth-child(3){width:25%}.matrix td:last-child{width:23%}.matrix a{font-weight:600}.matrix .mono{margin-top:6px}.switch{border:1px solid #324860;border-radius:9px;padding:3px;background:#0b1824;gap:4px}.switch button{padding:5px 14px;border-radius:6px;color:var(--dim)}.switch .on{background:#174139;color:var(--mint)}.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.strip .panel{background:#122437}.strip h3{color:var(--c)}.strip b{color:var(--c);font-size:.89em}.strip .muted{font-size:.91em}.caseNote{font-size:.95em}.casesGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px}.thumb{padding:10px}.thumb img{width:100%;display:block;border-radius:7px;background:#0e2030;margin:7px auto}.thumb .flex{justify-content:space-between;gap:5px;flex-wrap:wrap}.thumb a{display:block}.thumb p{font-size:.91em}.knum{font-weight:600;font-size:2em;color:var(--mint)}.checklist{display:grid;gap:9px}.checklist label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.checklist input{margin-top:6px;accent-color:var(--mint)}details>summary{cursor:pointer;color:var(--blue)}.screen-call{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:center} .state-2{color:var(--gold)}#selText{font-size:.94em}
+@media(min-width:971px) and (max-width:1230px){.board{grid-template-columns:minmax(0,1.55fr) minmax(350px,1fr)}.node b{font-size:1.02em}.triple .idx svg{display:none}.triple .idx{align-self:flex-start;padding-top:5px}.triple .node{padding-inline:8px;gap:4px}.node{padding-inline:9px}.node .dots{position:absolute;top:4px;right:8px}.chart{padding-inline:12px}.lane.one .node{flex-basis:60%}}
+@media(max-width:970px){.board{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr}.screen-call{grid-template-columns:1fr}nav{flex-wrap:wrap;gap:1px 12px;padding:9px 0}.navlinks{order:3;width:100%;justify-content:space-between;gap:6px}.navlinks a{padding:7px 0 3px}.grid3{grid-template-columns:1fr}.head{gap:9px}.picture img{height:208px}.detail{scroll-margin:8px}#stageUp{display:inline-flex!important}}
+@media(max-width:620px){.wrap{width:94%}.brand{font-size:1em}.navlinks a{font-size:.95em}.head .actions{justify-content:flex-start}.grid2,.grid4{grid-template-columns:1fr}.chart{padding-inline:10px}.lane{gap:16px}.lane.pair{padding:0}.lane.one .node{flex-basis:84%}.lane.triple{flex-direction:column;gap:17px;align-items:center}.triple .node{width:83%}.node{min-height:70px;gap:7px;padding:9px 6px}.node b,.triple b{font-size:1em}.node .idx svg{width:18px;height:18px}.node small{font-size:.8em}.node .dots{position:absolute;top:1px;right:6px}.dots .pip{width:4px;height:4px}.meta{padding:9px}.foot{flex-wrap:wrap;gap:5px}.detail .picture img{height:auto}.notes{padding-bottom:20px}.strip{grid-template-columns:1fr}.switch button{padding:5px 11px}.casesGrid{grid-template-columns:1fr 1fr;gap:7px}.thumb{padding:7px}.navlinks{font-size:.97em}.task,.tuple{gap:6px}}
+@media print{header,.head .actions,.notes,.tabs,.links,.btn{display:none!important}body{font-size:10pt}.wrap{width:100%}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.matrix table{min-width:0}.panel,.node{break-inside:avoid}.chart{gap:15px}.board{grid-template-columns:1.5fr 1fr}.node{padding:5px;min-height:58px}.node svg{display:none}.triple .dots{display:none}}
+.shortlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.shortlist .thumb{display:flex;flex-direction:column;align-items:center;background:#112335}
+.shortlist .thumb .flex{width:min(100%,280px);padding:2px 0}.shortlist .thumb a{width:min(100%,240px)}
+.shortlist .thumb:last-child{border-color:#927746}.shortlist .thumb p{text-align:center}
+details{margin:15px 0 0}summary{cursor:pointer;color:var(--mint);padding:6px 0 10px}
+details .grid2 p{font-size:.96em}
+@media(max-width:700px){.shortlist{grid-template-columns:1fr}.shortlist .thumb img{max-width:240px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap"><a class="brand flex" href="#flow"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 28C7 15 24 16 24 4M13 19Q11 13 7 11M20 13Q23 16 28 15M10 14Q13 11 12 6"/><circle cx="6" cy="28" r="2" fill="currentColor"/></svg>CTA × XA</a>
+<div class="navlinks"><a href="#flow">流程全景</a><a href="#roles">执行分工</a><a href="#validation">实拍验证</a><a href="#cases">病例筛选</a></div>
+<a class="btn" href="../rca_g_orbit_01/index.html" target="_blank" rel="noopener">心脏动态演示 ↗</a></nav></header>
+<main class="wrap" id="page"></main>
+<footer class="wrap notes"><span>研究原型　·　影像与交互均在本机　·　不用于临床导航</span><a href="../rca_route_01/index.html" target="_blank" rel="noopener">既有技术路线与复核页 ↗</a></footer>
+<script>
+'use strict';
+const study=__STUDY__;
+const $=id=>document.getElementById(id);
+const nodes=study.steps,roles=study.roles,colors=['#a499fc','#70c2ff','#63dfc9','#f5c17e'];
+let selected=9,filter=-1,detailTab=0,nViews=3;
+const icons=[
+'M5 5H2v5m17-5h3v5M5 19H2v-5m17 5h3v-5M7 8h10v8H7z',
+'M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5',
+'M3 4h18v16H3zM6 16c9-1 4-9 12-9m-7 5-3-3m6 0 3 4',
+'M12 21V13L6 7V3m6 10 6-6V3M9 4H3v5m12-5h6v5',
+'M3 4h13v16H3zM21 6l-5 3v6l5 3zM6 12h7m-3-3v6',
+'M2 12h5l3-8 4 16 3-8h5M3 5h3M18 19h3',
+'M12 21C9 18 2 13 2 8Q3 0 12 6Q21 0 22 8Q22 13 12 21ZM5 10l4 2 3-6 4 7 3-1M9 12l3 9 4-8',
+'M4 12l16-9v18zM5 12h15M14 7v10M2 10v4',
+'M4 9A8 8 0 0 1 19 7l1 2m0-5v5h-5m5 6A8 8 0 0 1 5 17l-1-2m0 5v-5h5M9 12h6',
+'M12 2 3 6v6q1 7 9 10 8-3 9-10V6zM8 12l3 3 5-6'];
+function icon(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[n-1]+'"/></svg>'}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';')}
+function link(name,href,primary=false){let local=href.startsWith('#');return '<a class="btn '+(primary?'primary':'')+'" href="'+(local?'':'../')+esc(href)+'"'+(local?'':' target="_blank" rel="noopener"')+'>'+esc(name)+(local?' →':' ↗')+'</a>'}
+function links(items){return '<div class="links">'+items.map(([name,url],j)=>link(name,url,j===0)).join('')+'</div>'}
+function head(title,sub,actions=''){return '<div class="head"><div><h1>'+title+'</h1><p>'+sub+'</p></div><div class="actions">'+actions+'</div></div>'}
+function dot(j){return '<i class="pip" style="--c:'+colors[j]+'"></i>'}
+function jump(n){return '#flow/'+String(n).padStart(2,'0')}
+function card(n){const a=nodes[n-1];return '<a class="node" href="'+jump(n)+'" id="n'+n+'" style="--c:'+colors[a.lead]+'" aria-label="'+a.id+' '+a.title+'"><span class="idx">'+a.id+icon(n)+'</span><span><b>'+a.title+'</b><small>'+a.sub+'</small></span><span class="dots">'+a.work.map((v,j)=>v?dot(j):'').join('')+'</span></a>'}
+function board(){
+ $('page').innerHTML=head('冠脉动态配准工作流','从 CTA 与 XA 分割到动态回投，逐步核对同名血管、机位与心动时相。','<button class="btn" id="print">打印流程图</button>'+link('选择验证病例','#cases',true))+
+ '<div class="board"><section class="diagram panel"><div class="meta"><h3>数据与决策路径</h3><div class="legend">'+roles.map((v,i)=>'<button class="key" data-r="'+i+'" title="突出需要'+v+'的环节">'+dot(i)+v+'</button>').join('')+'</div></div><div class="chart" id="chart"><svg id="edges" aria-hidden="true"></svg>'+
+ [[1],[2,3],[4],[5,6],[7,8,9],[10]].map((row,i)=>'<div class="lane '+['one','pair','triple'][row.length-1]+'">'+row.map(card).join('')+'</div>').join('')+'</div>'+
+ '<div class="foot"><span><b>三路优先方案</b>　从 08 直接到 10，第三路只评分。</span><a href="#validation">如何留出 →</a></div></section><aside class="panel detail" id="detail"></aside></div>';
+ $('print').onclick=()=>window.print();
+ document.querySelectorAll('.key').forEach(b=>b.onclick=()=>{filter=filter===Number(b.dataset.r)?-1:Number(b.dataset.r);highlight()});
+ document.querySelectorAll('.node').forEach(b=>b.onclick=()=>{if(location.hash===b.hash||!location.hash&&b.id==='n9')openNode(+b.id.slice(1),true)});
+ resize.observe($('chart'));requestAnimationFrame(draw)
+}
+function highlight(){
+ document.querySelectorAll('.key').forEach(k=>k.setAttribute('aria-pressed',Number(k.dataset.r)===filter));
+ nodes.forEach((a,i)=>{const el=$('n'+(i+1));el.classList.toggle('active',i+1===selected);el.classList.toggle('faded',filter>=0&&!a.work[filter]);el.setAttribute('aria-current',i+1===selected?'step':'false')})
+}
+function draw(){
+ if(!$('chart'))return;
+ const c=$('chart').getBoundingClientRect(),svg=$('edges'),g='#64859e';
+ svg.setAttribute('viewBox','0 0 '+c.width+' '+c.height);
+ function box(n){let b=$('n'+n).getBoundingClientRect();return {x:b.left-c.left,y:b.top-c.top,b:b.bottom-c.top,r:b.right-c.left,u:b.left-c.left+b.width/2,v:b.top-c.top+b.height/2,w:b.width}}
+ let paths='<defs><marker id="arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L7 4L0 8" fill="none" stroke="'+g+'" stroke-width="1.45"/></marker></defs>';
+ function line(d,loop=false){paths+='<path d="'+d+'" stroke="'+(loop?'#daae70':g)+'" stroke-width="1.45" stroke-linejoin="round" fill="none" marker-end="url(#arr)" '+(loop?'stroke-dasharray="4 4"':'')+'/>'}
+ const stack=box(8).y>box(7).b;
+ for(const [a,b,offset] of [[1,2],[1,3],[2,4,-.29],[3,4,.29],[4,5],[4,6],[5,7],[6,7,.27],[7,8],[8,9],[9,10,.31]]){
+   const p=box(a),q=box(b);
+   if(Math.abs(q.v-p.v)<5){line('M'+p.r+' '+p.v+' H'+(q.x-3));continue}
+   const y=(p.b+q.y)/2;
+   let start=p.u,end=q.u+(offset||0)*q.w;
+   if(a===1||a===4)start+=p.w*(b===2||b===5?-.29:.29);
+   if(a===5&&stack)end-=q.w*.27;
+   line('M'+start+' '+p.b+' V'+y+' H'+end+' V'+(q.y-3))
+ }
+ const p=box(9),q=box(7),h=box(8),k=box(10);
+ if(!stack){
+   line('M'+h.u+' '+h.b+' V'+(k.y-3));
+ }else{
+   line('M'+h.x+' '+h.v+' H9 V'+k.v+' H'+(k.x-3));
+ }
+ if(stack)line('M'+p.r+' '+p.v+' H'+(c.width-9)+' V'+q.v+' H'+(q.r+3),true);
+ else line('M'+p.x+' '+(p.v-8)+' h-9 V'+(q.y-5)+' H'+(q.r+9)+' V'+(q.v-8)+' H'+(q.r+3),true);
+ svg.innerHTML=paths
+}
+const resize=new ResizeObserver(draw);
+function openNode(n,scroll=false){
+ selected=n;highlight();const a=nodes[n-1];
+ $('detail').innerHTML='<div class="status"><span class="eyebrow">节点 '+a.id+'　/　10</span><span class="tag" style="--c:'+(a.status==='已有实例'?colors[2]:colors[3])+'">'+a.status+'</span></div><h2>'+a.title+'</h2>'+
+ '<p>'+a.evidence+'</p><div class="picture">'+a.media.map(([path,title])=>'<figure class="'+(a.media.length===2?'dual':'')+'"><img alt="'+title+'" src="../'+path+'"><figcaption>'+title+'</figcaption></figure>').join('')+'</div>'+
+ '<div class="tabs">'+['执行说明','责任分工','验收与回退'].map((v,j)=>'<button data-tab="'+j+'">'+v+'</button>').join('')+'</div><div id="stageText" class="stageText"></div>'+links(a.links)+
+ '<div class="divider"></div><div class="between flex"><button class="btn" id="prev" '+(n===1?'disabled':'')+'>← 上一步</button><a href="#flow" id="stageUp" style="display:none">回流程图</a><button class="btn" id="next">'+(n===10?'验证设计':'下一步')+' →</button></div>';
+ function showTab(k){
+  detailTab=k;document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('on',+b.dataset.tab===k);b.setAttribute('aria-pressed',+b.dataset.tab===k)});
+  function tuple(x,y){return '<div class="tuple"><b>'+x+'</b><span>'+y+'</span></div>'}
+  $('stageText').innerHTML=k===0?tuple('输入',a.inputs)+tuple('操作',a.lead===1?a.work[1]:a.work[a.lead]+a.work[1])+tuple('交付',a.out):
+   k===1?a.work.map((v,j)=>v?'<div class="task"><b style="--c:'+colors[j]+'">'+dot(j)+' '+roles[j]+'</b><span>'+v+'</span></div>':'').join('')+'<p class="mono">'+a.method+'</p>':
+   tuple('通过条件',a.gate)+'<div class="alert">未通过时　'+a.fail+'</div>'
+ }
+ showTab(detailTab);
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(+b.dataset.tab));
+ $('prev').onclick=()=>location.hash=jump(n-1);$('next').onclick=()=>location.hash=n===10?'#validation':jump(n+1);
+ if(scroll&&innerWidth<=970)$('detail').scrollIntoView({block:'start'})
+}
+
+function panel(title,text,cls=''){return '<article class="panel pad '+cls+'"><h3>'+title+'</h3><p>'+text+'</p></article>'}
+function assignments(){
+ $('page').innerHTML=head('执行分工','小模型提取候选，代码做数值计算，Agent 组织复核，人工决定可用性。','<button class="btn primary" id="export">导出分工清单 ↓</button>')+
+ '<div class="col"><div class="grid3">'+
+ panel('规划 Agent','核对病例配置，建议视角分组、开发与验收指标。提交人工确认后冻结版本。')+
+ panel('执行 Agent','按依赖调用固定版本脚本，保留掩膜、轨迹和异常记录。参数超界时暂停并派发复核。')+
+ panel('审核 Agent','只读检查分组、残差和失败帧。反馈开发集问题给规划环节，禁止依据盲评结果反复调参。')+
+ '</div><div class="alert">以下为推荐分工。现有脚本支持分段运行，Agent 调度、跨病例配置和真实多路联合修正尚未整体接通。</div>'+
+ '<section class="panel matrix"><table><thead><tr><th>阶段 / 代码入口</th>'+roles.map((k,j)=>'<th style="--c:'+colors[j]+'">'+dot(j)+' '+k+'</th>').join('')+'</tr></thead><tbody>'+
+ nodes.map(a=>'<tr><td><a href="'+jump(a.id)+'">'+a.id+' '+a.title+' ↗</a><div class="mono">'+a.method+'</div></td>'+a.work.map(v=>'<td>'+(v||'—')+'</td>').join('')+'</tr>').join('')+
+ '</tbody></table></section><div class="grid2">'+panel('优先做成快速代码','统一原图与网络裁图坐标、时间戳和机位矩阵。缓存按帧分割与距离场，粗到细优化。投影只重算变化的视角和时刻。')+panel('必须重设的病例参数','CTA 期相、层距和参考网格，XA 方向、原生尺寸、曝光、帧数与时差，主干起终点及有效窗。禁止继承 G 组手工种子、固定帧号和旧版相机解。')+'</div></div>';
+ $('export').onclick=()=>save('coronary-workflow.json',{roles,stages:nodes.map(({links,media,...item})=>item)})
+}
+function save(name,obj){
+ const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+ const ref=URL.createObjectURL(blob),a=document.createElement('a');a.href=ref;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(ref),2000)
+}
+const plans={
+ 2:{title:'双路开发与留时段检验',parts:[['A + B','拟合','只在训练段估计机位、相位和运动。'],['A + B','时间留出','隔离整段曝光与相邻缓冲帧后重拟合。检验时间预测，不声称新方向精度。']]},
+ 3:{title:'双路拟合，第三路只评分',parts:[['A + B','拟合','使用同名分叉和两路连续实拍。锁定参数与所有三维预测。'],['C','独立方向','只按预定几何和时间对照原始实拍。可轮流留一路，每一折必须从头重跑。']]},
+ 4:{title:'双路拟合，第三路修正，第四路验收',parts:[['A + B','拟合','得到两路初始解 M₀，保存机位、时间与形变。'],['C','微调','复核误差来源，分阶段微调，冻结新解 M₁。'],['D','独立方向','两版模型同时冻结后才开放测试。在同一批实拍上一次评分。']]}}
+function validation(){
+ $('page').innerHTML=head('用真实视角检验和修正','A–D 是同一病例内的实拍序列角色。虚拟转角不能增加独立观测。','<button class="btn" id="protocol">导出验证方案 ↓</button>')+
+ '<div class="col"><div class="panel pad"><div class="head" style="padding:0 0 15px"><div><div class="eyebrow">可用右冠方向数</div><h2 id="planTitle"></h2></div><div class="switch">'+[2,3,4].map(n=>'<button data-n="'+n+'">'+n+' 个方向</button>').join('')+'</div></div><div class="strip" id="strip"></div><p id="planHint" class="gold"></p></div>'+
+ '<div class="grid2"><section class="panel pad"><h2>每个实拍时刻，重新投影一次</h2>'+
+ '<p>设备几何给出初始机位 P。每路单独把帧时刻 t 映射到共同心动相位 τ(t)，再求此时的三维形态 X。真实曝光窗可用时，按曝光权重平均不同瞬间的透射强度。缺少曝光信息时只用帧时刻，并标注近似。</p>'+
+ '<div class="divider"></div><div class="mono">Îᵥ,ₖ = ∑ₛ wₛ DRR(Pᵥ, X(τᵥ(tₖ + s)))　∑ₛ wₛ = 1</div>'+
+ '<p>只在可见管段优化分叉距离、双向中心线距离与投影误差。各路共享同一棵运动血管树。通过可微投影把残差传回三维控制点，限制弧长变化、形变幅度和时间加速度。骨影用于独立检查机位，扩散图只用于演示。</p>'+
+ links([['合成三机位实验','temporal_drr_01/index.html#design'],['G 组时序实验','rca_g_4d_01/index.html']])+
+ '</section><section class="panel pad"><h2>先判断偏差来自哪里</h2>'+
+ [['整幅同向漂移','先查像素尺度、裁切、移床和静态背景。只开放小幅位姿修正。'],['偏差与运动速度相关','固定机位，检查相位错配、心率变化和曝光时刻。再优化单调时间映射。'],['只剩局部管段偏离','先排除错支和显影不足。多个方向相邻帧均支持时才做局部 3D 形变。'],['修正破坏原有方向','在开发集比较修正前后和仅平移基线。若其他拟合方向明显恶化或网格翻转，回退并检查错支。']].map(([k,v])=>'<p><strong class="mint">'+k+'</strong>　'+v+'</p>').join('')+'</section></div>'+
+ '<div class="panel pad"><h2>验收记录</h2><p>按视角、近中远段和分支分表。每张实拍等权，不重复计同一曝光。报告原始像素误差及有效分母。分叉用欧氏距离，中心线用双向最近距离，汇总均值、中位数、P95 和失败比例。另报可见覆盖率、时间偏差、速度突跳、根部断裂与网格翻转。无三维真值时不报告患者三维精度。</p><div class="divider"></div>'+
+ '<div class="grid2"><div class="checklist" id="checks">'+['已封存原始序列分组和分叉评价规则','测试序列未进入模板、追踪、时钟、权重或损失','已预设可见段、失败判据和允许的机位与时间输入','已在开放测试前锁定全部版本和参数'].map(t=>'<label><input type="checkbox">'+t+'</label>').join('')+'</div>'+
+ '<div><h3 id="progress" class="mint"></h3><p>勾选只记录本次自查。缺乏独立时钟时，若用测试路血管挑最近帧，须标为“条件对齐”。使用测试路骨影做机位标定也要明确报告。两者都不能称为完全盲预测。</p></div></div></div>'+
+ '<div class="alert">当前边界　G 组主要使用双视角和帧时刻投影。已有三机位实验使用合成真值。多机位原生尺度、实际曝光积分和第三路修正还需在真实病例联调。</div></div>';
+ function update(){
+  const plan=plans[nViews];
+  document.querySelectorAll('#checks input').forEach(k=>k.checked=false);
+  $('checks').children[0].lastChild.textContent=nViews===2?'已封存评估时间段和相邻缓冲帧':'已封存原始序列分组和分叉评价规则';
+  $('checks').children[1].lastChild.textContent=(nViews===2?'留出曝光与相邻缓冲帧':'留出序列')+'未进入训练模板、追踪、时钟、权重或损失';
+  progress(); $('planTitle').textContent=plan.title;
+  document.querySelectorAll('[data-n]').forEach(b=>{b.classList.toggle('on',+b.dataset.n===nViews);b.setAttribute('aria-pressed',+b.dataset.n===nViews)});
+  $('strip').innerHTML=plan.parts.map(([key,name,text],j)=>'<div class="panel pad" style="--c:'+colors[j===0?1:name==='微调'?3:2]+'"><b>'+key+'</b><h3>'+name+'</h3><p>'+text+'</p></div>').join('');
+  $('planHint').textContent=nViews===4?'微调只看 A、B、C。若再使用 D 决定参数或选版本，应将 D 改列开发集。':nViews===3?'如果改用 C 微调，先冻结并记录原解的 C 评分。修正后只能报告适配效果或独立留时结果。':'时间留出须先切段，再做分割模板选择、轨迹拟合和插值。'
+ }
+ function progress(){$('progress').textContent='隔离自查　'+document.querySelectorAll('#checks input:checked').length+' / 4'}
+ $('checks').onchange=progress; progress();
+ document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{if(nViews!==+b.dataset.n){nViews=+b.dataset.n;update()}});update();
+ $('protocol').onclick=()=>save('validation-'+nViews+'views.json',{plan:plans[nViews],scope:$('planHint').textContent,checks:[...document.querySelectorAll('#checks label')].map(l=>[l.textContent,l.firstChild.checked]),metrics:['landmark_px','centerline_symmetric_px','median_px','p95_px','coverage','failure_rate','temporal_jitter','mesh_inversions'],status:'planning_only'})
+}
+function cases(){
+ const n=study.n,sc=study.screen;
+ $('page').innerHTML=head('验证病例筛选','先筛同例多期薄层，再核实真正显影的右冠方向。',link('查看原覆盖统计','rca_e_s5_01/index.html#chart'))+
+ '<div class="col"><div class="grid4">'+[['folders','历史筛查目录'],['linked_folders','CT 与 XA 匹配目录'],['linked_multi_thin','薄层多期候选'],['linked_multi_full','满足全周期条件']].map(([k,v])=>panel('<span class="knum">'+n[k]+'</span>',v)).join('')+'</div>'+
+ '<section id="candidate" class="panel pad"></section>'+
+ '<div class="grid3">'+panel('G · 45 / 57 / 69%','主流程开发例。已有双路动态拟合和虚拟旋转，缺少核实的第三路右冠。不作为全新病例。')+
+ panel('E · 67 / 74 / 81%','已用于双路时相与主干投影实验。可做复现对照，不能计入全新病例。')+
+ panel('35 / 42 / 49%','既有开发分区。此前预览未确认两路可比较右冠，优先级较低。')+'</div>'+
+ '<div class="panel pad"><h3>入选标准</h3><p>先核实配对、增强与网格，再复核同一支冠脉、共同分叉、角度差、稳定的连续显影窗、时间信息和机位字段。同名同生日仍有误配风险，正式验证前需核实检查配对。扫描角度有差异，不代表拍到了同一条右冠。</p>'+links([['选择留出策略','#validation'],['查看分叉复核示例','rca_g_pose_01/review.html']])+'</div></div>';
+ const box=$('candidate');
+ box.innerHTML='<div class="eyebrow">优先复核　/　H 组</div><h2>70% · 78% · 86% 三期薄层 CT</h2>';
+ if(!sc){box.innerHTML+='<p>历史清单里尚未进入当前开发的候选。头信息显示有三个不同几何方向，右冠身份与分叉仍待实拍核查。</p>';return}
+ const card=v=>'<article class="thumb panel"><div class="flex"><strong>'+esc(v.id)+'</strong><span class="muted">'+esc(v.frames)+' 帧</span></div><a href="../rca_h_screen_01/'+esc(v.img)+'" target="_blank" rel="noopener"><img alt="'+esc(v.id)+' 候选预览" src="../rca_h_screen_01/'+esc(v.img)+'"></a><p>'+esc(v.meta)+'</p>'+(v.hint?'<p>'+esc(v.hint)+'</p>':'')+'<p class="mint">'+esc(v.note)+'</p></article>';
+ box.innerHTML+='<p class="gold">'+esc(sc.result)+'</p><p>'+esc(sc.coverage)+'</p><div class="divider"></div>'+
+   '<h3>名义光轴夹角　<span class="mint">'+esc(sc.angles)+'</span></h3><p>'+esc(sc.timing)+'</p>'+
+   '<div class="shortlist" style="margin-top:14px">'+sc.views.slice(0,3).map(card).join('')+'</div><p>'+esc(sc.limit)+'</p>'+
+   '<details id="methods"><summary>查看配对、增强线索与时序限制</summary><div class="grid2">'+sc.details.map(parts=>panel(...parts)).join('')+'</div></details>'+
+   '<details id="others"><summary>查看其余七路实拍 · 预览中未确认与前三路同支</summary><div class="casesGrid">'+sc.views.slice(3).map(card).join('')+'</div></details>'+links(sc.links);
+ box.querySelector('a[href="#validation"]').onclick=()=>{nViews=3};
+}
+function route(){
+ const [page,index]=location.hash.slice(1).split('/'),id=['roles','validation','cases'].includes(page)?page:'flow';
+ document.querySelectorAll('.navlinks a').forEach(a=>{if(a.hash==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(id==='flow'){
+   if(!$('chart')){board();window.scrollTo(0,0)}
+   if(!index)window.scrollTo(0,0);
+   openNode(index&&+index>=1&&+index<=10&&Number.isInteger(+index)?+index:9,!!index)
+ }else{resize.disconnect();({roles:assignments,validation,cases})[id]();window.scrollTo(0,0)}
+}
+window.addEventListener('hashchange',route);
+document.addEventListener('keydown',e=>{
+ if(!$('chart')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowRight'&&selected<10)location.hash=jump(selected+1);
+ if(e.key==='ArrowLeft'&&selected>1)location.hash=jump(selected-1)
+});
+route()
+</script></body></html>

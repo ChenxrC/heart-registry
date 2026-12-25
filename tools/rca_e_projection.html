@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>E 组 · 从造影视角看 CTA 血管</title>
+<style>
+:root{color-scheme:dark;--teal:#50e2ca;--gold:#ffb74a;--line:#2b414d;--dim:#a2b7c2;--paper:#11232e;--blend:.72;
+font:15px/1.55 "Microsoft YaHei UI","PingFang SC",sans-serif;color:#edf6fa;background:#09151f}
+*{box-sizing:border-box}body,h1,h2,p,figure{margin:0}main{width:min(1170px,96%);margin:auto;padding:23px 0 32px}
+header,.controls,.bar,.legend,.pair,.controls label,footer,.option{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer,.bar,.controls{justify-content:space-between}
+h1{font-size:clamp(23px,2vw,30px);font-weight:650;letter-spacing:.02em}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--teal);margin-bottom:3px}
+.legend{gap:16px;font-size:14px;color:#ddebf2}.legend i{display:inline-block;width:16px;height:4px;vertical-align:middle;margin-right:6px;background:var(--teal);border-radius:9px}
+.legend .b{background:var(--gold)}.legend .r{width:14px;height:14px;border:2px dashed #fff;background:none}
+.info{color:var(--dim);margin:8px 0 15px;font-size:14px}
+.controls{padding:11px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+button,input{font:inherit;cursor:pointer}button{border:1px solid #3b535f;color:#d9e6ec;background:#152934;border-radius:7px;padding:7px 13px;font-weight:600;font-size:14px;min-height:37px}
+button:hover{border-color:#57bfb5}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffba58;outline-offset:3px}
+button[aria-pressed=true]{background:#90e8d9;border-color:#90e8d9;color:#10262c}
+.pair{gap:5px}.controls label{font-size:13px;color:#d7e4ea;gap:6px}
+input{accent-color:var(--teal);width:110px}output{width:36px;font-variant-numeric:tabular-nums}
+#note{font-size:14px;color:#b2cbd6;padding:10px 1px 4px;min-height:37px}
+section{margin:9px 0 22px;padding:12px 14px 14px;border:1px solid var(--line);background:var(--paper);border-radius:14px}
+.bar{padding-bottom:10px}.bar h2{font-size:17px;letter-spacing:.02em;display:flex;align-items:center;gap:9px}
+.tag{color:var(--teal);font-size:15px;border:1px solid #315660;border-radius:6px;padding:1px 8px;background:#102e37}
+.stats{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}.warn{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+figure{border:1px solid #334b58;overflow:hidden;border-radius:8px;background:#08121a}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:3px;color:#e1eef1;font-weight:600;font-size:14px;padding:6px 10px;background:#1b323e}
+figcaption small{font-size:12px;font-weight:400;color:#a8c1cc}
+.viewport{position:relative;aspect-ratio:1;overflow:hidden;cursor:zoom-in;outline-offset:-3px;touch-action:manipulation}
+.scene{position:absolute;inset:0;transform-origin:top left}.viewport img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+.zoom .viewport{cursor:zoom-out}.zoom .scene{transform:translate(0,-43.75%) scale(2.5)}
+.mix .foreground{opacity:var(--blend)}.mute .mix .foreground{opacity:0}
+.side .foreground{filter:url(#sideOnly)}.mono .solo .foreground{filter:brightness(.09)}
+.mono.side .solo .foreground{filter:url(#sideOnly) brightness(.09)}
+.mono .solo .viewport{background:#e6eced}
+.why{display:grid;grid-template-columns:130px 1fr;gap:18px;align-items:center;padding:16px}
+.why img{width:100%;height:auto;border-radius:7px}
+.why h2{font-size:17px;margin-bottom:5px}.why p,footer{font-size:13px;color:var(--dim)}
+.why p+p{margin-top:5px}
+a{color:#77e3d2;text-underline-offset:3px}
+#failure{color:#ffd583;padding:6px 0}
+@media(max-width:950px){.controls{justify-content:flex-start}.grid{gap:6px}figcaption small{display:none}.legend{font-size:13px}}
+@media(max-width:660px){main{width:94%;padding-top:15px}.grid{grid-template-columns:1fr 1fr;gap:8px}.mix{grid-area:1/1/2/3}.bar{gap:4px}.controls{gap:9px}.controls button{padding:6px 9px;font-size:13px}section{padding:10px}.why{display:block}.why img{width:90px;float:right;margin-left:12px}.info,#note{font-size:13px}.legend{gap:10px}figcaption{padding:5px 7px;font-size:13px}.mix small{display:block}.controls input{width:100px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="sideOnly" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.3 0 0 1 -1.3"/></filter>
+</defs></svg>
+<main>
+<header>
+<div><div class="eyebrow">E 组　/　CTA 74%　·　双视角</div><h1>从造影视角看右冠候选血管</h1></div>
+<div class="legend"><span><i></i>CTA 主干</span><span><i class="b"></i>待核对侧支</span><span><i class="r"></i>预测分叉根部</span></div>
+</header>
+<p class="info">先沿青绿色主干找到白圈，再看橙色侧支与灰度 XA 的走向。点击任意图可同步放大左侧区域，按住空格可暂时隐藏叠加层。</p>
+<div class="controls">
+<div class="pair" role="group" aria-label="选择位姿估计"><button id="adj" aria-pressed="true">允许 S5 平移</button><button id="shared" aria-pressed="false">共同位姿</button></div>
+<div class="pair"><button id="focus" aria-pressed="false">放大左侧</button><button id="arm" aria-pressed="false">突出侧支</button><button id="gray" aria-pressed="false">黑白投影</button></div>
+<label>叠加透明度<input type="range" id="opacity" min="0" max="100" value="28"><output id="level" for="opacity">28%</output></label>
+</div>
+<p id="note" aria-live="polite"></p><p id="failure" hidden>图像读取失败，请保留本页和原预览的相对目录。</p>
+<div id="views"></div>
+<section class="why">
+<img src="../rca_e_review_01/branch.png" alt="此前复核的 CTA 局部分叉候选">
+<div><h2>左图白圈与两幅投影的白圈标记同一个 CTA 候选根部</h2>
+<p>左图是局部斜面最大密度投影。上方按造影几何，把同一段主干和侧支附近的增强体素投向探测器。颜色区分两条路径，重叠处优先显示橙色。投影亮度经过增强，不能用来测量血管直径或前后深度。</p>
+<p>两种估计都只用 XA 主干拟合。两幅人工判断均为看不清，未使用人工点或侧支校正机位。对照数字按 512 × 512 原片像素计。主干双向平均距离衡量贴合程度，真实三维位置和分叉对应尚未验证。</p>
+<p id="shift"></p></div></section>
+<footer><span>本机研究预览　·　未更新机位　·　未保存三维坐标</span><span><a href="../rca_e_review_01/index.html">分叉复核与三期运动</a>　 <a href="summary.json">投影统计</a></span></footer>
+</main>
+<script>
+const report=__STUDY__;
+const get=id=>document.getElementById(id);
+const shots=[['S4',17],['S5',20]];
+for (const [series,frame] of shots) {
+  const node=document.createElement('section');
+  node.id=series;
+  node.innerHTML='<div class="bar"><h2><span class="tag">'+series+'</span>第 '+frame+' 帧</h2><span class="stats"></span></div><div class="grid"></div>';
+  for(const [kind,title,hint] of [['solo','CTA 血管投影','74% 期'],['mix','投影叠加 XA','按住空格对照'],['raw','XA 原始预览','裁边图']]) {
+    const fig=document.createElement('figure');fig.className=kind;
+    fig.innerHTML='<figcaption>'+title+'<small>'+hint+'</small></figcaption><div class="viewport"><div class="scene"></div></div>';
+    const scene=fig.querySelector('.scene');
+    if(kind!=='solo') scene.innerHTML='<img class="xa" alt="'+series+' 灰度造影" src="../rca_cta_views_01/E_'+series+'_F'+frame+'.png">';
+    if(kind!=='raw') scene.insertAdjacentHTML('beforeend','<img class="foreground" alt="'+series+' 主干与侧支预测投影">');
+    fig.querySelector('.viewport').onclick=()=>get('focus').click();
+    node.querySelector('.grid').appendChild(fig);
+  }
+  get('views').appendChild(node);
+}
+function setPose(key){
+  get('adj').setAttribute('aria-pressed',key==='adjusted');
+  get('shared').setAttribute('aria-pressed',key==='shared');
+  const pose=report.views[key];
+  for(const [s] of shots){
+    const row=pose.series[s];
+    get(s).querySelectorAll('.foreground').forEach(el=>el.src=key+'_'+s+'.png');
+    const el=get(s).querySelector('.stats');
+    el.classList.toggle('warn',!row.branch_root_in_view);
+    el.textContent=(row.branch_root_in_view?'根部在预览内':'根部在预览外')+'　·　侧支投影落在框内的比例 '+(row.branch_inside_fraction*100).toFixed(1)+'%　·　主干贴合距离 '+row.main_fit_px.toFixed(2)+' px';
+  }
+  get('note').textContent=key==='adjusted'
+    ? '当前用两幅 XA 主干估计位姿，并允许 S5 额外平移 '+pose.shift_norm_px.toFixed(2)+' px。橙色侧支没有参与拟合。'
+    : '当前两幅图共用刚体变换。S5 的分叉根部落在裁边预览之外，因此没有白圈。切换到「允许 S5 平移」可比较。';
+}
+document.querySelectorAll('img').forEach(i=>i.onerror=()=>get('failure').hidden=false);
+get('adj').onclick=()=>setPose('adjusted');
+get('shared').onclick=()=>setPose('shared');
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click',e=>{if(e.detail>0)b.blur()}));
+for(const [button,cls] of [['focus','zoom'],['arm','side'],['gray','mono']]){
+  get(button).onclick=()=>{
+    const yes=document.body.classList.toggle(cls);
+    get(button).setAttribute('aria-pressed',yes);
+    if(button==='focus')get(button).textContent=yes?'恢复全图':'放大左侧';
+  };
+}
+get('opacity').oninput=()=>{
+ const n=Number(get('opacity').value);
+ get('level').value=n+'%';
+ document.body.style.setProperty('--blend',1-n/100);
+};
+get('shift').textContent='切换位姿估计后，预测根部在 S4 和 S5 分别移动 '+report.root_separation_detector_px.map(x=>x.toFixed(2)).join(' 和 ')+' px。此差值反映两版预测的差异，不能当作定位误差。';
+window.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.altKey&&!e.ctrlKey&&e.target.tagName!=='INPUT'&&e.target.tagName!=='BUTTON'){e.preventDefault();document.body.classList.add('mute')}});
+window.addEventListener('keyup',e=>{if(e.code==='Space')document.body.classList.remove('mute')});
+window.onblur=()=>document.body.classList.remove('mute');
+setPose('adjusted');
+</script></body></html>

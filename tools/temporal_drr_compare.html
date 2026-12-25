@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'self' file: 'unsafe-inline' blob:">
+<title>三种三维血管运动估计方法 · 同步对比</title>
+<style>
+:root{background:#091420;color:#f1f6ff;font:clamp(14px,1.1vw,20px)/1.55 'Segoe UI','Microsoft YaHei',sans-serif;color-scheme:dark;--gold:#ffcc63;--cyan:#53e7d1;--dim:#afc1d5;--line:#2a4256;--gap:clamp(12px,1.25vw,32px);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,p,h1,h2{margin:0}main{width:min(1800px,100%);padding:1.8vw 2vw;display:grid;grid-template-rows:auto 1fr auto auto;gap:var(--gap);height:100svh;min-height:630px;margin:auto}
+header,.row,footer,.controls,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1{font-size:1.8em;line-height:1.45;font-weight:630}h2{font-size:1.17em;font-weight:600}small{color:var(--dim);font-size:.92em}
+i,em{font-style:normal}em,.tag{color:var(--cyan)}i{color:var(--gold)}
+.tag{letter-spacing:.09em;font-size:.86em}.legend{gap:1.4em}
+.legend span:before{display:inline-block;content:"";height:.24em;width:1.3em;margin-right:.45em;vertical-align:middle;border-radius:.2em;background:var(--col)}
+section{display:grid;gap:var(--gap);grid-template-columns:repeat(3,1fr);min-height:0}
+article,.panel{border:1px solid var(--line);background:#101f2f;border-radius:1em;min-width:0;padding:1.1em}
+article{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.8em}
+article:last-child{border-color:#348176;background:linear-gradient(140deg,#112d35,#102332)}
+.num{color:var(--dim);font-size:.86em;padding-right:.45em;letter-spacing:.04em}.stage{position:relative;overflow:hidden;border-radius:.68em;background:radial-gradient(ellipse at center,#183146,#091522 82%)}
+.live{position:absolute;right:.85em;bottom:.85em;z-index:3;background:#081420de;border-radius:.48em;padding:.3em .65em;pointer-events:none}
+strong{font-weight:590;color:var(--cyan);font-size:1.32em}
+.panel{padding:.86em 1.2em}.controls{gap:.65em}button,a{font:inherit;font-size:.92em;cursor:pointer;border:1px solid #385770;border-radius:.45em;padding:.35em .75em;color:inherit;text-decoration:none;background:#14293c}
+button:hover,a:hover{border-color:var(--cyan)}#play{background:var(--cyan);color:#102035;font-weight:600}#phase{color:var(--cyan);font-weight:600;min-width:7em}
+#chart{width:100%;height:clamp(80px,13vh,170px);display:block;cursor:pointer;touch-action:none}footer{color:var(--dim);font-size:.9em}
+.film .interactive{display:none!important}
+@media(max-width:850px){main{height:auto;padding:12px}.legend{gap:10px;font-size:12px}section{grid-template-columns:1fr}article{height:385px}h1{font-size:1.45em}.controls{flex-wrap:wrap}.panel{grid-row:2;position:sticky;top:0;z-index:5}#chart{height:65px}.panel .row small{display:none}}
+</style>
+</head>
+<body><main>
+<header><div><div class="tag">时序 DRR　/　合成分叉血管　/　一个运动周期</div><h1>三期 CTA 如何跟上动态造影？</h1></div>
+<div class="legend"><span style="--col:var(--gold)">三维估计</span><span style="--col:var(--cyan)">已知真值</span><a class="interactive" href="index.html">返回实验 ↗</a></div></header>
+<section id="models"></section>
+<div class="panel">
+<div class="row"><div class="controls"><button id="play" class="interactive">▶ 播放</button><span id="phase"></span><span>0.25× 慢放</span></div>
+<small>三维误差（mm）　·　竖虚线标出 CTA 三期　·　色点标出 5 个留出时刻</small></div>
+<canvas id="chart"></canvas></div>
+<footer><span>合成 XA 每视角 25 帧，A、B 各取 20 帧拟合　·　CTA 位于 45%、57%、69%</span><span>同一时钟与空间尺度　/　仅限合成实验</span></footer>
+</main>
+<script src="three-local.js"></script><script src="data.js"></script><script src="scene.js"></script>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id),D=STUDY,m=D.summary.metrics;
+const names=['仅三期 CTA 插值','逐帧 DRR','时序 DRR 联合校时'],keys=['cta','frame','joint'],colors=['#f5b875','#99bafa','#53e7d1'];
+const film=location.search==='?film';document.body.classList.toggle('film',film);
+$('models').innerHTML=keys.map((k,j)=>'<article><div class="row"><h2 style="color:'+colors[j]+'"><span class="num">0'+(j+1)+'</span>'+names[j]+'</h2></div><div class="stage" id="s'+j+'"><div class="live"><small>当前</small>　<i id="e'+j+'"></i></div></div><div class="row"><small>留出三维 RMS</small><strong>'+m[k].hold_mm.rms.toFixed(3)+' mm</strong></div></article>').join('');
+const scenes=keys.map((k,j)=>initMotionScene($('s'+j),D));await Promise.all(scenes.map(s=>s.ready));
+let frame=0,start=null,active=false,req;
+function draw(t){
+ frame=t;
+ scenes.forEach((s,j)=>{s.update(t,keys[j],true);$('e'+j).textContent=m[keys[j]].rms_t[t].toFixed(2)+' mm'});
+ $('phase').textContent=t*10+' ms　'+t+'%';
+ const c=$('chart'),w=c.clientWidth,h=c.clientHeight,pr=Math.min(2,devicePixelRatio||1);c.width=Math.round(w*pr);c.height=Math.round(h*pr);
+ const ctx=c.getContext('2d');ctx.scale(pr,pr);
+ const X=u=>31+u*(w-55)/100,lim=Math.ceil(Math.max(...m.cta.rms_t)),Y=x=>h-23-(h-36)*x/lim;
+ ctx.font=(w>850?'15':'11')+'px Segoe UI';ctx.fillStyle='#b2c9db';ctx.textAlign='center';
+ function line(x1,y1,x2,y2,color){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=1;ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+ for(let a=0;a<=lim;a+=lim/2){ctx.fillText(a,12,Y(a)+4);line(31,Y(a),w-24,Y(a),'#30465b')}
+ for(let a=0;a<=100;a+=w>500?10:25)ctx.fillText(a+'%',X(a),h-3);
+ ctx.setLineDash([4,4]);for(const u of D.ct)line(X(u),5,X(u),h-23,'#9fafcf');ctx.setLineDash([]);
+ keys.forEach((k,j)=>{
+  const data=m[k].rms_t;ctx.beginPath();ctx.lineWidth=2.4;ctx.strokeStyle=ctx.fillStyle=colors[j];
+  for(let u=0;u<=100;u++)ctx.lineTo(X(u),Y(data[u%100]));ctx.stroke();
+  for(const f of D.hold){ctx.beginPath();ctx.arc(X(4*f),Y(data[4*f]),3.6,0,7);ctx.fill()}
+ });
+ line(X(t),3,X(t),h-22,'#fff');
+}
+function loop(time){if(start===null)start=time-frame*40;draw(Math.floor((time-start)/40)%100);req=requestAnimationFrame(loop)}
+function stop(){cancelAnimationFrame(req);active=false;$('play').textContent='▶ 播放'}
+$('play').onclick=()=>{if(active)return stop();active=true;$('play').textContent='Ⅱ 暂停';start=null;req=requestAnimationFrame(loop)};
+$('chart').onpointerdown=e=>{stop();const box=$('chart').getBoundingClientRect();draw(Math.max(0,Math.min(99,Math.round((e.clientX-box.left-31)*100/(box.width-55)))))};
+addEventListener('resize',()=>draw(frame));draw(8);window.displaySample=draw;document.body.dataset.ready='true';
+})();
+</script>
+</body></html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src file: 'self'">
+<title>G 组 · 右冠动态配准误差</title>
+<style>
+:root{color-scheme:dark;--bg:#09111b;--card:#101e2c;--dim:#a7bfd1;--teal:#71e4cf;--gold:#ffdc64;--line:#2b4156;--blue:#94bcff;font:15px/1.65 'Segoe UI','Microsoft YaHei',sans-serif;letter-spacing:.01em;color:#edf5fd;background:var(--bg);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,p,h1,h2,figure{margin:0}
+main{width:min(1240px,96vw);margin:auto;padding:26px 9px 40px;display:grid;gap:18px}
+header,nav,.bar,.tools,footer,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar,footer{justify-content:space-between}h1{font-size:clamp(23px,2.5vw,35px);font-weight:640;line-height:1.3;margin-top:4px}h2{font-size:19px;font-weight:630}small,.label{font-size:13px;color:var(--dim)}
+em{color:var(--teal);font-style:normal}.label{letter-spacing:.07em}
+button,select,nav a,.jump{color:inherit;font:inherit;font-size:14px;line-height:1.5;border:1px solid #355169;background:#172a3c;padding:7px 12px;border-radius:8px;cursor:pointer}
+button:hover,a:hover,select:hover{border-color:var(--teal);color:var(--teal)}a{color:var(--teal);text-decoration:none}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#open,button[aria-pressed=true]{background:var(--teal);color:#092125;border-color:var(--teal);font-weight:600}
+.metrics,.layout,.images{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+.layout{grid-template-columns:1.25fr 1fr}.images{grid-template-columns:1fr 1fr}
+article,section,details{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:clamp(15px,1.55vw,23px);min-width:0}
+main>*{min-width:0}.metrics article{padding:15px 20px}
+.metrics b{display:block;font-size:36px;line-height:1.4;font-weight:620;color:var(--teal)}.metrics article:first-child b{color:var(--gold)}
+.metrics b span{font-size:18px}.metrics h2{font-size:16px}
+p{color:#c7d7e4;margin-top:9px;font-size:14px}
+.warning{color:#ffda95}.muted{color:var(--dim)}
+#chart{width:100%;display:block;margin:2px 0 7px}#chart a{cursor:pointer}
+#chart a:hover circle,#chart a:focus-visible circle{stroke:white;stroke-width:3}
+#candidates{display:flex;flex-wrap:wrap;gap:8px}
+#candidates .jump{flex:auto;color:var(--gold);border-color:#655b3c;background:#282726;text-align:center}
+#candidates .jump:hover{border-color:var(--gold)}
+#candidates .jump+ .jump{color:var(--blue);background:#16293d;border-color:#355575}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:12px;text-align:right;white-space:nowrap}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px}th{font-weight:500;color:var(--dim);font-size:13px}td:first-child,th:first-child{text-align:left;padding-left:1px}
+tr:last-child td{border:0}.table{overflow-x:auto}td:last-child{color:var(--teal)}
+.check{display:grid;grid-template-columns:minmax(460px,1.2fr) 1fr;gap:18px;margin-top:16px;align-items:start}
+.im{position:relative;aspect-ratio:1;max-width:360px;overflow:hidden;border-radius:9px;margin:auto;background:#060d16}
+.im img,.im svg{position:absolute;inset:0;width:100%;height:100%}
+figcaption{display:flex;justify-content:space-between;color:#dfeeff;gap:6px;font-size:14px;margin-bottom:6px}
+figcaption b{color:var(--gold)}
+.legend{color:var(--dim);font-size:13px;margin-top:10px;gap:8px 16px}
+.legend label{cursor:pointer;display:flex;align-items:center;gap:4px}.legend input{accent-color:currentColor}
+.tools{gap:7px}details summary{cursor:pointer;color:var(--teal);font-weight:600}summary::marker{color:var(--dim)}
+footer{color:var(--dim);font-size:13px}strong{color:#f0f7ff;font-weight:600}
+@media(max-width:1000px){.layout,.check{grid-template-columns:1fr}.metrics article{padding:13px}.metrics b{font-size:30px}.metrics{gap:8px}#chart{max-width:680px;margin:auto}.check .images{max-width:690px;width:100%;margin:auto}.check{gap:10px}}
+@media(max-width:640px){main{padding:14px 4px;gap:11px}.metrics{grid-template-columns:1fr}.metrics article{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px}.metrics b{grid-row:span 2;font-size:24px}.metrics small{font-size:12px}.metrics b span{font-size:13px}.metrics h2,h2{font-size:16px}button,select,a.jump,nav a{font-size:12px;padding:6px 9px}.tools{gap:5px}article,section{padding:12px}.images{gap:7px}figcaption{font-size:12px;flex-wrap:wrap}td,th{padding:6px 4px;font-size:12px}}
+</style>
+</head>
+<body><main>
+<header><div><div class="label"><em>G 组 · 57% CTA</em>　/　双视角 XA　/　单例回顾性实验</div><h1>右冠动态配准误差</h1></div>
+<nav><a href="../rca_route_01/index.html">技术路线</a><a href="../rca_route_01/organs.html">静态模型</a>__VIDEO__<a href="cine.html" id="open">▶　播放三维右冠</a></nav>
+</header>
+<div class="metrics" id="metrics"></div>
+<div class="layout">
+<article>
+<div class="bar"><h2>哪一刻最接近原始 CTA？</h2><small>纵轴为原图像素，越低越好</small></div>
+<svg id="chart" viewBox="0 0 600 215" role="group" aria-label="静态 CTA 回投与插值 XA 主干的双视角距离，点击采样点进入三维页"></svg>
+<div id="candidates"></div>
+<p id="phase"></p>
+</article>
+<article>
+<h2>插值能否预测拿掉的实拍帧？</h2>
+<div class="table"><table><thead><tr><th>方法</th><th>均值</th><th>最大值</th></tr></thead><tbody id="times"></tbody></table></div>
+<p>分别移除 13 / 20 和 14 / 21 两对帧中的一对。仅用余下三对重估机位、分叉约束和三维运动，再插回两幅未参与拟合的图像。要求前后时刻都可用。</p>
+<p class="warning">样本量很小，尚不能确认实时预测能力。</p>
+</article>
+</div>
+<section>
+<div class="bar"><h2>查看留出图上的预测</h2><div class="tools"><button id="time" aria-pressed="true">整对留出</button><button id="other" aria-pressed="false">对侧留出</button><select id="pair" aria-label="选择实拍帧对"></select></div></div>
+<div class="check">
+<div><div id="images" class="images"></div>
+<div class="legend">
+<label style="color:var(--gold)"><input type="checkbox" value="predicted" checked>预测主干</label>
+<label style="color:#52f4dc"><input type="checkbox" value="obs" checked>XA 提取</label>
+<label style="color:#fff"><input type="checkbox" value="static">静态参考</label>
+<label style="color:#ffa6fa"><input type="checkbox" value="forks">人工分叉</label>
+</div></div>
+<div>
+<p id="explain"></p>
+<div class="table"><table><thead id="checkHead"></thead><tbody id="checkRows"></tbody></table></div>
+<p id="outcome" class="warning"></p>
+<p class="muted">图中细线为中心线。每幅图在可见区域内按约 0.65 个原图像素重采样，两个方向分别计算最近点距离并等权平均。240 × 240 裁边预览已换回 512 × 512 探测器坐标评分。</p>
+</div></div>
+</section>
+<div class="layout">
+<article><h2>双视角共同拟合 · 实拍帧对</h2>
+<div class="table"><table><thead><tr><th>S2 / S3</th><th>静态均值</th><th>动态 S2</th><th>动态 S3</th><th>动态均值</th></tr></thead><tbody id="both"></tbody></table></div>
+<p id="quality"></p><p>点击帧号复核三维回投。固定机位后的静态投影用于选时，黄色动态主干另含每帧运动修正。插值位置没有同期实拍图可作真值，播放器使用最近实拍帧作为背景。</p></article>
+<article><h2>对侧检验 · 单侧预测</h2>
+<div class="table"><table><thead><tr><th>运动模型</th><th>拟合侧</th><th>对侧</th><th>分叉转移</th></tr></thead><tbody id="views"></tbody></table></div>
+<p id="cross"></p><p>分叉转移在一侧选定最靠近人工根部的主干位置，再用同一位置预测对侧人工根部。CTA 上的具体侧支身份仍未确认。</p></article>
+</div>
+<section><div class="bar"><h2>扩展段 · 仅作观察</h2><a class="jump" id="wider">播放扩展片段 ↗</a></div><p id="extension"></p></section>
+<details open><summary>数据来源、方法与限制</summary>
+<p id="sample"></p>
+<p><a href="segments/tracks_s2.png">检查 S2 逐帧主干 ↗</a>　<a href="segments/tracks_s3.png">检查 S3 逐帧主干 ↗</a>　绿线表示追踪获得分割支持，橙线表示局部支持较弱。</p>
+<p><strong>配准</strong>　用已确认的分叉对应修正 S3 相对偏移，在训练帧对上拟合同一个 CTA 刚体位姿。只要求同一对图上的两处对应点分别落在同一主干参数位置附近，不强行沿用不同帧的 A、B 编号。分叉采用稳健损失，三维主干采用平移和六控制点三次样条，约束射线深度、伸长、弯曲及相邻帧速度变化。</p>
+<p id="timing"></p>
+<p><strong>验证边界</strong>　先用全序列做部分动态时间规整和质量筛查。两个追踪模板选自 S2 第 11 帧和 S3 第 25 帧，S3 的远端范围参考已有复核图调整过。留出实验固定了配帧和提取方案，属于本例内部验证。两视角分次拍摄，未验证心电同步。CTA 与 XA 依据姓名和出生日期配对，仍有误配可能。这里的像素残差无法给出三维毫米精度，也无法证明分叉身份或整个心动周期。</p>
+<p id="limits"></p>
+</details>
+<footer><span>仅供研究复核 · 本地离线页面</span><nav><a href="summary.json">统计明细</a><a href="segments/qc.json">逐帧追踪质控</a><a href="../rca_g_manual_01/index.html">原分叉复核</a></nav></footer>
+</main>
+<script>
+(()=>{
+const r=__REPORT__,checks=__CHECKS__;
+
+const $=id=>document.getElementById(id),f=x=>x.toFixed(2),pair=p=>p.join(' / ');
+const a=r.primary,b=r.blocked,t=r.temporal,e=r.extension,s=a.search,g=s.grid;
+const tick=p=>g.findIndex(q=>q.s2===p[0]);
+const card=(name,value,detail)=>'<article><h2>'+name+'</h2><b>'+f(value)+' <span>px</span></b><small>'+detail+'</small></article>';
+$('metrics').innerHTML=card('双视角拟合残差',a.fitted.mean,'两侧都参与拟合')+card('留出中间帧',t.motion.mean,'用前后时刻插值')+card('留出对侧视角',b.local.held.mean,'单侧估计局部运动');
+const valleys=g.map((q,i)=>i).filter(i=>i>0&&i<g.length-1&&g[i-1].mean>g[i].mean&&g[i+1].mean>=g[i].mean).sort((i,j)=>g[i].mean-g[j].mean);
+const [first,second]=valleys,top=g[first],alt=g[second],x=i=>42+i*523/(g.length-1),y=e=>175-e*10.7;
+const dot=(i,color,size)=>'<circle cx="'+x(i)+'" cy="'+y(g[i].mean)+'" r="'+size+'" fill="'+color+'"/>';
+const label=q=>'S2 '+q.s2+' / S3 '+q.s3+' · '+f(q.mean)+' px';
+let chart='';
+for(let d=0;d<=15;d+=5)chart+='<path d="M42 '+y(d)+'H565" stroke="#30475b"/><text x="28" y="'+(y(d)+5)+'" fill="#b5cadc" text-anchor="end" font-size="14">'+d+'</text>';
+chart+='<polyline fill="none" stroke="#71e4cf" stroke-width="2.8" stroke-linejoin="round" points="'+g.map((q,i)=>x(i)+','+y(q.mean)).join(' ')+'"/>';
+g.forEach((q,i)=>{
+ const real=Number.isInteger(q.s2),chosen=valleys.includes(i);
+ if(real)chart+='<text font-size="15" fill="#cadbe9" text-anchor="middle" x="'+x(i)+'" y="200">'+q.s2+' / '+q.s3+'</text>';
+ chart+='<a href="cine.html#tick='+i+'" aria-label="'+label(q)+'"><title>'+label(q)+'</title>'+dot(i,i===first?'#ffdc64':i===second?'#94bcff':'#71e4cf',chosen?6:real?4.5:2.5)+dot(i,'transparent',10)+'</a>';
+ if(chosen)chart+='<text text-anchor="middle" font-weight="600" font-size="16" fill="'+(i===first?'#ffdc64':'#94bcff')+'" x="'+x(i)+'" y="'+(y(q.mean)+27)+'">'+f(q.mean)+'</text>'
+});
+$('chart').innerHTML=chart;
+$('candidates').innerHTML=valleys.slice(0,2).map(i=>'<a class="jump" href="cine.html#tick='+i+'">'+label(g[i])+' ↗</a>').join('');
+$('phase').textContent='固定同一机位，实拍帧最低为 '+f(s.observed.mean)+' px。插值后两处低谷只差 '+f(alt.mean-top.mean)+' px，时相仍有多解。点击候选或曲线采样点，可查看该时刻的三维运动。';
+const tr=cells=>'<tr>'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+$('times').innerHTML=[['固定 CTA','static'],['延用上一位置','previous'],['两邻帧线性插值','linear'],['整体平移后插值','shift'],['局部形变后插值','motion']].map(([n,k])=>tr([n,f(t[k].mean),f(t[k].maximum)])).join('');
+$('views').innerHTML=[['固定 CTA','static'],['整体平移','shift'],['局部形变','local']].map(([n,k])=>tr([n,f(b[k].fit.mean),f(b[k].held.mean),f(b[k].fork_transfer.mean)])).join('');
+$('both').innerHTML=a.rows.filter(z=>z.view===2).map(z=>{
+ const w=a.rows.find(it=>it.view===3&&it.pair[0]===z.pair[0]);
+ return tr(['<a href="cine.html#tick='+tick(z.pair)+'">'+pair(z.pair)+' ↗</a>',f((z.static.mean+w.static.mean)/2),f(z.fit.mean),f(w.fit.mean),f((z.fit.mean+w.fit.mean)/2)])
+}).join('');
+$('quality').textContent='8 幅实拍图的平均残差由 '+f(a.static.mean)+' 降到 '+f(a.fitted.mean)+' px。最大单幅均值是 S3 第 22 帧的 '+f(a.fitted.maximum)+' px。每幅图分别计算点距的第 95 百分位，再平均为 '+f(a.mean_point_p95)+' px。';
+$('cross').textContent='只用两对训练，冻结机位，在另两对上分别用一侧估计运动并在对侧评分，交换训练和测试段。局部形变预测 S2 平均 '+f(b.local.by_target['2'].mean)+' px，预测 S3 平均 '+f(b.local.by_target['3'].mean)+' px。';
+$('wider').href='cine.html#tick='+g.length;
+$('extension').innerHTML='沿原间隔向前后延伸，单独重新拟合。新增帧对缺少人工分叉确认。平均拟合残差 '+f(e.fitted.mean)+' px，<a href="cine.html#tick='+g.length+'">最大达到 '+f(e.fitted.maximum)+' px ↗</a>。此段不能作为可靠同步的完整心跳。';
+$('sample').textContent='G 组 57% CTA 来自同例静态模型，193 点右冠主干由原展开图辅助重追踪。DeepSA 处理双路全序列，S2 有 '+r.n_valid[0]+' 帧、S3 有 '+r.n_valid[1]+' 帧通过主干跟踪质控。使用三种时间规整参数结果一致且有人工标注的连续帧对。后段主干显示不全，未跨缺失区间插值。';
+$('timing').textContent='按追踪模板对齐可见弧段，再做分段保形三次插值（PCHIP）。每个实拍间隔分成 8 份，按固定 CTA 的双视角平均距离选出 25 个位置中的最小值。最佳处静态 '+f(top.mean)+' px，另计三维形变后为 '+f(top.post)+' px。若将 S3 假定时间提前半帧，最低点移到 S2 '+s.lag[0].s2+' / S3 '+s.lag[0].s3+'。';
+$('limits').textContent='分叉逐对留出的平均点到极线距离从 '+f(r.epipolar.raw.mean_px)+' 降至 '+f(r.epipolar.held.mean_px)+' px。极线法向的最小与最大特征值之比为 '+r.calibration.normal_ratio.toExponential(2)+'，沿极线方向的机位仍难以确定。主段模型相对静态 CTA 最大位移 '+f(a.geometry.max_mm)+' mm，弧长最大变化 '+f(a.geometry.length_change_pct)+'%，仅描述模型运动。心脏其余结构固定，管径只用于显示。';
+let mode;
+const shown=v=>document.querySelector('input[value="'+v+'"]').checked;
+function draw(){
+ const n=Number($('pair').value),rows=mode==='temporal'?t.rows:b.rows;
+ const subset=rows.filter(x=>x.pair[0]===n).sort((a,b)=>(a.view||a.target)-(b.view||b.target));
+ const colors={predicted:'#ffdc64',obs:'#52f4dc',static:'#fff'};
+ $('images').innerHTML=subset.map(row=>{
+  const v=row.view||row.target,j=row.pair[v-2],d=checks.find(u=>u.view===v&&u.kind===mode&&u.pair[0]===n),err=row.motion||row.local.held;
+  const lines=['static','obs','predicted'].filter(shown).map(k=>'<polyline fill="none" points="'+d[k].map(q=>q.join(',')).join(' ')+'" stroke="'+colors[k]+'" stroke-width="1.65" stroke-linejoin="round" '+(k==='static'?'stroke-dasharray="4 3"':'')+'/>').join('');
+  const dots=shown('forks')?d.forks.map(([u,w])=>'<circle cx="'+u+'" cy="'+w+'" r="3.6" fill="none" stroke="#ffa6fa" stroke-width="1.5"/>').join(''):'';
+  return '<figure><figcaption>S'+v+' 第 '+j+' 帧<b>'+f(err.mean)+' px</b></figcaption><div class="im"><img src="images/s'+v+'_'+j+'.png" alt="留出造影图 S'+v+' 第 '+j+' 帧"><svg viewBox="-.5 -.5 240 240">'+lines+dots+'</svg></div></figure>'
+ }).join('');
+ const timed=mode==='temporal';
+ $('explain').textContent=timed?'两幅图和对应分叉均从该折移除。黄色线由前后实拍帧估计的三维运动插值得到。':'左右是两次不同方向的预测。左图只用当时的 S3 估计运动，右图只用 S2。测试时刻的分叉只用于评分。';
+ $('checkHead').innerHTML=tr(timed?['留出','静态','线性插值','三次插值']:['预测方向','静态','平移','局部形变']);
+ $('checkRows').innerHTML=subset.map(o=>tr(timed?['S'+o.view,f(o.static.mean),f(o.linear.mean),f(o.motion.mean)]:['S'+o.source+' → S'+o.target,f(o.static.held.mean),f(o.shift.held.mean),f(o.local.held.mean)])).join('');
+ $('outcome').textContent=timed?'播放器显示两侧共同拟合后的轨迹。这里单独显示没有看过该帧对的预测。':'本例局部形变在拟合侧贴合得更好，但对侧平均误差仍比平移高 '+f(b.local.held.mean-b.shift.held.mean)+' px。';
+}
+function select(value){
+ mode=value;
+ for(const [id,v] of [['time','temporal'],['other','opposite']])$(id).setAttribute('aria-pressed',String(mode===v));
+ const times=mode==='temporal'?[13,14]:[12,13,14,15];
+ $('pair').innerHTML=times.map(k=>'<option value="'+k+'">S2 '+k+' / S3 '+(k+7)+'</option>').join('');
+ draw()
+}
+$('time').onclick=()=>select('temporal');$('other').onclick=()=>select('opposite');$('pair').onchange=draw;
+document.querySelectorAll('.legend input').forEach(n=>n.onchange=draw);
+select('temporal')
+})();
+</script>
+</body></html>

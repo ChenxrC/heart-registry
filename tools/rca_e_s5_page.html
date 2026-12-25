@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>右冠研究 · 期相覆盖与 S5 跟踪</title>
+<style>
+:root{color-scheme:dark;--ink:#eff8fb;--muted:#b4c6d3;--line:#294856;--mint:#68e8cd;--gold:#ffc172;--sky:#90c5fa;font:15px/1.65 "Microsoft YaHei UI",sans-serif;background:#0a1922;color:var(--ink)}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}main{width:min(1030px,94%);margin:auto;padding:25px 0 45px}
+header,.bar,footer,nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header,footer{color:var(--mint);font-size:13px;letter-spacing:.05em}strong{color:var(--gold)}h1{font-size:clamp(22px,3vw,32px);line-height:1.45;margin-top:10px}h2{font-size:19px}h3{font-size:15px}p{font-size:14px;color:var(--muted);margin-top:7px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}section,.grid{margin:16px 0}
+section,article{background:#102633;border:1px solid var(--line);border-radius:13px;padding:17px 19px;min-width:0}
+article{padding:12px 16px}article span{font-size:23px;font-weight:600;color:var(--mint)}article p{margin:0;font-size:13px}
+a,summary{color:var(--mint);text-underline-offset:4px}summary{cursor:pointer;margin-top:12px;font-size:14px}
+nav{gap:6px}button{cursor:pointer;border:1px solid #395867;background:#172f3f;color:var(--ink);padding:7px 10px;font:inherit;font-size:13px;border-radius:8px}button[aria-pressed=true]{background:var(--mint);color:#082422}
+.scroll{overflow-x:auto;margin:12px 0}table{min-width:100%;white-space:nowrap;font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 11px;text-align:right;border-bottom:1px solid var(--line)}th{background:#1b3746;color:#c2d4de;font-weight:500}td:first-child,th:first-child{text-align:left}tbody tr:hover{background:#123545}.down{color:var(--mint)}.up{color:var(--gold)}
+.note{padding-left:12px;border-left:3px solid var(--gold);margin:14px 0 9px}
+.chart{min-width:570px;display:grid;grid-template-columns:120px 1fr 165px 52px;gap:10px 19px;align-items:center;background:#0b1f2b;padding:14px;border-radius:9px;font-size:13px}
+.scale{position:relative;height:23px;border-left:1px solid #55717e;border-right:1px solid #55717e;background:repeating-linear-gradient(to right,transparent 0,transparent calc(20% - 1px),#244653 calc(20% - 1px),#244653 20%)}.scale span{position:absolute;top:calc(50% - 2px);height:4px;background:var(--t);opacity:.46}.scale i{position:absolute;top:6px;transform:translateX(-50%);border-radius:50%;height:11px;width:11px;background:var(--t)}.labels{display:flex;justify-content:space-between;color:var(--muted)}.sub{font-size:13px;color:var(--muted)}footer nav{gap:15px}
+@media(max-width:710px){.grid{grid-template-columns:1fr;gap:8px}article{padding:8px 13px}article h3{float:right;font-size:13px}article span{font-size:20px}section{padding:13px 12px}h2{font-size:17px}main{padding-top:16px}td,th{padding:6px 9px}}
+</style></head>
+<body><main>
+<header><span>右冠研究　/　CTA × XA　/　E 组</span><strong>同步未确认　·　机位未更新</strong></header>
+<h1>配对筛查与主干定位复核</h1>
+<p>保留原先通过的主干轨迹。只在跟踪失败时尝试分段校正，并用同一组测试帧比较中心线微调前后的结果。</p>
+<div class="grid">
+<article><h3>S5 非模板帧</h3><span>分段追踪</span><p>模板帧用于初始化，不计入通过率</p></article>
+<article><h3>可复核帧对</h3><span>逐对检验</span><p>三档 DTW 一致且两视角跟踪通过</p></article>
+<article><h2>CTA 覆盖区间</h2><span>参考期相</span><p>只比较实际覆盖的时间区间</p></article>
+</div>
+<section>
+<h2>01　服务器里还有哪些心动期相？</h2>
+<p>按姓名和出生日期初筛资料一致的 CT 与 XA，按同一空间网格归组。下图圆点是实际期相，横线仅标出覆盖区间。</p>
+<div class="scroll"><div class="chart" id="chart"><div>研究分组</div><div class="labels"><span>0%</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100%</span></div><div>实测期相</div><div>跨度</div></div></div>
+<p class="note">复核候选组时，要从多角度检查同一右冠是否显影。仅凭头信息无法确认。</p>
+<details><summary>查看筛查范围和未确定项</summary>
+<p>检查同系列和跨系列同网格重建，并支持增强型多帧结构。按中心层面至少 64 层、跨度至少 70 mm、至少 8 个不同期相且环形最大间隔不超过 20 个百分点筛查。资料一致仍需核实身份。</p>
+<p>逐层确认实际心动期相。相同层面的重复扫描或序列描述中的百分号不能单独用作心动时相依据。</p>
+<p>筛查仅适用于能通过解析和几何检查的重建，无法排除设备端另有未导出的期相。</p></details>
+</section>
+<section>
+<h2>02　新增帧对的表现</h2>
+<p>用训练帧对估计机位，固定参数后在新增帧对上检验。主干双向平均距离以原图像素计。复测间隔仅作周期假设。</p>
+<div class="scroll"><table><thead><tr><th>选期方式</th><th>选中期相</th><th>S4</th><th>S5</th><th>两视角均值</th></tr></thead><tbody id="new"></tbody></table></div>
+<p>每帧分别检查上下段，取灰度支持率较低的一段。暗带不能单独证明同名。</p>
+<details><summary>查看分段追踪、裁边与灰度检验</summary><p>上下两段分别搜索残余位移，并保留共同平移约束。对原方法失败的帧，要求三档分割阈值都通过原有的正向与回程检验，且中心线双向 P95 偏差不超过 4 预览像素。</p>
+<p>另做不使用模板的单帧主干提取。该检验允许端点缩短，不能直接换算为全段通过率。灰度检验要求轨迹中心比左右两侧均暗至少 10 个灰阶。</p></details>
+</section>
+<section>
+<div class="bar"><h2>03　微调现有中心线值得采用吗？</h2><nav><button id="shared" aria-pressed="true">共同机位</button><button id="adjusted" aria-pressed="false">允许 S5 平移</button></nav></div>
+<p>复用上轮五组测试。只改变拟合时的 S5 中心线，测试帧、目标线和评分范围保持不变。表中负值表示误差下降。新增的帧对单独报告，未并入均值。</p>
+<div class="scroll"><table><thead><tr><th>拟合方式</th><th>原方法</th><th>微调后</th><th>变化（px）</th><th>改善组数</th><th>接近参数边界</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p id="comment" class="note"></p>
+<details><summary>查看五组明细及图像证据</summary>
+<div class="scroll"><table><thead><tr><th>拟合 → 测试（S4 / S5）</th><th>固定 74%</th><th>三期联合</th><th>十五期联合</th></tr></thead><tbody id="pairs"></tbody></table></div>
+<p>数字由原方法指向微调结果。对比分割核心与灰度剖面两种方法，分别检查距离和可见段。两种检查均来自同一影像。</p></details>
+</section>
+<footer><span>研究用途　·　未保存新增影像、三维点或机位</span><nav><a href="../rca_e_time_01/index.html">上轮时相复核</a><a href="summary.json">跟踪统计</a><a href="coverage.json">覆盖统计</a></nav></footer>
+</main><script id="data" type="application/json">__STATS__</script>
+<script>
+const {d,c}=JSON.parse(document.getElementById('data').textContent),$=k=>document.getElementById(k),num=v=>Number(v).toFixed(2);
+for(const r of c.cases){
+ const color=r.training?'var(--mint)':'var(--sky)',name=r.training?(r.phases[0]===67?'E 组':'另一训练组'):'验证候选';
+ $('chart').insertAdjacentHTML('beforeend','<div style="color:'+color+'">'+name+'</div><div class="scale" style="--t:'+color+'"><span style="left:'+r.phases[0]+'%;width:'+r.span+'%"></span>'+r.phases.map(x=>'<i style="left:'+x+'%" title="'+x+'%"></i>').join('')+'</div><div>'+r.phases.join('%　')+'%</div><div>'+r.span+'%</div>');
+}
+const labels={fixed:'固定 74%',real:'实测三期联合',joint:'十五期联合'},tr=v=>'<tr>'+v.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+for(const [k,name] of Object.entries(labels)){
+ let r=d.new_trials[0].shared[k];
+ $('new').innerHTML+=tr([name,r.phase+'%',...r.views.map(num),num(r.mean)])
+}
+function render(k){
+ const x=d.comparison[k];
+ for(const id of ['shared','adjusted']) $(id).setAttribute('aria-pressed',String(k===id));
+ $('scores').innerHTML=Object.entries(labels).map(([id,label])=>{
+ let z=x.summary[id];return tr([label,num(z.baseline),num(z.candidate),'<span class="'+(z.delta<0?'down':'up')+'">'+(z.delta>0?'+':'')+num(z.delta)+'</span>',z.improved+' / '+x.trials.length,z.boundary+' / '+x.trials.length])}).join('');
+ $('pairs').innerHTML=x.trials.map(r=>tr([r.train.join(' / ')+' → '+r.test.join(' / '),...Object.keys(labels).map(id=>num(r.old[id].mean)+' → '+num(r.midline[id].mean))])).join('');
+$('comment').textContent=k==='shared'?'共同机位下，比较微调前后的主干误差及改善帧对占比。':'额外平移会同时吸收机位和形态偏差。请同时检查参数触界情况，不直接写回标定。';
+}
+for(let id of ['shared','adjusted']) $(id).onclick=()=>render(id);render('shared')
+</script></body></html>

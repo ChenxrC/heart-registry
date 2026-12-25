@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>G 组 · 右冠多角度旋转投影</title>
+<style>
+:root{color-scheme:dark;--bg:#07131e;--card:#102130;--border:#294357;--ink:#edf6ff;--muted:#aabfd0;--mint:#78e8d1;--amber:#ffc181;--gap:clamp(10px,1.12vw,18px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p,figure{margin:0}
+body{background:var(--bg);color:var(--ink);font:clamp(13px,1.02vw,16px)/1.52 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(96.6%,1840px);margin:0 auto;padding:var(--gap) 0}
+header,nav,.row,.actions,.switch,.controls,.scale,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.row,.actions,.scale,footer{justify-content:space-between}
+h1{font-weight:650;font-size:clamp(22px,1.86vw,34px);line-height:1.32;letter-spacing:.6px}
+h2{font-size:1.14em;font-weight:600}
+.eyebrow{font-size:.88em;letter-spacing:1.8px;color:var(--mint)}
+small,footer,.note{font-size:.93em;color:var(--muted)}
+nav small{margin-right:7px}
+.warn{color:var(--amber)}
+.mint{color:var(--mint)}
+button,select,a,input{font:inherit;touch-action:manipulation;cursor:pointer}
+a,button,select{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding:.39em .85em;min-height:34px;border-radius:7px;color:#dfedfb;background:#162c40;border:1px solid #365469;text-decoration:none;font-size:.94em}
+button:hover,a:hover,select:hover{border-color:#68b8ce;background:#1b384e;color:white}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+button[aria-pressed=true]{color:var(--mint);border-color:#518d86;background:#143837}
+.actions{margin:var(--gap) 0;gap:10px}
+.switch{padding:3px;background:#0c1c2a;border:1px solid var(--border);border-radius:10px;gap:3px}
+.switch button{background:transparent;border-color:transparent;color:#b4cadd;min-height:30px}
+.switch button:hover{color:white}
+.switch button[aria-pressed=true]{background:#174039;border-color:#437d76;color:#8cf7e2}
+#overlap{color:var(--ink)}
+details{margin-top:12px;color:var(--muted);font-size:.93em}
+summary{cursor:pointer;color:#cce1f4}
+details p{margin-top:8px}
+.evidence{display:grid;grid-template-columns:1fr 1fr;gap:25px;align-items:center}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{font-weight:400;border-bottom:1px solid var(--border);padding:6px 3px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead,.emph{color:var(--ink)}
+#marks{gap:8px}
+#marks i{width:21px;height:4px;background:linear-gradient(to right,#ffe168 33%,#46f7ee 33% 66%,#ff87c6 66%);border-radius:3px}
+#scan{font-size:.93em}
+#method{color:var(--mint)}
+#status{display:flex;align-items:baseline;gap:12px}
+#status strong{font-weight:600;color:#dcebf7}
+.workspace{display:grid;gap:var(--gap);grid-template-areas:"frames" "transport" "guide";min-width:0}
+.panel{border:1px solid var(--border);background:var(--card);border-radius:13px;padding:clamp(11px,1vw,18px);min-width:0}
+#frames{grid-area:frames;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);min-width:0}
+.view{margin:0;border:1px solid var(--border);background:#102130;border-radius:12px;min-width:0;padding:8px;display:block;width:100%;text-align:left;color:var(--ink);font-size:1em;white-space:normal}
+.view:hover{border-color:#679da9;background:#142b3d}
+.view[data-out=true] .tag{color:var(--amber);background:#3c3027}
+.bar{display:flex;align-items:center;gap:8px;padding:0 4px 7px}
+.bar strong{font-size:clamp(20px,1.59vw,29px);font-weight:600;line-height:1.32}
+.tag{display:inline-flex;align-items:center;gap:5px;color:var(--mint);background:#143736;border-radius:5px;padding:2px 7px;font-size:.88em;font-weight:500}
+.tag:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.expand{margin-left:auto;display:inline-flex;align-items:center;color:var(--muted);gap:5px;font-size:.85em}
+.expand svg,.controls svg{display:block;width:14px;height:14px;flex-shrink:0}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1;pointer-events:none;border-radius:7px;background:#0a1723}
+#transport{grid-area:transport;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;padding-block:9px}
+.controls{gap:6px}
+#play{min-width:77px;color:#05221e;font-weight:650;background:var(--mint);border-color:var(--mint)}
+#play[aria-pressed=false] .pause,#play[aria-pressed=true] .start{display:none}
+#clock{color:#e0f8f2}
+#prev,#next{padding:0 10px}
+input[type=range]{accent-color:var(--mint);display:block;width:100%;margin:0;min-width:0;min-height:20px}
+.scrub{min-width:0;font-size:.94em}
+#guide{grid-area:guide;display:grid;grid-template-columns:minmax(224px,24%) minmax(0,1.08fr) minmax(0,1fr);gap:clamp(15px,1.68vw,34px);align-items:center;padding-block:10px}
+#plot{display:flex;justify-content:center;align-items:center}
+#orbit{display:block;width:100%;max-height:188px;overflow:visible}
+#orbit text{font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-weight:540}
+#orbit .selectRay{cursor:pointer}
+#orbit .selectRay:hover circle{stroke:#fff;stroke-width:2px}
+#angleBox{min-width:0}
+#angle{margin-top:10px}
+.scale{padding-inline:1px;color:var(--muted);font-size:.87em}
+.scale span{width:1.32em;text-align:center}
+.scale span.active{color:var(--mint);font-weight:700}
+#quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+#quick button{font-size:1em;font-weight:600}
+#coverage{padding-left:clamp(15px,1.65vw,30px);border-left:1px solid var(--border)}
+#coverage p{margin-top:6px}
+#coverage .row{gap:6px}
+#extent{font-size:1.02em}
+#coverageStatus{font-weight:500}
+#guideHeading{letter-spacing:.3px}
+footer{margin-top:11px;padding:0 3px}
+#failure{background:#482d25;color:#ffcfad;padding:10px;border-radius:7px}
+main.single{max-width:1270px}
+.single .workspace{grid-template-areas:"frames guide" "transport guide";grid-template-columns:minmax(0,1.54fr) minmax(310px,1fr)}
+.single #frames{display:flex;align-items:center;justify-content:center;background:#0b1b29;border:1px solid var(--border);border-radius:13px;padding:7px 9px 11px}
+.single .view{padding:0;border:0;max-width:max(380px,calc(100vh - 300px));background:none}
+.single #guide{display:flex;flex-direction:column;align-items:stretch;justify-content:space-evenly;padding:var(--gap)}
+.single #coverage{border-left:0;border-top:1px solid var(--border);padding:14px 0 0}
+.single #orbit{max-height:214px}
+.single #transport{grid-template-columns:auto minmax(0,1fr)}
+.single #reset{display:none}
+@media(min-width:1001px) and (max-height:815px){
+ :root{--gap:9px}
+ #guide{padding-block:6px}
+ #orbit{max-height:156px}
+ .single #orbit{max-height:166px}
+ .view{padding:6px}
+ .bar{padding-bottom:5px}
+ #transport{padding-block:6px}
+ footer{margin-top:8px}
+ .single .view{max-width:max(364px,calc(100vh - 274px))}
+}
+@media(max-width:1120px){
+ .expand span{display:none}
+ #guide{grid-template-columns:minmax(220px,.9fr) minmax(240px,1.1fr) minmax(0,1fr);gap:12px}
+ #coverage{padding-left:12px}
+ .single #guide{gap:12px}
+}
+@media(max-width:950px){
+ .evidence{grid-template-columns:1fr;gap:8px}
+ #frames{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #guide{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+ #coverage{grid-column:1/-1;border-left:0;border-top:1px solid var(--border);padding:12px 0 1px}
+ #transport,.single #transport{grid-template-columns:auto minmax(0,1fr)}
+ #reset{display:none}
+ .single .workspace{grid-template-columns:minmax(0,1.35fr) minmax(270px,1fr)}
+ .single #transport{grid-template-columns:1fr;gap:5px}
+ .single .scrub{grid-row:1}
+}
+@media(max-width:740px){
+ main{width:95%}
+ .single .workspace{grid-template-columns:minmax(0,1fr);grid-template-areas:"frames" "transport" "guide"}
+ .single #guide{display:grid;grid-template-columns:1fr 1.1fr}
+ .actions{gap:6px}
+ .switch button{padding:4px 8px;font-size:12px}
+ .bar{gap:5px;padding:0 1px 5px}
+ .view{padding:5px}
+ .tag{font-size:11px;padding:2px 4px}
+ #transport{grid-template-columns:minmax(0,1fr);gap:6px}
+ .scrub{grid-row:1}
+ #status{gap:6px;font-size:12px}
+ #quick button{padding:4px}
+ nav{gap:6px}
+}
+@media(max-width:580px){
+ #guide,.single #guide{grid-template-columns:minmax(0,1fr)}
+ #angleBox{grid-row:1}
+ #orbit,.single #orbit{max-height:170px}
+ .switch{gap:1px;padding:2px}
+ .actions{align-items:center}
+ #model{order:3}
+ #model button{font-size:11.5px;padding-inline:5px}
+ .single .view{max-width:100%}
+}
+#layers{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:-4px 0 13px}
+#layers .row{justify-content:flex-start}
+#layers small{margin-left:4px}
+#layers label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.9em}
+#opacity{width:clamp(76px,9vw,150px)}
+#level{color:var(--ink);min-width:3em}
+#layers button[aria-pressed=true]{color:#8cefff;border-color:#3c788d;background:#143542}
+#layers button:disabled,#layers input:disabled{opacity:.5;cursor:default}
+#layers .switch{border-color:#254554}
+#bgTip{color:#c1d3e0}
+.actions{margin:10px 0 12px}
+@media(min-width:1001px) and (max-height:950px){
+ :root{--gap:11px}
+ main{padding-top:11px}
+ #guide{padding-block:7px}
+ #orbit{max-height:172px}
+}
+@media(max-width:640px){
+ #layers{margin-top:0;gap:6px}
+ #layers .row{gap:6px}
+ #layers .row:last-child{justify-content:space-between;width:100%}
+ #background button{padding-inline:6px;font-size:12px}
+ #layers small{font-size:12px;margin-left:1px}
+}
+#heartOptions,#legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#legend{margin:0 0 10px;gap:5px 7px}
+#legend button{font-size:.86em;min-height:29px;padding:3px 9px}
+#legend i{height:10px;width:10px;border-radius:50%;background:var(--swatch)}
+#legend small{margin-left:auto}
+#layers #heartMotion[aria-pressed=true]{background:#173c36;color:#8cf7e2;border-color:#448b7c}
+#followReadout{font-variant-numeric:tabular-nums}
+#heartOptions:empty{display:none}
+@media(min-width:951px){
+ .single .view{max-width:max(365px,calc(100vh - 338px))}
+ .single:has(#legend:not([hidden])) .view{max-width:max(355px,calc(100vh - 382px))}
+}
+@media(min-width:951px) and (max-height:815px){
+ .single #guide{gap:6px}
+ .single #orbit{max-height:125px}
+ .single #coverage{padding-top:7px}
+}
+@media(max-width:1200px){#bgTip{display:none}}
+@media(max-width:660px){#legend small{margin-left:0}#layers{align-items:flex-start}}
+</style>
+</head>
+<body>
+<main id="app">
+<header>
+<div><div class="eyebrow">G 组　/　CTA × 双视角 XA</div><h1>心脏与右冠动态投影</h1></div>
+<nav><small class="warn">全为仿真 · 无对应实拍验证</small><a href="../rca_workflow_01/index.html">新病例工作流</a><a href="../rca_g_pulse_01/cine.html">三维回投</a><a id="original" href="../rca_g_pulse_01/synthesis.html">原视角合成</a></nav>
+</header>
+<div class="actions">
+<div class="switch" role="group" aria-label="显示模式">
+<button id="quad" aria-pressed="true">四角同屏</button><button id="single" aria-pressed="false">单角放大</button></div>
+<div class="switch" id="model" role="group" aria-label="显示方法">
+<button data-key="geo" aria-pressed="false">几何投影</button><button data-key="prior" aria-pressed="false">简化透射</button><button data-key="raw" aria-pressed="false">原始扩散</button><button data-key="synth" aria-pressed="true">结构约束扩散</button></div>
+<div id="status"><strong id="sync">四角同步</strong><button id="marks" aria-pressed="false" title="按参考主干弧长三等分，固定颜色追踪同一段"><i></i>主干分段</button></div>
+</div>
+<section id="layers" aria-label="同例 CTA 投影" hidden>
+<div class="row">
+<div class="switch" id="background" role="group" aria-label="投影背景">
+<button data-bg="full">综合投影</button><button data-bg="bone">脊柱</button><button data-bg="organ">心脏与大血管</button><button data-bg="plain">灰底</button>
+</div>
+<small id="bgTip"></small>
+</div>
+<div id="heartOptions" hidden>
+<button id="heartMotion" aria-pressed="true" title="在估计的心脏运动和固定 57% 心脏之间切换，右冠轨迹保持不变">心脏跟随</button>
+<button id="outlines" aria-pressed="false" title="标出七类结构在当前角度的投影边界">分割轮廓</button>
+</div>
+<div class="row">
+<label>背景强度<input type="range" id="opacity" min="0" max="100" step="5" value="100"><output id="level" for="opacity">100%</output></label>
+<button id="noTree" aria-pressed="false" title="隐藏动态右冠及分段标记，单独观察投影背景">仅看背景</button>
+</div></section>
+<div id="legend" role="group" aria-label="选择心脏结构" hidden></div>
+<p id="failure" role="alert" hidden></p>
+<div class="workspace">
+<div id="frames"></div>
+<div id="transport" class="panel">
+<div class="controls">
+<button id="play" aria-pressed="false"><svg viewBox="0 0 20 20" fill="currentColor"><path class="start" d="M4 2 18 10 4 18Z"/><path class="pause" d="M3 3H8V17H3ZM12 3H17V17H12Z"/></svg><span>播放</span></button>
+<button id="prev" aria-label="前一位置" title="前移 0.25 步"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 3H5V17H3ZM17 3 6 10 17 17Z"/></svg></button>
+<button id="next" aria-label="后一位置" title="后移 0.25 步"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M15 3H17V17H15ZM3 3 14 10 3 17Z"/></svg></button>
+<select id="speed" aria-label="播放速度"><option value="7.5">¼ 速</option><option value="15" selected>½ 速</option><option value="30">S3 原速</option></select>
+</div>
+<div class="scrub"><div class="row"><output id="clock"></output><small>6 至 22 步 · 末尾重播</small></div>
+<input type="range" id="time" min="6" max="22" step="0.25" value="10" aria-label="S3 运动步号"></div>
+<button id="reset">回到第 10 步</button>
+</div>
+<section id="guide" class="panel">
+<figure id="plot"><svg id="orbit" viewBox="0 0 360 190" role="img" aria-label="从 S2 向 S3 旋转的方向图"></svg></figure>
+<div id="angleBox">
+<div class="row"><h2 id="guideHeading">旋转角度</h2><button id="scan" aria-pressed="false">固定时相转动</button></div>
+<input type="range" id="angle" min="0" max="80" step="10" value="20" aria-label="从 S2 起转的角度">
+<div class="scale" aria-hidden="true"></div>
+<div id="quick" role="group" aria-label="快捷角度"></div>
+<small id="angleHint">选择角度即可放大</small>
+</div>
+<div id="coverage">
+<div class="row"><h2>方向覆盖</h2><strong class="mint" id="extent"></strong></div>
+<p class="note" id="coverageStatus"></p>
+<p class="note mint" id="followReadout" hidden></p>
+<p class="note" id="overlap"></p>
+<p class="note">从 S2 朝 S3 绕 CTA 主干中心旋转。超过 S3 后，模型角度输入固定在 S3，三维投影继续旋转。</p>
+</div>
+</section>
+</div>
+<footer><span id="method"></span><span id="scope"></span></footer>
+<details class="panel"><summary>模型学到了什么？查看实拍对照、误差和限制</summary>
+<div class="evidence">
+<div>
+<p id="anatomyInfo" hidden>同例 57% CTA 的成像范围约为 162 × 162 × 140 mm。按每个虚拟机位的透视射线积分，抑制增强血液的高灰度，突出软组织和后方骨性结构。脊柱层取心脏标签以外的后方高密度连通区，可能混有其他结构。心脏层按心肌、四个心腔、主动脉及肺动脉七类标签的射线路径长度显示。未补画扫描范围外的胸廓和肋骨。</p>
+<p id="heartInfo" hidden>「心脏跟随」按 S3 步号混合 45%、57%、69% 三期 CTA 的三维器官形变，再从右冠对应点的运动中估计共享平移。三期形态来自 CTA，播放节奏来自 XA 模型。没有同步 ECG 或逐帧心脏分割真值。关闭跟随后保留 57% 心脏，右冠继续使用原轨迹。</p>
+<p id="mixInfo" class="mint" hidden></p>
+<p id="compositeInfo" hidden>每个角度和时间点重新计算七个闭合曲面的射线厚度。心脏层显示动态厚度，综合层把相对 57% 的心影灰度差以 38% 强度加到固定 CTA 投影上。脊柱保持固定，其他组织未做整胸形变。分割轮廓表示投影外缘，重叠处无法判定前后。</p>
+<p>原模型用 S2、S3 的帧学习血管局部明暗。先投影同一时刻的三维血管，再依据管径、深度、角度、相位等估计显影。灰底保留原输出。启用 CTA 时把原有血管的相对暗度叠加到同方向投影，未重新训练扩散模型。</p>
+<p>角度以主干中心到射线源的方向计算。固定 S2 焦距和源距，沿两方向所在平面转动。0° 已重新取景，内插只指方向范围。分支保留了待确认的候选段。</p>
+<p>主干分段依据参考弧长三等分。主干自重叠率统计参考弧距超过 20 mm、投影管径范围相交的主干长度占比。重叠时同一通道取最大厚度，无法还原多层累积衰减。</p>
+</div>
+<div>
+<p class="emph">实拍血管核心区的灰度平均绝对误差（0–255，越低越好）</p>
+<table><thead><tr><th>训练 → 测试</th><th>几何</th><th>透射</th><th>扩散</th><th>约束扩散</th></tr></thead><tbody id="scores"></tbody></table>
+<p>双向合并指轮流只用一个方向训练外观，测试另一方向，按帧等权平均。最后一行用两个视角训练外观，测试同一批帧。均沿用双视角拟合的三维运动和目标方向的早期背景帧。</p>
+<p class="warn">这些数值仅评价已有视角上的灰度。四个新方向没有同角度实拍，无法给出它们的投影位置误差或影像精度。<a href="../rca_g_pulse_01/synthesis.html#held">查看实拍对照</a></p>
+</div></div>
+</details>
+</main>
+<template id="tile"><button class="view">
+<span class="bar"><strong></strong><span class="tag"></span><span class="expand"><span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7V2H7M11 2H16V7M16 11V16H11M7 16H2V11"/></svg></span></span>
+<canvas width="640" height="640"></canvas></button></template>
+<script>
+'use strict';
+const data=__ORBIT__;
+const $=id=>document.getElementById(id);
+const range=(n,min,max)=>Number.isFinite(n)?Math.max(min,Math.min(max,n)):min;
+const url=new URLSearchParams(location.search);
+const anatomy=data.anatomy;
+const tips={full:'同例 CTA 57% · 骨影与软组织',bone:'后方骨性结构 · 按高密度区域估计',organ:'心肌、四腔、主动脉、肺动脉',plain:'原始血管合成 · 无解剖背景'};
+let bg=anatomy?(Object.hasOwn(tips,url.get('bg'))?url.get('bg'):'full'):'plain';
+let onlyBackground=bg!=='plain'&&url.get('only')==='1',opacity=1;
+$('layers').hidden=$('anatomyInfo').hidden=!anatomy;
+const heart=data.heart;
+let follow=!!heart&&url.get('heart')!=='0',outline=!!heart&&url.get('outlines')==='1';
+let part=range(Math.round(Number(url.get('part')??0)),0,7);
+const heartColors=['#ffbd6e','#fd8cc1','#ff7676','#78ceff','#8e97ff','#ffef86','#65f0d4'];
+const showHeart=()=>!!heart&&(bg==='full'||bg==='organ');
+for(const id of ['heartOptions','heartInfo','compositeInfo'])$(id).hidden=!heart;
+if(heart){
+ ['全部结构',...heart.labels].forEach((label,j)=>{
+  const b=document.createElement('button');b.dataset.part=j;
+  if(j){
+   const dot=document.createElement('i');dot.style.setProperty('--swatch',heartColors[j-1]);
+   b.append(dot)
+  }
+  b.append(label);b.onclick=()=>{part=part===j?0:j;show(true)};
+  $('legend').append(b)
+ });
+ const info=document.createElement('small');info.id='traceHelp';$('legend').append(info)
+}
+const labels={geo:'几何投影',prior:'简化透射',raw:'原始扩散',synth:'结构约束扩散'};
+const meanings={geo:'主干与分支的投影厚度按拟合系数线性叠加',prior:'按管状厚度估计透射衰减，不使用扩散',raw:'用扩散模型估计投影血管区域的灰度变化',synth:'结构约束扩散采用 55% 简化透射与 45% 平滑扩散输出'};
+const metrics=data.metrics;
+function row(name,values){
+ const tr=$('scores').insertRow();
+ for(const value of [name,...values.map(n=>n==null?'—':n.toFixed(2))])tr.insertCell().textContent=value
+}
+if(data.cross){
+ for(const [key,name] of [['S2_to_S3','S2 → S3'],['S3_to_S2','S3 → S2'],['both','双向合并']]){
+  const q=data.cross[key];row(name,[q.geo,q.transmission,q.raw,q.guided])
+ }
+}else row('双向合并',[null,metrics.mae_prior,null,metrics.mae_xview]);
+row('两视角 → 留帧',[metrics.mae_geo,metrics.mae_prior,metrics.mae_raw,metrics.mae_synth]);
+const defaults=[20,40,60,80];
+const last=data.times.length-1;
+const span=Number(data.span);
+let angle=10*range(Math.round(Number(url.get('angle')??20)/10),0,8);
+let tick=range(Math.round((Number(url.get('step')??10)-6)*4),0,last);
+let single=url.get('view')==='single'||(url.has('angle')&&url.get('view')!=='quad');
+let model=Object.hasOwn(labels,url.get('model'))?url.get('model'):'synth';
+let playing=false,loopId=0,busy=false,previous=0,request=0;
+let marked=url.get('marks')==='1',scanning=0,sign=1;
+const mark=(el,on)=>el.setAttribute('aria-pressed',String(on));
+const within=d=>d<=span+1e-6;
+const tag=d=>!within(d)?'外推':d===0?'S2 方向':Math.abs(d-span)<1e-6?'S3 方向':'内插';
+const viewIDs=()=>single?[angle]:defaults;
+const colors={covered:'#76ead3',extra:'#ffc181',dim:'#748da4',ink:'#e3f2ff'};
+const hue=d=>within(d)?colors.covered:colors.extra;
+const cache=new Map();
+async function imageFor(src){
+ if(!cache.has(src)){
+  if(cache.size>=112)cache.delete(cache.keys().next().value);
+  const im=new Image();im.src=src;
+  cache.set(src,im.decode().then(()=>im));
+ }
+ return cache.get(src)
+}
+const tiles=data.angles.map(d=>{
+ const el=$('tile').content.firstElementChild.cloneNode(true);
+ el.dataset.angle=d;el.dataset.out=!within(d);
+ el.querySelector('strong').textContent=d+'°';
+ el.querySelector('.tag').textContent=tag(d);
+ el.onclick=()=>setMode(!single,d);
+ return el
+});
+// Derive the vessel attenuation from the original neutral plate. All layers
+// share pixel centres; no image registration or scaling happens here.
+const plane=document.createElement('canvas');
+plane.width=plane.height=400;
+const planeCtx=plane.getContext('2d',{willReadFrequently:true});
+const plates=new Map();
+async function grayPlane(path){
+ if(plates.has(path))return plates.get(path);
+ const im=await imageFor(path);
+ if(im.naturalWidth!==400||im.naturalHeight!==400)throw Error('Detector dimensions');
+ planeCtx.drawImage(im,0,0);
+ const rgba=planeCtx.getImageData(0,0,400,400).data;
+ const result=new Uint8Array(160000);
+ for(let i=0;i<result.length;i++)result[i]=rgba[i*4];
+ if(plates.size>=88)plates.delete(plates.keys().next().value);
+ plates.set(path,result);
+ return result
+}
+async function backgroundFor(j,i=tick){
+ if(bg==='plain')return null;
+ const path=anatomy.images[j][bg];
+ if(!showHeart()||!follow)return grayPlane(path);
+ const view=heart.views[j];
+ if(bg==='organ')return grayPlane(view.frames[i].shade);
+ const [base,ref,shade]=await Promise.all([grayPlane(path),grayPlane(view.ref.shade),grayPlane(view.frames[i].shade)]);
+ const mixed=new Uint8ClampedArray(160000);
+ for(let n=0;n<mixed.length;n++)mixed[n]=base[n]+heart.gain*(shade[n]-ref[n]);
+ return mixed
+}
+const attenuation=Float32Array.from({length:256},(_,u)=>Math.max(0,1-u/((anatomy?.neutral??148)-1)));
+function combine(image,base){
+ if(!base||(!onlyBackground&&opacity===0))return image;
+ planeCtx.drawImage(image,0,0);
+ const bitmap=planeCtx.getImageData(0,0,400,400),p=bitmap.data;
+ for(let j=0,i=0;j<base.length;j++,i+=4){
+  const original=onlyBackground?anatomy.neutral:p[i];
+  const drop=onlyBackground?0:attenuation[p[i]];
+  const value=original+opacity*(base[j]*(1-drop*(1.29-.29*drop))-original);
+  p[i]=p[i+1]=p[i+2]=value
+ }
+ planeCtx.putImageData(bitmap,0,0);
+ return plane
+}
+function traceSurfaces(ctx,d,i){
+ const view=heart.views[data.angles.indexOf(d)];
+ function draw(item,ghost){
+  item.paths.forEach((curves,k)=>{
+   if(part&&part!==k+1)return;
+   ctx.beginPath();
+   for(const path of curves){
+    for(let n=0;n<path.length;n+=2){
+     const x=(path[n]+.5)*1.6,y=(path[n+1]+.5)*1.6;
+     if(!n)ctx.moveTo(x,y);else ctx.lineTo(x,y)
+    }
+    ctx.closePath()
+   }
+   ctx.lineJoin='round';
+   if(ghost){
+    ctx.setLineDash([8,7]);ctx.strokeStyle='rgba(255,255,255,.78)';ctx.lineWidth=2.2;ctx.stroke();ctx.setLineDash([]);return
+   }
+   ctx.fillStyle=heartColors[k]+(part?'3C':'0B');ctx.fill();
+   ctx.lineWidth=part?5:3.5;ctx.strokeStyle='#08162299';ctx.stroke();
+   ctx.lineWidth=part?3.1:1.85;ctx.strokeStyle=heartColors[k];ctx.stroke()
+  })
+ }
+ ctx.save();
+ if(follow&&part)draw(view.ref,true);
+ draw(follow?view.frames[i]:view.ref,false);
+ ctx.restore()
+}
+function paint(tile,image,d,t,i,base){
+ const canvas=tile.querySelector('canvas'),ctx=canvas.getContext('2d');
+ ctx.drawImage(combine(image,base),0,0,640,640);
+ if(outline&&showHeart())traceSurfaces(ctx,d,i);
+ if(marked&&!onlyBackground){
+  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=3.2;
+  data.paths[data.angles.indexOf(d)][i].forEach((part,j)=>{
+   ctx.beginPath();ctx.strokeStyle=['#ffe168','#46f7ee','#ff87c6'][j];
+   part.forEach(([x,y],n)=>n?ctx.lineTo(640*x,640*y):ctx.moveTo(640*x,640*y));
+   ctx.stroke()
+  });ctx.restore()
+ }
+ // The watermark is part of the rendered bitmap, even when saved from canvas.
+ ctx.font='600 22px "Segoe UI","Microsoft YaHei",sans-serif';
+ ctx.textBaseline='middle';
+ const badge='合成 · '+d+'°';
+ ctx.fillStyle='rgba(3,17,27,.82)';
+ ctx.fillRect(14,14,Math.ceil(ctx.measureText(badge).width)+29,44);
+ ctx.fillStyle=colors.ink;ctx.fillText(badge,28,36);
+ const title=d+'° '+(onlyBackground?'仅背景':labels[model])+'，'+tips[bg]+'，第 '+t+' 步，'+tag(d)+'，合成图';
+ tile.setAttribute('aria-label',title+(single?'，返回四角同屏':'，放大'));
+ tile.title=title;
+ tile.querySelector('.expand span').textContent=single?'返回同屏':'放大';
+ canvas.dataset.step=t;canvas.dataset.model=model;canvas.dataset.mark=badge;canvas.dataset.bg=bg
+ canvas.dataset.heart=follow?'moving':'fixed';
+ canvas.dataset.outlines=String(outline&&showHeart())
+}
+function svg(name,attrs,text='',parent=$('orbit')){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',name);
+ for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+ el.textContent=text;parent.append(el);return el
+}
+function diagram(){
+ const chart=$('orbit');chart.replaceChildren();
+ const x=180,y=159,extent=Math.max(span,80);
+ function pt(d,r){
+  const a=(d-extent/2)*Math.PI/180;
+  return [x+r*Math.sin(a),y-r*Math.cos(a)]
+ }
+ function arc(a,b,r,color,width,dash='none'){
+  if(b<=a)return;
+  svg('path',{d:'M'+pt(a,r)+' A'+r+' '+r+' 0 0 1 '+pt(b,r),fill:'none',stroke:color,'stroke-width':width,'stroke-dasharray':dash})
+ }
+ function ray(d,r,color,width,dash='none'){
+  const [x2,y2]=pt(d,r);
+  svg('line',{x1:x,y1:y,x2,y2,stroke:color,'stroke-width':width,'stroke-dasharray':dash})
+ }
+ function label(d,r,value,fill,size=14){
+  const [a,b]=pt(d,r);
+  svg('text',{x:a,y:b+4,fill,'font-size':size,'text-anchor':'middle'},value)
+ }
+ arc(0,span,120,colors.covered,2.5);
+ arc(span,80,120,colors.extra,2.5,'5 4');
+ ray(0,120,colors.dim,1.25);ray(span,121,colors.covered,1.4,'3 4');
+ const [sx,sy]=pt(span,120);
+ svg('rect',{x:sx-5,y:sy-5,width:10,height:10,fill:colors.covered,transform:'rotate(45 '+sx+' '+sy+')'});
+ label(0,146,'S2 · 0°',colors.ink);
+ for(const a of viewIDs())ray(a,120,hue(a),1.7);
+ const [tx,ty]=pt(span,81);
+ svg('text',{x:tx,y:ty+4,fill:colors.covered,stroke:'#102130','stroke-width':6,'paint-order':'stroke','font-size':15,'text-anchor':'middle'},'S3');
+ for(const a of data.angles){
+  const [cx,cy]=pt(a,120),chosen=viewIDs().includes(a);
+  const group=svg('g',{class:'selectRay','data-angle':a});
+  svg('circle',{cx,cy,r:chosen?6:3.5,fill:chosen?hue(a):'#102130',stroke:hue(a),'stroke-width':1.5},'',group);
+  svg('circle',{cx,cy,r:11,fill:'transparent',stroke:'none'},'',group);
+  group.onclick=()=>setMode(true,a);
+  if(a&&((a%20===0&&!single)||chosen))label(a,143,a+'°',chosen?hue(a):colors.dim,15)
+ }
+ // Increasing angles are measured from S2 in the S2-to-S3 direction plane.
+ arc(0,80,38,colors.ink,1.4);
+ const [ax,ay]=pt(80,38),[bx,by]=pt(69,38);
+ const len=Math.hypot(ax-bx,ay-by),nx=(ay-by)/len*3.7,ny=(bx-ax)/len*3.7;
+ svg('polygon',{points:[[ax,ay],[bx+nx,by+ny],[bx-nx,by-ny]].join(' '),fill:colors.ink});
+ svg('circle',{cx:x,cy:y,r:4.6,fill:colors.ink});
+ svg('text',{x,y:183,fill:colors.ink,'font-size':14,'text-anchor':'middle'},'CTA 主干形心');
+ chart.setAttribute('aria-label','S2 从 0° 向 S3 '+span.toFixed(2)+'° 旋转，当前 '+viewIDs().join('、')+' 度')
+}
+function setup(){
+ mark($('quad'),!single);mark($('single'),single);
+ $('app').classList.toggle('single',single);
+ [...$('model').children].forEach(b=>mark(b,b.dataset.key===model));
+ [...$('quick').children].forEach(b=>mark(b,single&&angle===Number(b.dataset.angle)));
+ [...document.querySelector('.scale').children].forEach((e,i)=>e.classList.toggle('active',single&&data.angles[i]===angle));
+ $('angle').value=angle;
+ mark($('marks'),marked);
+ [...$('background').children].forEach(b=>mark(b,b.dataset.bg===bg));
+ mark($('noTree'),onlyBackground);
+ $('noTree').disabled=$('opacity').disabled=bg==='plain';
+ $('marks').disabled=onlyBackground;
+ mark($('heartMotion'),follow);mark($('outlines'),outline);
+ $('heartMotion').textContent=follow?'心脏跟随 · 开':'心脏固定 · 57%';
+ $('heartMotion').disabled=$('outlines').disabled=!showHeart();
+ $('legend').hidden=!outline||!showHeart();
+ if(heart){
+  for(const b of $('legend').querySelectorAll('button'))mark(b,Number(b.dataset.part)===part);
+  $('traceHelp').textContent=part&&follow?'彩线为当前轮廓，白色虚线为固定 57% 轮廓':'点击结构名称单独查看';
+ }
+ $('bgTip').textContent=showHeart()&&follow?'三期 CTA · 运动估计':tips[bg];
+ $('level').textContent=bg==='plain'?'—':Math.round(100*opacity)+'%';
+ $('method').textContent=onlyBackground?'仅显示 CTA 投影 · 点击「仅看背景」恢复右冠':meanings[model];
+ $('scope').textContent=showHeart()&&follow?'右冠驱动的心脏运动估计 · 脊柱固定 · 无同步 ECG':bg==='plain'?'中性灰背景 · 仅模拟血管显影':bg==='bone'?'固定脊柱投影 · 胸廓覆盖有限':'固定 57% CTA · 心脏未跟随';
+ $('angleHint').textContent=marked&&!onlyBackground?'黄色、青色、粉色依次标记主干前、中、后三段':single?'当前 '+angle+'° · 每档 10°':'点击图像或拖动滑块可放大单个角度';
+ $('sync').textContent=single?angle+'° · '+tag(angle):'四角同步';
+ $('sync').style.color=single?hue(angle):colors.ink;
+ const outside=defaults.filter(a=>!within(a));
+ $('extent').textContent='S2 → S3　'+span.toFixed(2)+'°';
+ const note=$('coverageStatus');
+ note.classList.toggle('warn',single?!within(angle):outside.length>0);
+ note.textContent=single?(!within(angle)?'超出 S3 方向 '+(angle-span).toFixed(2)+'°，属于外推。':'当前角度位于两实拍方向的夹角范围内。'):
+   (outside.length?outside.map(x=>x+'°').join('、')+' 为外推。':'四角均位于两实拍方向之间。');
+ diagram()
+}
+async function show(reconfigure=false){
+ const epoch=++request,values=viewIDs(),i=tick,t=data.times[i];
+ busy=true;
+ try{
+  const images=await Promise.all(values.map(d=>{
+   const j=data.angles.indexOf(d);
+   return Promise.all([imageFor(data.frames[j][i][model]),backgroundFor(j,i)])
+  }));
+  if(epoch!==request)return;
+  // Only publish when every direction has decoded the same instant.
+  const chosen=values.map(d=>tiles[data.angles.indexOf(d)]);
+  if(reconfigure||!$('frames').children.length){
+   $('frames').replaceChildren(...chosen);setup()
+  }
+  chosen.forEach((tile,k)=>paint(tile,images[k][0],values[k],t,i,images[k][1]));
+  const d=single?angle:60,series=data.overlaps[data.angles.indexOf(d)],frac=series[i];
+  const mean=series.reduce((sum,n)=>sum+n,0)/series.length;
+  $('followReadout').hidden=$('mixInfo').hidden=!showHeart()||!follow;
+  if(heart){
+   $('followReadout').textContent='心脏共享平移量　'+heart.shift[i].toFixed(1)+' mm（估计）';
+   $('mixInfo').textContent='当前形态权重　'+heart.mix[i].map((w,k)=>['45% 期','57% 期','69% 期'][k]+' × '+w.toFixed(2)).join('　');
+  }
+  $('overlap').textContent=onlyBackground?(showHeart()&&follow?'已隐藏右冠，可单独观察心脏运动。':'右冠已隐藏，背景固定。'):d+'° 主干自重叠率　当前 '+(100*frac).toFixed(1)+'%　均值 '+(100*mean).toFixed(1)+'%';
+  $('clock').textContent='S3 第 '+t.toFixed(2)+' 步　'+(i+1)+' / '+data.times.length;
+  $('original').href='../rca_g_pulse_01/synthesis.html?step='+t+'#motion';
+  $('time').value=t;
+  $('frames').dataset.ready=[model,values.join('-'),i].join('/');
+ }catch(e){
+  if(epoch!==request)return;
+  pause();$('failure').hidden=false;$('failure').textContent='图像未能解码，请检查本地页面是否完整。';console.error(e)
+ }finally{if(epoch===request)busy=false}
+}
+function stopScan(){clearInterval(scanning);scanning=0;mark($('scan'),false);$('scan').textContent='固定时相转动'}
+function setMode(on,d=angle){stopScan();single=on;angle=d;show(true)}
+function seek(i){pause();tick=range(i,0,last);show(true)}
+function pause(){
+ stopScan();
+ playing=false;cancelAnimationFrame(loopId);previous=0;mark($('play'),false);$('play').querySelector('span').textContent='播放'
+}
+function loop(now){
+ if(!playing)return;
+ const delay=1000/Number($('speed').value);
+ if(!previous)previous=now;
+ if(!busy&&now-previous>=delay){
+  previous=now-(now-previous)%delay;
+  tick=(tick+1)%data.times.length;show()
+ }
+ loopId=requestAnimationFrame(loop)
+}
+$('play').onclick=()=>{
+ stopScan();
+ if(playing){pause();return}
+ playing=true;mark($('play'),true);$('play').querySelector('span').textContent='暂停';loopId=requestAnimationFrame(loop)
+};
+$('marks').onclick=()=>{marked=!marked;show(true)};
+$('heartMotion').onclick=()=>{follow=!follow;show(true)};
+$('outlines').onclick=()=>{outline=!outline;show(true)};
+for(const b of $('background').children)b.onclick=()=>{
+ bg=b.dataset.bg;if(bg==='plain')onlyBackground=false;
+ if(opacity===0){opacity=1;$('opacity').value=100}
+ show(true)
+};
+$('opacity').oninput=e=>{opacity=Number(e.target.value)/100;show(true)};
+$('noTree').onclick=()=>{onlyBackground=!onlyBackground;show(true)};
+$('scan').onclick=()=>{
+ if(scanning){stopScan();return}
+ pause();angle=single?angle:0;single=true;show(true);sign=angle===80?-1:1;
+ mark($('scan'),true);$('scan').textContent='停止转动';
+ scanning=setInterval(()=>{
+  if(busy)return;
+  if(angle===0)sign=1;if(angle===80)sign=-1;
+  angle+=10*sign;show(true)
+ },460)
+};
+$('quad').onclick=()=>setMode(false);$('single').onclick=()=>setMode(true);
+$('prev').onclick=()=>seek(tick-1);$('next').onclick=()=>seek(tick+1);
+$('reset').onclick=()=>seek(16);
+$('time').oninput=e=>seek(Math.round((Number(e.target.value)-6)*4));
+$('angle').oninput=e=>setMode(true,Number(e.target.value));
+for(const d of data.angles){
+ const label=document.createElement('span');label.textContent=d+'°';document.querySelector('.scale').append(label);
+ if(!defaults.includes(d))continue;
+ const button=document.createElement('button');button.dataset.angle=d;
+ button.textContent=d+'°';button.onclick=()=>setMode(true,d);$('quick').append(button)
+}
+for(const btn of $('model').children)btn.onclick=()=>{onlyBackground=false;model=btn.dataset.key;show(true)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('select,input'))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(tick+(e.key==='ArrowLeft'?-1:1))}
+ if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,a')){e.preventDefault();$('play').click()}
+});
+show(true).then(()=>{if(url.get('play')==='1'&&$('failure').hidden&&!document.hidden)$('play').click()})
+</script>
+</body>
+</html>

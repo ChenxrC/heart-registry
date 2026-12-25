@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self' file: blob:; style-src 'unsafe-inline'; img-src 'self' file:">
+<title>G 组 · 心脏与右冠联合运动</title>
+<style>
+:root{color-scheme:dark;--bg:#09111b;--card:#101e2d;--ink:#f2f7ff;--dim:#a9bfd2;--line:#2a3e51;--green:#73e3cd;--gold:#ffdc5c;--cyan:#41efe1;--orange:#ffc28a;--blue:#93c3ff;--gap:clamp(10px,1.6vh,19px);--pad:clamp(12px,1.4vw,24px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p,figure{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{height:100dvh;min-height:610px;max-width:1850px;margin:auto;padding:clamp(12px,2.1vh,26px) clamp(12px,2.2vw,40px);display:grid;gap:var(--gap);grid-template-rows:auto minmax(0,1fr) auto auto}
+header,nav,.row,.actions,.readout,.stageTools,footer,.cameraTools,.layers,.sample,.status,.speed,.legend{display:flex;align-items:center;gap:9px}
+header,.row,.readout,.stageTools,footer,.cameraTools,.sample{justify-content:space-between}
+h1{font-size:clamp(22px,2.3vw,34px);font-weight:640;line-height:1.32;letter-spacing:.025em;margin-top:2px}
+h2{font-size:clamp(15px,1.3vw,21px);font-weight:600;white-space:nowrap}
+.kicker{color:var(--green);font-size:13px;letter-spacing:.05em}
+a,button,select{display:inline-flex;justify-content:center;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;text-decoration:none;color:#e6f0f8;background:#162839;border:1px solid #344b61;border-radius:7px;font:inherit;font-size:13px;line-height:1.35;padding:7px 11px;min-height:32px}
+a{font-size:14px;padding:8px 13px}#report{color:#9bf7e2;background:#11342f;border-color:#326a62}
+a:hover,button:hover,select:hover,#report:hover{border-color:var(--green);background:#1d3548}
+button:disabled{cursor:default;opacity:.44;border-color:var(--line)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+button[aria-pressed=true]{border-color:#508b88;color:#affbe9;background:#103436}
+a svg,button svg{height:16px;width:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+small,.muted,footer{font-size:13px;color:var(--dim)}
+article,.player{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:var(--pad);min-width:0;min-height:0}
+.grid{min-height:0;display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);gap:var(--gap)}
+article{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--gap)}
+#stage{min-height:0;min-width:0;position:relative;overflow:hidden;isolation:isolate;border-radius:10px;background:radial-gradient(ellipse at 48% 40%,#1b3852 0,#102132 57%,#0a1520 95%);cursor:grab;touch-action:none;user-select:none}
+#stage:active{cursor:grabbing}
+#stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#7393ab0c 1px,transparent 1px),linear-gradient(90deg,#7393ab0c 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+#stage canvas,#ghost,#loading{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ghost,#axis,#loading,.stageTools,.legend{pointer-events:none;z-index:1}
+#loading{display:grid;place-items:center;color:var(--dim)}
+#stage[data-ready=true] #loading{display:none}
+#axis{position:absolute;left:0;bottom:0;width:82px;height:82px}
+.legend,.stageTools{position:absolute;gap:5px}
+.legend{top:9px;left:9px;font-size:12px;color:var(--gold);background:#091828d9;border-radius:6px;padding:5px 8px;border:1px solid #2c4256}
+.legend:before{content:"";width:15px;height:3px;border-radius:3px;background:var(--gold)}
+.mixture{position:absolute;top:9px;right:9px;z-index:1;display:grid;grid-template-columns:auto repeat(3,35px);align-items:center;gap:5px;background:#091828d9;color:var(--dim);border:1px solid #2c4256;border-radius:6px;padding:5px 8px;font-size:11px;text-align:center;line-height:1.25;pointer-events:none}
+.mixture output{display:block;margin-top:3px;color:var(--green);font-size:12px}
+@media(max-width:410px){.mixture{grid-template-columns:auto repeat(3,29px);gap:3px;padding:4px}.mixture output{font-size:11px}}
+.stageTools{right:9px;bottom:9px}
+.stageTools button{pointer-events:auto;background:#0c1926e6;min-width:31px;padding:5px;min-height:30px}
+.stageTools output{min-width:43px;text-align:center;background:#091425a6;border-radius:4px;color:#d6e4f1;font-size:12px}
+.layers,.cameraTools{gap:7px}
+.layers button{padding:6px 10px}
+.layers button[aria-pressed=true]{background:#162c3c;color:var(--ink);border-color:color-mix(in srgb,var(--key) 65%,#243141)}
+.layers button[aria-pressed=false]{color:#97a8b9}
+.layers button:before{content:"";width:14px;height:0;border-top:3px solid var(--key);border-radius:2px}
+.layers button[aria-pressed=false]:before{opacity:.25}
+.layers #ref:before{border-top:2px dashed #f1f6ff}
+.layers #forks:before{height:8px;width:8px;border:1.7px solid #fff;border-radius:100%}
+.layers #raw:before{display:none}
+.layers #raw[aria-pressed=true]{color:#9dfbe5;background:#103730;border-color:#508b88}
+#ref,#forks{--key:#ecf3fd}#project{--key:var(--gold)}#detect{--key:var(--cyan)}
+.cameraTools small{margin-left:auto}
+#depth{font-size:12px}
+#focus,#xray,#organs{padding:6px 9px}
+.pair{display:grid;grid-template-columns:1fr 1fr;min-height:0;gap:var(--gap)}
+figure{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;--series:var(--orange)}
+figure+figure{--series:var(--blue)}
+.sample{padding:0 2px;font-size:14px;gap:4px}
+.sample b{font-weight:650;color:var(--series);font-size:16px;letter-spacing:.04em}
+.sample span{color:#e4eff9;font-weight:550}
+.viewport{position:relative;background:#08111c;min-height:0;min-width:0;border-radius:9px;overflow:hidden;display:grid;place-items:center}
+.viewport img,.viewport svg,.missing{position:absolute;display:block;inset:0;height:100%;width:100%;object-fit:contain}
+.missing{display:grid;place-items:center;color:#ffc58e}
+.viewport svg{overflow:hidden;pointer-events:none}
+.viewport .projected{stroke:var(--gold);stroke-width:1.9}
+.viewport .detected{stroke:var(--cyan);stroke-width:1.65}
+.viewport .reference{stroke:#fff;stroke-width:1.3;stroke-dasharray:4 4}
+.viewport .projected,.viewport .detected,.viewport .reference,.viewport .forks{filter:drop-shadow(0 0 1px #020811)}
+.viewport .forks circle{stroke:white;stroke-width:1.6}
+.viewport .forks text{font-size:10px;stroke:#0b1727;stroke-width:2.5px;paint-order:stroke;fill:white;font-weight:700}
+body.no-p .projected,body.no-c .detected,body.no-f .forks,body.no-q .reference,body.no-q #ghost,body.raw .viewport svg{display:none}
+.readout{gap:4px;flex-wrap:wrap;padding:0 2px;color:var(--dim);font-size:13px}
+.readout strong{color:var(--series);font-size:15px;font-weight:630}
+.status{min-height:31px;gap:8px}
+#anchor{margin-left:auto;font-size:12px;min-height:28px;padding:5px 8px}
+#kind,#current{font-size:12px;white-space:nowrap;border:1px solid #47607a;padding:3px 8px;color:#b7d5fa;background:#162b44;border-radius:5px}
+#kind[data-measured=true],#current[data-match=true]{background:#11332f;color:#92f1da;border-color:#346b62}
+.status small{font-size:12px}
+.player{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(15px,1.7vw,26px);padding:clamp(12px,1.8vh,20px) var(--pad)}
+.actions{gap:6px}
+.actions button,.actions select{min-height:38px;padding:8px}
+.actions #play{background:var(--green);color:#092725;font-weight:650;border-color:var(--green);padding-inline:14px;font-size:14px}
+.actions #play:hover{background:#94f4e2}
+#play svg{fill:currentColor;stroke:none}
+#play[aria-pressed=true] .start,#play[aria-pressed=false] .pause{display:none}
+.scrub{display:grid;gap:3px}
+#counter{color:var(--ink);white-space:nowrap;font-size:13px}
+.track{position:relative;height:24px;display:flex;align-items:center}
+#time{appearance:none;height:24px;border-radius:7px;width:100%;margin:0;background:linear-gradient(90deg,var(--green) var(--pct),#354e62 var(--pct)) center/100% 6px no-repeat;cursor:pointer;outline-offset:2px}
+#time::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:100%;background:#e0fffa;border:3px solid var(--green);box-shadow:0 0 0 2px #092524}
+#time::-moz-range-thumb{width:12px;height:12px;border-radius:100%;background:#e0fffa;border:2px solid var(--green)}
+#ticks{position:absolute;inset:0 8px;pointer-events:none}
+#ticks span{position:absolute;top:50%;height:8px;width:3px;background:#a9c3d7;border-radius:2px;transform:translate(-50%,-50%)}
+#ticks .best{width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:var(--gold);box-shadow:0 0 0 1.5px #303022}
+#ticks .t2{top:20%;background:var(--orange)}
+#ticks .t3{top:80%;background:var(--blue)}
+#ticks span.here{opacity:0}
+.bestBox{display:flex;align-items:center;gap:12px;padding-left:var(--pad);border-left:1px solid var(--line)}
+.bestBox div{min-width:0;max-width:clamp(200px,22vw,350px)}
+.bestBox b{color:var(--gold);font-size:14px;font-weight:600}
+.bestBox b:before{content:"";display:inline-block;width:8px;height:8px;margin:0 8px 1px 1px;border-radius:2px;background:var(--gold);transform:rotate(45deg)}
+#bestText{display:block;margin-top:3px;color:#d7e4ef;font-size:13px;overflow-wrap:anywhere}
+#best{color:#f9d987;border-color:#70613e;background:#322e21}
+#best:hover{border-color:var(--gold)}
+footer{font-size:12px;gap:10px;flex-wrap:wrap}
+footer span:last-child{color:#8eacc3}
+@media(max-height:690px) and (min-width:851px){
+ :root{--gap:8px;--pad:11px}
+ main{min-height:554px;padding:9px 14px}
+ h1{font-size:21px}article,.player{padding:10px 13px}
+ button,.layers button{min-height:29px;padding:5px 9px}.actions button,.actions select{min-height:33px}
+ #axis{width:65px;height:65px}figure{gap:4px}.status{min-height:26px}
+}
+@media(max-width:1150px){
+ :root{--pad:12px}
+ .cameraTools small{display:none}
+ .layers button,.cameraTools button,#focus,#xray,#organs,.actions button,.actions select{font-size:12px;padding:5px 8px}
+ .actions #play{padding-inline:9px}
+ .bestBox{gap:8px;padding-left:12px}
+ .bestBox div{max-width:215px}#bestText,.status small,small,.readout{font-size:12px}
+ .status{gap:7px}footer{font-size:11px}
+}
+@media(max-width:970px){
+ .scrub .row small{display:none}
+ .player{gap:11px}
+ .readout strong{font-size:14px}
+ .layers{gap:5px}
+ .layers button:before{width:10px}
+ .sample{font-size:13px}
+ .legend{font-size:11px}
+ footer{gap:4px}
+}
+@media(max-width:850px){
+ main{display:flex;flex-direction:column;height:auto;min-height:0;padding:11px}
+ .grid{grid-template-columns:1fr}
+ header,footer{flex-wrap:wrap}
+ .grid article{grid-template-rows:auto auto auto}
+ #stage{height:clamp(220px,28vh,360px)}
+ .pair{grid-template-columns:1fr 1fr}
+ .viewport{aspect-ratio:1;width:100%}
+ .player{grid-template-columns:auto minmax(0,1fr);position:relative}
+ .bestBox{padding-left:0;border:0;grid-column:1/-1;justify-content:space-between}
+ .bestBox div{max-width:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+ #bestText{margin:0}#axis{width:65px;height:65px}
+ .cameraTools{justify-content:start}
+ .cameraTools small{display:block}
+ .row{flex-wrap:wrap}
+ h1{font-size:22px}
+ nav a{font-size:12px}
+}
+@media(max-width:490px){
+ :root{--pad:8px;--gap:6px}
+ main{padding:7px}
+ #stage{height:clamp(205px,25dvh,270px)}
+ #axis{width:55px;height:55px}
+ figure{gap:4px}
+ .kicker{font-size:11px}h1{font-size:20px}
+ header{gap:7px}
+ .cameraTools small{display:none}
+ .cameraTools{justify-content:space-between}
+ .actions,.layers{gap:5px}
+ .actions button,.actions #play,.actions select{padding:6px;min-height:32px}
+ .actions #play{font-size:12px}
+ .actions svg{width:13px;height:13px}
+ #counter{font-size:11px}
+ #current{font-size:11px;padding:2px 4px}
+ .status{align-items:start}
+ .sample{font-size:12px}
+ .sample b{font-size:14px}
+ .readout{font-size:11px}
+ .readout strong{font-size:13px}
+ #bestText{font-size:12px}
+ .bestBox b{font-size:13px}
+ nav{gap:7px}nav a{padding:5px 8px}
+ .player{gap:4px 12px;padding:7px 9px}
+ footer{gap:1px}
+ .bestBox div{gap:1px 10px}
+ .scrub .row{gap:2px}
+ .scrub .row #current{display:none}
+ .stageTools button{min-width:26px;min-height:26px;padding:4px}
+}
+@media(max-width:355px){
+ main{padding:6px}
+ .grid article{padding:8px}
+ .actions button,.actions #play,.actions select,.layers button,#focus,#xray,#organs{padding:5px}
+ .actions button{min-width:24px}
+ .actions{gap:4px}
+ .readout{flex-direction:column;align-items:flex-start}
+ .cameraTools{gap:4px}
+}
+.clip{display:flex;align-items:center;gap:9px;margin-right:10px;color:var(--dim);font-size:13px}
+#clip{font-size:14px;padding:8px 11px;color:#ddf4fe}
+@media(max-width:850px){nav{flex-wrap:wrap}.clip{font-size:0;gap:0;margin-right:0}#clip{padding:6px 8px;font-size:12px}}
+@media(max-width:355px){nav{gap:3px}nav a,#clip{padding:5px;font-size:11px}}
+.viewportTools{display:grid;gap:8px}
+.cameraTools,.phaseTools{display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap}
+.phaseTools button{padding:4px 9px;min-height:28px;font-size:12px}
+.phaseTools span{font-size:12px;color:var(--dim)}
+#explain{color:var(--green);font-size:12px}
+#explain[data-fixed=true]{color:var(--orange)}
+#freeze[aria-pressed=true]{color:#ffdeaf;border-color:#88654b;background:#47301e}
+@media(max-width:1300px){.cameraTools small{display:none}}
+@media(max-width:970px){.cameraTools button,.phaseTools button{font-size:12px;padding:4px 7px}}
+@media(max-width:490px){.cameraTools,.phaseTools{gap:4px}.phaseTools span{font-size:11px}.cameraTools button,.phaseTools button{padding:4px 5px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><p class="kicker">G 组　/　三期 CTA　×　双视角 XA</p><h1 id="title">心脏与右冠联合运动</h1></div>
+ <nav><label class="clip">运动片段 <select id="clip" aria-label="选择运动片段"></select></label><a id="static" href="__STATIC__">同例静态模型</a><a id="report" href="__REPORT__">误差报告 <svg viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a></nav>
+</header>
+<div class="grid">
+ <article>
+  <div class="row"><h2>三维联合运动</h2><div class="layers"><button id="ref" aria-pressed="true" title="白色虚线表示 57% CTA 主干，同步切换三维和投影中的参考线">57% 参考线</button><button id="reset" title="恢复初始视角与联合运动">复位</button></div></div>
+  <div id="stage" tabindex="0" aria-label="同例心脏运动模型与右冠。拖动或方向键旋转，滚轮或加减键缩放">
+   <div id="loading" role="status">载入同例模型…</div>
+   <svg id="ghost" aria-hidden="true"><path fill="none" stroke="#081526" stroke-width="3.6" stroke-dasharray="5 5"/><path fill="none" stroke="#fff" stroke-width="1.7" stroke-dasharray="5 5"/></svg>
+   <div class="legend" id="legend">右冠主干</div>
+   <div class="mixture" id="mixture" aria-label="心脏网格三期混合权重">
+    <span>网格<br>权重</span><span>45%<output id="mix45"></output></span><span>57%<output id="mix57"></output></span><span>69%<output id="mix69"></output></span>
+   </div>
+   <svg id="axis" aria-label="患者方向"></svg>
+   <div class="stageTools">
+    <button id="zoomOut" aria-label="缩小"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
+    <output id="scale">100%</output>
+    <button id="zoomIn" aria-label="放大"><svg viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button>
+   </div>
+  </div>
+  <div class="viewportTools">
+   <div class="phaseTools" role="group" aria-label="三维视图的运动或固定时相">
+    <button id="joint" data-phase="joint" aria-pressed="true">XA 联动</button>
+    <span>固定 CTA</span>
+    <button id="cta45" data-phase="45" aria-pressed="false" title="将 57% 网格推送到 45% 相位">45%</button>
+    <button id="cta57" data-phase="57" aria-pressed="false" title="恢复 57% 原始分割网格">57%</button>
+    <button id="cta69" data-phase="69" aria-pressed="false" title="将 57% 网格推送到 69% 相位">69%</button>
+   </div>
+   <p id="explain"></p>
+   <div class="cameraTools">
+    <button id="focus" aria-pressed="false">聚焦右冠</button>
+    <button id="xray" aria-pressed="true" title="关闭后黄色主干按模型深度显示。参考虚线始终穿透遮挡">右冠透视</button>
+    <button id="organs" aria-pressed="true">显示心脏</button>
+    <button id="freeze" aria-pressed="false" title="锁定当前心脏网格，右冠和双视角回投仍随采样变化">暂停心脏</button>
+    <small>拖动旋转 · 滚轮缩放</small>
+   </div>
+  </div>
+ </article>
+ <article>
+  <div class="row"><h2>双视角回投</h2>
+   <div class="layers" role="group" aria-label="双视角叠加图层">
+    <button id="project" aria-pressed="true">主干回投</button>
+    <button id="detect" aria-pressed="true">XA 主干</button>
+    <button id="forks" aria-pressed="true">分叉</button>
+    <button id="raw" aria-pressed="false" title="暂时隐藏两幅 XA 上的全部线条">仅底图</button>
+   </div>
+  </div>
+  <div class="pair" id="pair"></div>
+  <div class="status"><span id="kind"></span><small id="fitNote"></small><button id="anchor" title="跳到本段下一处含实拍帧的采样。橙色刻度为 S2，蓝色为 S3">下一实帧</button></div>
+ </article>
+</div>
+<section class="player" aria-label="动态配准播放控制">
+ <div class="actions">
+  <button id="play" aria-pressed="false" title="空格键播放或暂停">
+   <svg viewBox="0 0 20 20"><path class="start" d="M4 2 18 10 4 18Z"/><path class="pause" d="M4 3H8V17H4ZM12 3H16V17H12Z"/></svg>
+   <span id="playText">播放</span>
+  </button>
+  <button id="prev" aria-label="上一采样" title="上一采样"><svg viewBox="0 0 20 20"><path d="M4 4v12M15 4l-8 6 8 6Z"/></svg></button>
+  <button id="next" aria-label="下一采样" title="下一采样"><svg viewBox="0 0 20 20"><path d="M16 4v12M5 4l8 6-8 6Z"/></svg></button>
+  <select id="speed" aria-label="播放倍速"><option value=".25" selected>0.25×</option><option value=".5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select>
+ </div>
+ <div class="scrub">
+  <div class="row"><span id="counter"></span><small>区间往返</small><span id="current"></span></div>
+  <div class="track" title="实拍帧刻度 · 橙色 S2，蓝色 S3。金色菱形为匹配时刻"><input type="range" id="time" min="0" step="1" aria-label="运动采样位置"><div id="ticks"></div></div>
+ </div>
+ <div class="bestBox">
+  <div><b id="bestLabel">CTA 最佳匹配</b><span id="bestText"></span></div>
+  <button id="best" title="暂停并定位至 CTA 匹配时刻"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 1v4m0 10v4M1 10h4m10 0h4"/></svg>定位</button>
+ </div>
+</section>
+<footer>
+ <span id="note"></span>
+ <span>心脏运动由三期 CTA 模型推断，未经心肌运动实测验证。主干管径仅供显示 · 仅用于研究</span>
+</footer>
+</main>
+<template id="xa">
+ <figure>
+  <div class="sample"><b></b><span></span></div>
+  <div class="viewport">
+   <img alt="">
+   <svg viewBox="-.5 -.5 240 240" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path class="reference"/><path class="detected"/><path class="projected"/><g class="forks"></g>
+   </svg>
+   <div class="missing" hidden>底图未载入</div>
+  </div>
+  <figcaption class="readout"><span></span><strong></strong></figcaption>
+ </figure>
+</template>
+<script src="__THREE__"></script>
+<script>
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id);
+const parts=__PARTS__,data=__DATA__;
+const frames=data.frames,clips=data.clips,stage=$('stage'),trace=parts.find(p=>p.id===8);
+const original=new Float32Array(trace.v);
+trace.v=new Float32Array(original);
+const organs=parts.filter(p=>p!==trace);
+for(const p of organs){
+ p.base=new Float32Array(p.v);
+ p.v=new Float32Array(p.base);
+ p.modes=data.organModes[p.id].map(values=>new Float32Array(values));
+}
+delete data.organModes;
+const fixed={
+ '45':{weights:[1,0],organShift:[0,0,0],delta:data.rcaModes[0]},
+ '57':{weights:[0,0],organShift:[0,0,0],delta:[0,0,0]},
+ '69':{weights:[0,1],organShift:[0,0,0],delta:data.rcaModes[1]}
+};
+let mode='joint',locked=null;
+const opacity=.38,emphasize=()=>8;
+const shown=p=>p===trace||showOrgans;
+let yaw=-.18,pitch=.12,zoom=1,size=1,center=[0,0,0],xray=true,showOrgans=true,focus=false;
+let engine,pending=0,playing=false,index=data.best,clipId=0,direction=1,lastTick=0,acc=0;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const pct=(x,clip)=>(100*(x-clip.start)/(clip.end-clip.start))+'%';
+const fmt=x=>Number.isInteger(x)?String(x):x.toFixed(3);
+const pressed=(b,on)=>b.setAttribute('aria-pressed',String(on));
+const basis=()=>{
+ const c=Math.cos(yaw),s=Math.sin(yaw),b=Math.cos(pitch),a=Math.sin(pitch);
+ return [[c,0,-s],[-s*a,b,-c*a],[s*b,a,c*b]]
+};
+__RENDERER__
+function path2d(points){
+ return points.length?'M'+points.map(([x,y])=>x+','+y).join('L'):''
+}
+function movementOffset(delta,i){
+ return delta.length===3 ? 0 : delta.length===original.length ? 3*i : 3*data.ring[i]
+}
+// Frame around a fixed box for the whole trajectory. A moving camera would
+// otherwise hide the translation which is the subject of this experiment.
+function bounds(){
+ const lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x);
+ function add(p){
+  for(let j=0;j<3;j++){
+   lo[j]=Math.min(lo[j],p[j]);hi[j]=Math.max(hi[j],p[j])
+  }
+ }
+ const starts=data.centers.map((_,i)=>data.ring.indexOf(i));
+ const poses=frames.concat(Object.values(fixed));
+ for(let i=0;i<data.centers.length;i++){
+  const p=data.centers[i];add(p);
+  for(const {delta} of poses){
+   const k=movementOffset(delta,starts[i]);
+   add(p.map((x,j)=>x+delta[k+j]))
+  }
+ }
+ return Array.from({length:8},(_,i)=>lo.map((x,j)=>i&(1<<j)?hi[j]:x))
+}
+const envelope=bounds();
+function framing(){
+ const [u,v]=basis(),aspect=stage.clientWidth/Math.max(1,stage.clientHeight);
+ center=focus?envelope[0].map((x,i)=>(x+envelope[7][i])/2):[0,0,0];
+ let span=.01;
+ function point(x,y,z){
+  x-=center[0];y-=center[1];z-=center[2];
+  span=Math.max(span,Math.abs(u[0]*x+u[2]*z)/aspect,Math.abs(v[0]*x+v[1]*y+v[2]*z))
+ }
+ for(const corner of envelope)point(...corner);
+ if(!focus)for(const {base} of organs)for(let i=0;i<base.length;i+=3)point(base[i],base[i+1],base[i+2]);
+ size=span*(focus?1.14:1.17);
+}
+function softwareNormals(p){
+ const {v,f,normals:n}=p;n.fill(0);
+ for(let i=0;i<f.length;i+=3){
+  const a=3*f[i],b=3*f[i+1],c=3*f[i+2];
+  const x=v[b]-v[a],y=v[b+1]-v[a+1],z=v[b+2]-v[a+2];
+  const u=v[c]-v[a],w=v[c+1]-v[a+1],t=v[c+2]-v[a+2];
+  for(const k of [a,b,c]){n[k]+=y*t-z*w;n[k+1]+=z*u-x*t;n[k+2]+=x*w-y*u}
+ }
+ for(let i=0;i<n.length;i+=3){
+  const r=Math.hypot(n[i],n[i+1],n[i+2])||1;
+  n[i]/=r;n[i+1]/=r;n[i+2]/=r
+ }
+}
+function updateSurface(p){
+ if(stage.dataset.engine==='webgl'){
+  const geo=p.mesh.geometry;
+  geo.attributes.position.array.set(p.v);
+  geo.attributes.position.needsUpdate=true;
+  geo.computeVertexNormals();geo.computeBoundingSphere()
+ }else softwareNormals(p);
+}
+let lastRca=null,lastOrgan=null;
+function deform(){
+ // Both surfaces use absolute offsets from the same undeformed 57% mesh.
+ // Never compound displacements, including after reverse playback or seeking.
+ const rca=fixed[mode]||frames[index];
+ const organ=fixed[mode]||frames[locked??index];
+ if(organ!==lastOrgan){
+  const {weights:[a,b],organShift:d}=organ;
+  for(const [phase,value] of [[45,a],[57,1-a-b],[69,b]]){
+   $('mix'+phase).value=(Math.abs(value)<.005?0:value).toFixed(2);
+  }
+  for(const p of organs){
+   const {v,base,modes:[early,late]}=p;
+   for(let i=0;i<v.length;i++){
+    v[i]=base[i]+a*early[i]+b*late[i]+d[i%3];
+   }
+   updateSurface(p);
+  }
+  lastOrgan=organ;
+ }
+ if(rca!==lastRca){
+  const delta=rca.delta;
+  for(let i=0;i<data.ring.length;i++){
+   const k=movementOffset(delta,i);
+   for(let j=0;j<3;j++)trace.v[i*3+j]=original[i*3+j]+delta[k+j]
+  }
+  updateSurface(trace);
+  lastRca=rca;
+ }
+ stage.dataset.phase=mode;
+ stage.dataset.organFrame=fixed[mode]?'CTA':String(locked??index);
+ stage.dataset.frozen=String(locked!==null);
+}
+function draw(){
+ pending=0;
+ const w=stage.clientWidth,h=stage.clientHeight;
+ if(!engine||!w||!h)return;
+ const base=basis(),[u,v]=base,scale=h*zoom/(2*size);
+ deform();
+ engine(w,h,base);
+ const ref=data.centers.map(p=>{
+  const x=p[0]-center[0],y=p[1]-center[1],z=p[2]-center[2];
+  return [w/2+scale*(x*u[0]+z*u[2]),h/2-scale*(x*v[0]+y*v[1]+z*v[2])]
+ });
+ const d=path2d(ref);
+ for(const path of $('ghost').children)path.setAttribute('d',d);
+ const axis=['左','上','前'].map((text,i)=>({x:u[i],y:-v[i],z:base[2][i],text,color:['#ff9a90','#74e2cc','#96bbff'][i]})).sort((a,b)=>a.z-b.z);
+ $('axis').setAttribute('viewBox','0 0 104 104');
+ $('axis').innerHTML=axis.filter(a=>Math.abs(a.z)<.96).map(a=>'<path d="M52 52 L'+(52+30*a.x)+' '+(52+30*a.y)+'" stroke="'+a.color+'" stroke-width="2.5"/><text font-size="15" fill="'+a.color+'" text-anchor="middle" x="'+(52+42*a.x)+'" y="'+(57+42*a.y)+'">'+a.text+'</text>').join('')+'<circle cx="52" cy="52" r="3.4" fill="#d8ebff"/>';
+ stage.dataset.ready='true';stage.dataset.frame=String(index);
+ stage.dataset.xray=String(xray);stage.dataset.organs=String(showOrgans);
+}
+function refresh(){
+ if(!pending)pending=requestAnimationFrame(draw)
+}
+function camera(reset=false){
+ if(reset){zoom=1;framing()}
+ $('scale').value=Math.round(zoom*100)+'%';
+ pressed($('focus'),focus);pressed($('xray'),xray);pressed($('organs'),showOrgans);
+ refresh()
+}
+const phaseButtons=document.querySelectorAll('.phaseTools button');
+function explain(){
+ const manual=mode!=='joint',frozen=locked!==null;
+ for(const b of phaseButtons)pressed(b,b.dataset.phase===mode);
+ pressed($('freeze'),frozen);
+ $('freeze').disabled=manual||!showOrgans;
+ $('mixture').hidden=!showOrgans;
+ $('freeze').textContent=frozen?'恢复心脏':'暂停心脏';
+ $('legend').textContent=manual?'固定右冠 · '+mode+'%':'动态右冠';
+ $('explain').dataset.fixed=String(manual||frozen);
+ $('explain').textContent=manual
+  ?(mode==='57'?'57% 原始网格':'57% 网格推算至 '+mode+'%')+'。三维已固定，XA 仍按时间轴显示。'
+  :frozen?'心脏已锁定，右冠与 XA 继续联动。'
+  :showOrgans?'黄色主干由 XA 约束。网格权重表示三期混合比例，XA 心电时相尚未验证。':'仅显示右冠，心脏网格已隐藏。';
+}
+function setMode(next){
+ mode=next;locked=null;
+ if(mode!=='joint')showOrgans=true;
+ explain();camera()
+}
+for(const b of phaseButtons)b.onclick=()=>setMode(b.dataset.phase);
+$('freeze').onclick=()=>{locked=locked===null?index:null;explain();refresh()};
+$('reset').onclick=()=>{yaw=-.18;pitch=.12;focus=false;showOrgans=xray=true;setMode('joint');camera(true)};
+$('focus').onclick=()=>{focus=!focus;camera(true)};
+$('xray').onclick=()=>{xray=!xray;camera()};
+$('organs').onclick=()=>{showOrgans=!showOrgans;explain();camera()};
+function magnify(ratio){zoom=clamp(zoom*ratio,.45,5);camera()}
+$('zoomIn').onclick=()=>magnify(1.2);
+$('zoomOut').onclick=()=>magnify(1/1.2);
+stage.addEventListener('wheel',e=>{e.preventDefault();magnify(Math.exp(-clamp(e.deltaY,-180,180)*.0015))},{passive:false});
+const pointers=new Map();
+function gap(){const [a,b]=[...pointers.values()];return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+stage.onpointerdown=e=>{
+ if(e.target.closest('button'))return;
+ stage.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+};
+stage.onpointermove=e=>{
+ const last=pointers.get(e.pointerId);if(!last)return;
+ const before=pointers.size===2?gap():0;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(before){magnify(gap()/before);return}
+ yaw-=(e.clientX-last.x)*.009;pitch=clamp(pitch+(e.clientY-last.y)*.009,-1.54,1.54);camera()
+};
+stage.onlostpointercapture=e=>pointers.delete(e.pointerId);
+stage.onkeydown=e=>{
+ if(e.target!==stage)return;
+ if(e.key==='ArrowRight')yaw+=.12;
+ else if(e.key==='ArrowLeft')yaw-=.12;
+ else if(e.key==='ArrowUp')pitch=clamp(pitch+.12,-1.54,1.54);
+ else if(e.key==='ArrowDown')pitch=clamp(pitch-.12,-1.54,1.54);
+ else if(e.key==='+'||e.key==='=')magnify(1.2);
+ else if(e.key==='-')magnify(1/1.2);
+ else return;
+ e.preventDefault();camera()
+};
+const observer=new ResizeObserver(()=>{framing();refresh()});
+observer.observe(stage);
+
+// The source image always remains an acquired XA frame. Sub-frame curves
+// are drawn independently, without synthesizing intermediate radiographs.
+function view(v){
+ const figure=$('xa').content.firstElementChild.cloneNode(true);
+ $('pair').append(figure);
+ figure.id='s'+v;
+ const find=selector=>figure.querySelector(selector);
+ const pic=find('img'),missing=find('.missing'),frame=find('.sample span'),raw=find('.readout span'),error=find('.readout strong');
+ const projected=find('.projected'),detected=find('.detected'),forks=find('.forks');
+ const reference=find('.reference');
+ find('.sample b').textContent='S'+v;
+ const src=data.images[v],numbers=Object.keys(src).map(Number);
+ const preloads=numbers.map(n=>{const im=new Image();im.src=src[n];return im});
+ let lastImage=null;
+ pic.onerror=()=>{missing.hidden=false};
+ pic.onload=()=>{missing.hidden=true};
+ return row=>{
+  const moment=row['s'+v],score=row['e'+v];
+  const n=numbers.reduce((a,b)=>Math.abs(a-moment)<=Math.abs(b-moment)?a:b);
+  frame.textContent=(row['measured'+v]?'实拍 ':'插值 ')+fmt(moment)+' 帧';
+  if(n!==lastImage){
+   pic.src=preloads[numbers.indexOf(n)].src;lastImage=n;
+   pic.alt='S'+v+' 第 '+n+' 帧 XA 预览';
+   raw.textContent='底图 '+n+' 帧';
+  }
+  error.textContent=score==null?'未计分':'残差 '+score.toFixed(2)+' px';
+  reference.setAttribute('d',path2d(row['q'+v]??data['q'+v]));
+  projected.setAttribute('d',path2d(row['p'+v]));
+  detected.setAttribute('d',row['c'+v].map(path2d).join(' '));
+  forks.innerHTML=row['f'+v].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4.8"/>').join('');
+ }
+}
+const views=['2','3'].map(view);
+function raw(on){
+ document.body.classList.toggle('raw',on);
+ pressed($('raw'),on)
+}
+$('raw').onclick=()=>raw(!document.body.classList.contains('raw'));
+for(const [name,layer] of [['project','p'],['detect','c'],['forks','f'],['ref','q']]){
+ const button=$(name);
+ if(layer!=='q')button.hidden=!frames.some(f=>f[layer+'2'].length||f[layer+'3'].length);
+ button.onclick=()=>{
+  if(layer!=='q'&&document.body.classList.contains('raw')){
+   raw(false);document.body.classList.remove('no-'+layer);pressed(button,true);return
+  }
+  pressed(button,!document.body.classList.toggle('no-'+layer))
+ }
+}
+const bestClip=clips.findIndex(c=>data.best>=c.start&&data.best<=c.end);
+const pairLabel=r=>'S2 '+fmt(r.s2)+' · S3 '+fmt(r.s3);
+$('bestLabel').textContent=data.bestLabel;
+$('bestText').textContent=data.bestText||pairLabel(frames[data.best]);
+$('best').title='定位至'+clips[bestClip].label+' · '+pairLabel(frames[data.best]);
+$('title').textContent=data.title;
+$('note').textContent=data.note||'各片段独立往返。插值表示几何匹配，尚未验证心电同步。';
+$('clip').closest('label').hidden=clips.length===1;
+clips.forEach((c,i)=>$('clip').add(new Option(c.label,i)));
+const ticks=$('ticks'),slider=$('time');
+function seek(i,immediate=false){
+ const clip=clips[clipId];
+ index=clamp(i,clip.start,clip.end);
+ const row=frames[index];
+ slider.value=index;
+ slider.style.setProperty('--pct',pct(index,clip));
+ slider.setAttribute('aria-valuetext',pairLabel(row));
+ for(const tick of ticks.children)tick.classList.toggle('here',+tick.dataset.step===index);
+ $('counter').textContent='采样 '+(index-clip.start+1)+' / '+(clip.end-clip.start+1);
+ $('current').dataset.match=String(index===data.best);
+ $('current').textContent=index===data.best?'匹配时刻':playing?(direction>0?'正在正放':'正在倒放'):'已暂停';
+ $('kind').textContent=row.measured?'实帧对':row.measured2&&row.measured3?'双实帧':row.measured2?'S2 实拍':row.measured3?'S3 实拍':'插值位置';
+ $('kind').dataset.measured=String(row.measured);
+ $('fitNote').textContent=row.measured?'主干拟合残差以 XA 原图像素计。':'底图取最近实帧。只计实拍侧原图像素残差。';
+ $('forks').disabled=!(row.f2.length||row.f3.length);
+ $('forks').title=$('forks').disabled?'此时刻没有人工分叉标注':'白色圆圈表示人工分叉点';
+ $('prev').disabled=index===clip.start;$('next').disabled=index===clip.end;
+ views.forEach(drawView=>drawView(row));
+ if(immediate){cancelAnimationFrame(pending);draw()}
+ else refresh();
+}
+function choose(id,i){
+ clipId=id;direction=1;
+ const clip=clips[id];$('clip').value=id;
+ slider.min=clip.start;slider.max=clip.end;
+ ticks.replaceChildren();
+ for(let j=clip.start;j<=clip.end;j++){
+  for(const v of ['2','3','best']){
+   if(!(v==='best'?j===data.best:frames[j]['measured'+v]))continue;
+   const tick=document.createElement('span');tick.dataset.step=j;tick.style.left=pct(j,clip);
+   tick.className=v==='best'?'best':'t'+v;
+   ticks.append(tick)
+  }
+ }
+ $('anchor').hidden=!frames.slice(clip.start,clip.end+1).some(r=>r.measured2||r.measured3);
+ seek(i)
+}
+let animation=0;
+function animate(time){
+ if(!playing)return;
+ if(lastTick)acc+=(time-lastTick)*data.fps*Number($('speed').value)/1000;
+ lastTick=time;
+ const step=Math.floor(acc);
+ if(step>0){
+  acc-=step;
+  // Reflect the sample index inside the current clip. Never blend across
+  // acquisition gaps and never substitute renderer FPS for acquisition time.
+  const c=clips[clipId],n=c.end-c.start;
+  const phase=((direction===1?index-c.start:2*n-index+c.start)+step)%(2*n);
+  direction=phase<n?1:-1;
+  seek(c.start+Math.min(phase,2*n-phase),true);
+ }
+ animation=requestAnimationFrame(animate)
+}
+function pause(){
+ playing=false;cancelAnimationFrame(animation);acc=lastTick=0;
+ pressed($('play'),false);$('playText').textContent='播放'
+}
+function toggle(){
+ if(playing)pause();
+ else {
+  playing=true;
+  if(index===clips[clipId].end)direction=-1;
+  if(index===clips[clipId].start)direction=1;
+  pressed($('play'),true);$('playText').textContent='暂停';
+  animation=requestAnimationFrame(animate)
+ }
+ seek(index)
+}
+$('play').onclick=toggle;
+slider.oninput=()=>{pause();seek(+slider.value)};
+$('prev').onclick=()=>{pause();seek(index-1)};
+$('next').onclick=()=>{pause();seek(index+1)};
+$('anchor').onclick=()=>{
+ const {start,end}=clips[clipId];
+ for(let j=1;j<=end-start+1;j++){
+  const k=start+(index-start+j)%(end-start+1);
+  if(frames[k].measured2||frames[k].measured3){pause();setMode('joint');seek(k);return}
+ }
+};
+$('clip').onchange=e=>{pause();setMode('joint');const id=+e.target.value;choose(id,clips[id].start)};
+$('best').onclick=()=>{pause();setMode('joint');choose(bestClip,data.best)};
+function openSample(){
+ const key=new URLSearchParams(location.hash.slice(1)).get('tick');
+ const target=key!==null&&/^\d+$/.test(key)&&Number(key)<frames.length?Number(key):data.best;
+ pause();setMode('joint');
+ choose(clips.findIndex(c=>target>=c.start&&target<=c.end),target)
+}
+window.addEventListener('hashchange',openSample);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();seek(index)}});
+document.addEventListener('keydown',e=>{
+ if(e.target.closest('button, select, input, a')||e.defaultPrevented)return;
+ if(e.code==='Space'&&!e.repeat){e.preventDefault();toggle()}
+ else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();pause();seek(index+(e.key==='ArrowLeft'?-1:1))}
+});
+async function start(){
+ openSample();camera(true);
+ try{
+  if(!window.LOCAL_3D||!document.createElement('canvas').getContext('webgl2'))throw Error('software');
+  engine=hardware(await library())
+ }catch{
+  stage.querySelectorAll('canvas').forEach(c=>c.remove());
+  engine=software()
+ }
+ draw()
+}
+start().catch(error=>{$('loading').textContent='模型载入失败，请检查本机资源。';console.error(error)});
+})();
+</script>
+</body>
+</html>

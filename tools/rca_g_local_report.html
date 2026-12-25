@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:">
+<title>右冠局部形变 · G 组对侧验证</title>
+<style>
+:root{color-scheme:dark;--c:#71e2d2;--bg:#0b131c;--muted:#adbfd0;--line:#2c4151;--panel:#12212f;--warn:#ffc07e}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1180px;padding:24px 34px 56px;background:var(--bg);color:#eef6fc;font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+nav,.row,.switch,.legend,figcaption{display:flex;align-items:center;flex-wrap:wrap;gap:9px}nav,.row,figcaption{justify-content:space-between}
+nav{font-size:12px;color:var(--c);letter-spacing:.06em}a{color:#c5dcec;text-underline-offset:4px}
+h1,h2,h3,p,figure{margin:0}h1{margin:12px 0 4px;font:650 clamp(22px,3vw,30px)/1.4 "Microsoft YaHei",sans-serif}
+h2{font-size:19px;font-weight:600;margin:0 0 7px}h3{font-size:15px}p,small,footer,.muted{color:var(--muted)}p strong{color:#f7fcff}small,footer{font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:19px 0 22px}
+.stats>div{border-left:2px solid var(--line);padding-left:15px}.stats>div:first-child{border-color:var(--c)}
+.stats b{display:block;font-weight:620;font-size:26px;line-height:1.45}.stats em{font-size:14px;font-style:normal;font-weight:400;color:var(--muted)}
+.good{color:var(--c)}.bad{color:var(--warn)}.switch{gap:5px}button{font:inherit;font-size:13px;font-weight:550;cursor:pointer;border:none;padding:6px 12px;border-radius:5px;background:#1a2c3d;color:#c2d2e2}button[aria-pressed=true]{color:#052832;background:var(--c)}button:hover,button:focus-visible{outline:1px solid var(--c);outline-offset:1px}
+button:disabled{color:#698296;background:#11202b;cursor:default;outline:none}
+.block{display:grid;grid-template-columns:1fr 1fr 1.05fr;gap:13px;margin:13px 0 10px}
+figure,.box{background:var(--panel);border:1px solid #213444;overflow:hidden;border-radius:9px;min-width:0}figcaption{padding:8px 12px;font-size:13px}figure{display:flex;flex-direction:column}img{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:#080f15}figure p{font-size:12px;padding:7px 11px}
+.box{padding:15px 17px}.box p{margin-top:9px;font-size:13px}.legend{font-size:13px;gap:16px}
+#review{margin:13px 0;padding:10px 13px;border-left:2px solid var(--warn);background:#1b2531;color:#dbe5ed}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:13px}th,td{padding:8px 7px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted);font-weight:500}td:first-child,th:first-child{text-align:left}tr:last-child td{border-bottom:none}
+.scroll{min-width:0;overflow-x:auto}#compare td,#compare th{padding:8px 4px}
+section{margin-top:28px}.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin:12px 0}
+.bar{display:inline-block;vertical-align:middle;margin-right:7px;height:6px;width:65px;background:#2c4151;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#80bfee}.bar i.local{background:var(--c)}
+summary{cursor:pointer;font-weight:600}details{margin:22px 0;border-block:1px solid var(--line);padding:15px 0}details p{margin-top:10px}.tag{font-size:12px;color:var(--c)}.hi{background:#1c3849}
+@media(max-width:960px){body{padding:20px}.block{grid-template-columns:1fr 1fr}.block .box{grid-column:1/-1}.cols{grid-template-columns:1fr}.stats b{font-size:22px}img{max-height:400px}.stats small{font-size:11px}}
+@media(max-width:620px){body{padding:14px 11px}.stats{grid-template-columns:1fr 1fr;gap:10px}.stats>div{padding-left:8px}.stats>div:last-child{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.stats b{font-size:20px}.stats em{font-size:12px}.block{gap:7px}button{padding:6px 8px;font-size:12px}figcaption{padding:5px;font-size:12px;gap:1px}figure p{font-size:11px;padding:5px 6px}.box{padding:12px}td,th{font-size:12px;padding:7px 4px}.bar{width:35px}.legend{gap:7px;font-size:12px}}
+</style>
+<nav><b>G 组　/　右冠 · 局部形变检验</b><div class="row"><a href="#methods">误差对照</a><a href="#phase">先校正再选期</a><a href="../rca_g_tree_01/index.html">上一轮分支树</a></div></nav>
+<h1>局部形变改善主干投影，整段平移的对侧误差更低</h1>
+<p>4 对帧、8 次预测。只用一幅 XA 选期和估计运动，再投影到另一幅检验。两幅图交换角色，分别得到一次预测。</p>
+<div class="stats">
+<div><small>上轮 → 局部形变 · 主干平均误差</small><b id="main"></b><small>8 次预测都改善</small></div>
+<div><small>同一期相 · 只做整体平移</small><b id="translate"></b><small>8 次误差都低于局部形变</small></div>
+<div><small>先平移再选期 · 补充试验</small><b id="post"></b><small>仍需其他时段或病例验证</small></div>
+</div>
+<div class="row"><div id="pairs" class="switch" aria-label="帧对"></div><div id="views" class="switch" aria-label="图层"></div></div>
+<div class="block">
+<figure><figcaption><b id="v2"></b><span class="muted" id="p2"></span></figcaption><img id="i2" alt="S2 留出图"><p id="a2"></p></figure>
+<figure><figcaption><b id="v3"></b><span class="muted" id="p3"></span></figcaption><img id="i3" alt="S3 留出图"><p id="a3"></p></figure>
+<div class="box"><h3>这对帧的主干误差 <small>　原图 px</small></h3>
+<div class="scroll"><table id="compare"><thead><tr><th>方法</th><th>预测 S2</th><th>预测 S3</th></tr></thead><tbody id="pairData"></tbody></table></div>
+<p id="branch"></p><p id="why"></p></div>
+</div>
+<div id="legend" class="legend"></div><p id="review"></p>
+<section id="methods"><div class="row"><h2>相同机位和选期下，运动模型能解释多少偏差</h2><span class="tag">主试验 · 45%、57%、69% 三实测期</span></div>
+<p>每一列都是 8 次预测的平均值。拟合侧越贴合，留出的另一侧未必越准。主干误差使用两条中心线之间的双向平均距离。</p>
+<div class="cols">
+<div class="box"><h3>主干与人工分叉落点 · px</h3><div class="scroll"><table><thead><tr><th>模型</th><th>拟合侧</th><th>留出侧</th><th>留出 P95</th><th>落点</th></tr></thead><tbody id="quality"></tbody></table></div>
+<p>落点检查用拟合侧人工分叉选取最近的主干位置，再测它到对侧人工点的距离。该指标只检验主干上的对应位置，不能证明侧支身份。P95 为各图第 95 百分位距离的均值。</p></div>
+<div class="box"><h3>主干哪一段受益 · px</h3><div class="scroll"><table><thead><tr><th>等弧长分段</th><th>上轮</th><th>平移</th><th>局部形变</th></tr></thead><tbody id="segments"></tbody></table></div><p id="segNote"></p><p>按初始三维主干弧长等分，统计 CTA 到 XA 的单向距离。这三项不能直接平均成左表的双向误差。</p></div>
+</div>
+</section>
+<section id="phase"><h2>补充试验 · 先校正运动再选期</h2>
+<p>每个实测期分别拟合一次，只按拟合侧的主干距离选期。这个顺序是在看过主试验后增加的，用于判断整体位移是否干扰时相匹配。</p>
+<div class="cols"><div class="box"><h3>两种顺序的对侧误差 · px</h3><div class="scroll"><table><thead><tr><th>模型</th><th>先选期</th><th>后选期</th><th>固定 45%</th><th>固定 57%</th></tr></thead><tbody id="order"></tbody></table></div>
+<p id="phaseNote"></p></div>
+<div class="box"><h3>先平移再选期 · 按帧对复核</h3><div class="scroll"><table><thead><tr><th>S2 / S3</th><th>各自选期</th><th>预测 S2</th><th>预测 S3</th></tr></thead><tbody id="which"></tbody></table></div><p>四对帧中，两个方向选中的期相都相同。没有可用的 XA 心电波形来验证真实生理时相。</p></div></div>
+</section>
+<section><h2>分叉仍需独立验证</h2><p id="forkNote"></p><p id="dualNote"></p></section>
+<details><summary>检查分割区域、形变幅度、错配对照和验证边界</summary>
+<p id="mask"></p><p id="bend"></p><p id="swap"></p><p id="extra"></p>
+<p>相机位姿按前后两对互测。训练帧的人工点用于原有 S3 偏移估计，留出帧的人工点只用于评分。局部运动沿主干套用 6 控制点三次 B 样条，对沿射线深度、拉伸和弯曲加以约束，侧支随根部平移并按主干的切线变化做最小旋转。</p>
+<p>本次只包含一例连续的 4 对帧，原始跟踪共享模板。两侧预测是不同的三维估计，不能将两张图拼成同一个三维解。各帧独立拟合，时间连续性仍待验证。没有从这些图像得到绝对三维定位误差。</p>
+</details>
+<footer>本机离线研究　·　显示图 240 × 240　·　误差按原生 512 × 512 探测器像素报告　·　不用于临床导航</footer>
+<script>
+const D=__LOCAL_STATS__;
+const el=k=>document.getElementById(k),text=(k,v)=>el(k).textContent=v,html=(k,v)=>el(k).innerHTML=v;
+const f=(v,n=2)=>v.toFixed(n),row=arr=>'<tr>'+arr.map(t=>'<td>'+t+'</td>').join('')+'</tr>';
+const S=D.summary,A=D.after.summary,keys=['base','shift','rigid','local'];
+const names={base:'上轮基线',shift:'整体平移',rigid:'平移与旋转',local:'局部形变'};
+const px=' <em>px</em>',green=t=>'<span class="good">'+t+'</span>';
+html('main',f(S.base.held_px)+' → '+green(f(S.local.held_px))+px);
+html('translate',f(S.shift.held_px)+px);
+html('post',f(A.shift.held_px)+px);
+function buttons(id,labels,cb){
+ labels.forEach((label,i)=>{let b=document.createElement('button');b.textContent=label;b.addEventListener('click',()=>cb(i));el(id).append(b)})
+}
+function mark(id,n){[...el(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)))}
+const pair=i=>D.rows[i*2].frames.join(' / ');
+const tiers=['local','shift','../rca_g_manual_01/manual','../rca_g_pose_01/pair'];
+const notes=[
+ '12 / 19 · 两侧在校正前都选择 69%。先平移后选期时，两侧都选择 45%，这是本轮选期顺序影响最大的一对。',
+ '13 / 20 · 局部形变后，C6 的 B 点在两次预测中都满足位置和方向阈值。C6 只在 57% 的一个阈值下检出，不能据此确认分支身份。',
+ '14 / 21 · B 点附近的 C12 在 S3 的距离与方向仍超出阈值。左图 S2 上方的绿色自动追踪线出现折返，需复核它是否离开了主干。',
+ '15 / 22 · S3 的主干误差最大。S2 近端自动追踪可能拐到了邻近结构。紫色 C12 只在一个方向的局部形变检验中通过，两个视角尚未共同证实这条侧支。'
+];
+let index=3,layer=0;
+function show(){
+ mark('pairs',index);mark('views',layer);
+ el('views').children[1].disabled=index!==3;
+ const ids=[2*index+1,2*index], rows=ids.map(i=>D.rows[i]), post=ids.map(i=>D.after.rows[i].shift);
+ for(const [j,r] of rows.entries()){
+  const v=j+2,alt=layer===1,trial=alt?post[j]:r.modes.local;
+  const phase=alt?post[j].phase:r.phase;
+  text('v'+v,'S'+v+' · 第 '+r.frames[j]+' 帧');
+  text('p'+v,layer<2?'由 S'+r.source+' 预测 · '+phase+'%':layer===2?'人工标注':'去标识预览');
+  el('i'+v).src=tiers[layer]+'_'+index+'_s'+v+'.png';
+  text('a'+v,layer<2?'主干误差　'+f(r.modes.base.held_px)+' → '+f(trial.held_px)+' px':'该图仅供查看，对照数值见右侧表格。');
+ }
+ let models=keys.map(k=>row([names[k],...rows.map(r=>f(r.modes[k].held_px))]));
+ models.push(row(['平移后选期',...post.map(r=>f(r.held_px))]));
+ if(layer<2){const p=layer===1?4:3;models[p]=models[p].replace('<tr>','<tr class="hi">')}
+ html('pairData',models.join(''));
+ const a=layer===1?post:rows;
+ const examples=a.map(q=>q.example);
+ const details=examples.map((e,j)=>e?'S'+(j+2)+' '+f(e.errors_px[j],1)+' px':'未检出');
+ text('branch',layer>=2?'上表每一列均用另一侧预测本侧。':examples.every(q=>!q)?'本次所选期相没有匹配到 C6，未补画侧支。':'B 点到 '+examples.find(q=>q).name+' 的距离为 '+details.join('，')+'。');
+ text('why',layer===0?'两侧分别独立估计形变。紫线仅指候选侧支。':layer===1?'两侧都选中 45%。橙线显示上轮选期，青线显示补充试验。':'图像切换不改变误差。');
+ html('legend',layer<2?'<span style="color:#74f178">绿 · XA 自动主干</span><span style="color:#ffac49">橙虚线 · 上轮</span><span style="color:#20e8ff">青 · '+(layer===0?'局部形变':'平移后选期')+'</span><span style="color:#d4adff">紫 · 候选侧支</span><span>白圈 · 人工点</span><span style="color:#ff8ba8">粉 · 局部间隙</span>':layer===2?'人工标注 · A 绿色，B 黄色。箭头仅表示方向。':'未叠加的 XA 预览');
+ text('review',notes[index]);
+ html('which',[0,1,2,3].map(i=>{
+ const r=D.after.rows.slice(2*i,2*i+2).map(v=>v.shift);
+ return row([pair(i),r[0].phase+'% / '+r[1].phase+'%',f(r[1].held_px),f(r[0].held_px)]).replace('<tr>',i===index?'<tr class="hi">':'<tr>')
+ }).join(''))
+}
+buttons('pairs',[0,1,2,3].map(pair),i=>{index=i;if(layer===1&&i!==3)layer=0;show()});
+buttons('views',['局部形变','平移后选期 · 15/22','人工点','原预览'],i=>{layer=i;show()});
+show();
+html('quality',keys.map(k=>{
+ const q=S[k];return row([names[k],f(q.source_px),'<span class="bar"><i class="'+k+'" style="width:'+q.held_px/13*100+'%"></i></span>'+f(q.held_px),f(q.p95_px),f(q.cross_px)])
+}).join(''));
+html('segments',['近段','中段','远段'].map((n,j)=>row([n,f(S.base.segments_px[j]),f(S.shift.segments_px[j]),'<span class="'+(j===2?'bad':'good')+'">'+f(S.local.segments_px[j])+'</span>'])).join(''));
+text('segNote','局部形变的主要改善在近段和中段。远段平均误差增加 '+f(S.local.segments_px[2]-S.base.segments_px[2])+' px。');
+html('order',keys.slice(1).map(k=>row([names[k],f(S[k].held_px),green(f(A[k].held_px)),f(A[k].fixed_phases_px[0]),f(A[k].fixed_phases_px[1])])).join(''));
+text('phaseNote','先平移再选期比固定 45% 低 '+f(A.shift.fixed_phases_px[0]-A.shift.held_px)+' px。同组内互换相邻帧的选期后为 '+f(A.shift.swapped_px)+' px，选期本身的额外收益有限。');
+text('forkNote','跨期支持的候选共做 16 次单侧选支、对侧检验。局部形变只在 S2 第 15 帧预测 S3 第 22 帧时唯一通过一次，候选是 C12。要求两侧根部误差各不超过 15 px、方向偏差各不超过 45°。先平移再选期的结果为 0 / 16。');
+const dual=D.dual.summary,last=D.dual.rows[3].modes.local;
+text('dualNote','让两幅图一起拟合一条三维主干后，局部形变的样本内残差是 '+f(dual.local.fit_px)+' px，不能和上表的留出误差直接比较。对 15 / 22 而言，即使沿主干自由找同一位置，A 和 B 两侧较大的误差最低仍分别为 '+last.root_minmax_px.map(x=>f(x)).join('、')+' px。');
+const M=D.mask[30];
+text('mask','用 DeepSA 的全部血管前景复核，阈值为 0.30 时，主干投影落在前景内的比例从 '+f(M.base.inside*100,1)+'% 升至局部形变的 '+f(M.local.inside*100,1)+'%，单纯平移为 '+f(M.shift.inside*100,1)+'%。在 0.24、0.30 和 0.38 三个阈值下，平移到前景的平均距离都小于局部形变。前景也包括其他分支。');
+text('bend','主试验中，8 次局部拟合均收敛，主干投影全部落在复核范围内。最大模型位移 '+f(S.local.peak.max_mm)+' mm，扣除最佳刚体运动后的平均均方根位移 '+f(S.local.avg_nonrigid_rms_mm)+' mm，最大弧长变化 '+f(S.local.peak.length_change_pct)+'%。这些量描述模型变化。');
+text('swap','若互换同组两对帧的局部位移，保留各自所选期相，对侧平均误差增至 '+f(D.swapped.local)+' px。固定 57% 后做局部形变为 '+f(D.fixed.local.held_px)+' px，用插值 25 期先选期再做局部形变为 '+f(D.dense.local.held_px)+' px。');
+text('extra','若固定形变前主干上的对应采样点，人工分叉落点误差从 '+f(S.base.fixed_px)+' 变为 '+f(S.local.fixed_px)+' px。上表在形变后重新选择最近点，改善的一部分来自沿主干重新定位。');
+</script></html>

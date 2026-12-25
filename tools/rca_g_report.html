@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>G 组 · 冠脉投影与时相验证</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;color:#192e40;background:#f1f5f6;margin:0}
+main{max-width:1140px;margin:auto;padding:30px 24px 52px}header,.line,.buttons,.chips,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.line{justify-content:space-between}header{border-bottom:1px solid #ccdada;padding:0 0 14px}b{font-weight:650}
+.label,small,figcaption,.note,footer{font-size:13px;color:#516776}.label{color:#047567;font-weight:650;letter-spacing:1px}
+a{color:#136861;text-underline-offset:4px}nav{gap:18px;font-size:14px}h1{font-size:clamp(24px,3vw,34px);line-height:1.3;margin:24px 0 8px}h2{font-size:19px;line-height:1.45;margin:0}h3{font-size:15px;margin:0 0 8px}
+p{margin:6px 0 12px}section,details{background:white;margin-top:18px;padding:21px;border-radius:13px;border:1px solid #d7e2e3}
+.chips{gap:6px;margin:14px 0}.chips span{padding:3px 10px;background:#e2ebee;border-radius:6px;font-size:13px}.chips .warm{background:#ffeaca;color:#824814}
+button,select{font:inherit;font-size:14px;color:#2d4856;background:white;padding:6px 11px;border:1px solid #c8d7db;border-radius:7px;cursor:pointer}
+button.active{border-color:#136861;color:white;background:#136861}button:hover:not(.active){background:#eef6f6}button:focus-visible,select:focus-visible{outline:3px solid #e39531}
+.cols,.trip,.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px}.cols{grid-template-columns:1.04fr 1fr;gap:26px}.cols>*,.duo>*,.trip>*{min-width:0}
+.trip{grid-template-columns:repeat(3,1fr);gap:12px}.duo{gap:10px;margin:10px 0}.scan{background:#101e2a;border-radius:10px;padding:12px;color:#fff}
+figure{margin:0;text-align:center}figure img{display:block;width:100%;margin:auto;max-width:280px;border-radius:6px}figcaption{padding:5px 0 0}.scan figcaption,.scan small{color:#ccdae1}
+.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:13px;justify-content:center}.legend span:before{content:"";display:inline-block;width:15px;height:3px;background:var(--c);vertical-align:middle;margin-right:5px}
+#chart{display:block;width:100%;margin:4px 0;max-height:262px}svg text{font-family:inherit;font-size:12px;fill:#496372}#pick{background:#edf6f4;padding:10px 14px;border-left:3px solid #328e7b;border-radius:3px;font-size:14px;margin:5px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}th,td{padding:8px 7px;border-bottom:1px solid #e2eaed;white-space:nowrap}th{font-size:13px;color:#536679;font-weight:500;background:#eef4f6}td:first-child,th:first-child{text-align:left}tr.base{color:#036a5d;font-weight:650}.scroll{overflow:auto;margin:12px 0}
+summary{cursor:pointer;font-weight:600}details p,details li{font-size:14px}footer{padding:22px 0}.num{color:#047567;font-size:15px;padding-right:8px}
+@media(max-width:930px){.cols{grid-template-columns:1fr}main{max-width:700px}.scan img{max-width:240px}.trip{gap:6px}}
+@media(max-width:590px){main{padding:15px 10px}section,details{padding:13px}.line{gap:8px}.trip{grid-template-columns:1fr}button,select{font-size:13px;padding:6px 8px}.buttons,.chips{gap:5px}.scan{padding:7px}.legend{font-size:12px;gap:7px}th,td{padding:6px 4px}.note{font-size:12px}.duo{gap:6px}}
+</style>
+<main>
+<header><b class="label">RCA　/　独立病例 G　 ·　研究复核</b><nav><a href="#xa">投影</a><a href="#results">误差</a><a href="#cta">CTA</a><a href="#extra">补充检验</a></nav></header>
+<h1>扩大时相范围，能让另一个视角更准吗？</h1>
+<p id="lead"></p>
+<div class="chips" id="tags"></div>
+<section id="xa">
+<div class="line"><h2><span class="num">01</span>同步查看两幅 XA 投影</h2><div class="buttons" id="pairs"></div></div>
+<div class="cols">
+<div>
+<div class="buttons" id="layers"></div>
+<div class="scan" style="margin-top:10px">
+<div class="duo"><figure><img id="s2" alt="S2 投影复核图"><figcaption id="f2"></figcaption></figure><figure><img id="s3" alt="S3 投影复核图"><figcaption id="f3"></figcaption></figure></div>
+<div class="legend" id="legend"></div></div>
+<p class="note" id="explain"></p>
+</div>
+<div>
+<div class="line"><h3>同一机位下，各期主干误差</h3><select id="method" aria-label="选择曲线计算方法"><option value="refine">管腔修正版</option><option value="reference">原始形变版</option></select></div>
+<div class="legend"><span style="--c:#007c78">S2</span><span style="--c:#8655b7">S3</span>　圆点为单视角最低值</div>
+<svg viewBox="0 0 450 231" role="img" aria-label="横轴为 CTA 标称百分比，纵轴为双向中心线距离" id="chart"></svg>
+<div id="pick"></div>
+</div>
+</div>
+<p class="note">展示可用帧对中的首对和末对。彩线是 240 像素裁边预览上的投影，误差已换回 512 像素原图尺度。57% 的浅蓝线只标出候选侧支。两支均无双视角分叉通过位置与方向检验，暂不用于姿态拟合。</p>
+</section>
+<section id="results">
+<h2><span class="num">02</span>主干中心线 · 连续帧对</h2>
+<p>按时间分为两半，用另一半的两对帧在 57% 拟合共享刚体位姿并冻结。评分时 S2 选期、S3 打分，再反向做一次。数值越低越好。</p>
+<div class="scroll"><table><thead><tr><th>选期方法</th><th>原版 · 留出侧</th><th>修正 · 选期侧</th><th>修正 · 留出侧</th><th>两侧同选</th></tr></thead><tbody id="means"></tbody></table></div>
+<p class="note">单位为原图像素，指标为裁边范围内两条中心线的双向平均最近距离。两视角等权。两个 15 期方案使用相同数量的候选，比较范围宽度。实测仅有 45%、57%、69% 三期，其余来自对应点分段线性插值。</p>
+<details><summary>查看全部帧对、两个预测方向和固定期对照</summary>
+<div class="scroll"><table><thead><tr><th>S2 / S3 帧号</th><th>S2 选期</th><th>留出 S3</th><th>S3 选期</th><th>留出 S2</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note" id="fixed"></p></details>
+</section>
+<section id="cta">
+<div class="line"><h2><span class="num">03</span>CTA · 沿主干展开</h2><div id="curveMode" class="buttons"></div></div>
+<div class="trip" id="curves"></div>
+<p id="signal"></p><p class="note">每张图的上下两条带沿同一主干、从两个正交方向采样。修正版仅在垂直于 57% 中心线的截面内寻找连续高对比管腔，弱信号处会偏向参考形状。57% 参与了建模，中点偏差只反映内部一致性。修正版 69% 弯折处仍可见局部尖角。</p>
+</section>
+<section id="extra">
+<h2><span class="num">04</span>其余帧对 · 只查分割区域</h2>
+<p>这些帧未通过双侧中心线跟踪。用前面通过的帧对拟合并固定机位，测量 CTA 投影到 XA 分割前景的单向距离。这里可能匹配到邻近分支，不能与上表的主干误差直接比较。</p>
+<div class="scroll"><table><thead><tr><th>分割阈值</th><th>固定 45%</th><th>固定 57%</th><th>固定 69%</th><th>25 期搜索</th><th>错配对照</th></tr></thead><tbody id="mask"></tbody></table></div>
+<p>三个阈值下，固定 69% 的区域误差都低于逐帧搜索。只看相对 57% 的改善，容易把对某个形状的偏好误判为找到了正确的时相。</p>
+<p class="note">使用管腔修正版。每个投影采样点的距离上限为 30 原图像素，裁边外也按 30 计。错配对照把每个选中期分别给同一机位下其余帧对的另一视角评分，再取平均。该对照仅描述敏感性。</p>
+</section>
+<details><summary>查看筛选、跟踪与方法限制</summary>
+<div class="trip" id="survey"></div>
+<div class="scroll"><table><thead><tr><th>视角</th><th>总帧数</th><th>参考帧</th><th>跟踪通过</th><th>往返 P80 中位数</th></tr></thead><tbody id="tracks"></tbody></table></div>
+<p id="timing"></p><div class="duo" id="templates"></div>
+<p>青线为参考帧主干，橙圈为三阈值重复出现的分叉候选。往返距离用预览像素，跟踪分母排除参考帧。按原有 15 原图像素、45° 门限检查分叉。完整序列参与了模板选择和 DTW，S2 第 14 帧同时是跟踪模板，连续样本相关。这里的留出针对位姿拟合和选期步骤，不能视作独立心搏或患者样本。</p>
+<p>服务器端按姓名及出生日期匹配。S2、S3 是目视挑选的同支候选，尚缺人工同名分叉确认。CTA 路径以 57% 人工引导点起步，未用 XA 残差挑点。机位使用设备参数和局部形状拟合，未验证绝对 CT 标定。全程保留的是去标识小图和统计。</p>
+</details>
+<footer>单病例方法验证　·　不用于临床定位、导航或诊断　·　<a href="summary.json">查看统计摘要</a></footer>
+</main>
+<script>
+const data=__STUDY__,cross=data.cross,R=cross.summary.refine,D=cross.summary.reference
+const el=x=>document.getElementById(x),put=(k,v)=>el(k).textContent=v,fix=x=>x.toFixed(2),row=xs=>'<tr>'+xs.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+const fig=(name,t)=>'<figure><img src="'+name+'.png" alt="'+t+'"><figcaption>'+t+'</figcaption></figure>'
+function group(id,items,key,cb){
+  el(id).innerHTML=items.map(([k,v])=>'<button data-key="'+k+'" aria-pressed="'+(k==key)+'" class="'+(k==key?'active':'')+'">'+v+'</button>').join('')
+  for(const b of el(id).children)b.onclick=()=>{for(const a of el(id).children){a.classList.toggle("active",a===b);a.setAttribute("aria-pressed",String(a===b))}cb(b.dataset.key)}
+}
+put('lead','在 '+data.primary.supported_count+' 对可跟踪帧上，固定 57% 的留出误差为 '+fix(R.fixed.mean)+' 像素。搜索 25 期后，原版为 '+fix(D.joint.mean)+'，修正版为 '+fix(R.joint.mean)+'。暂时保留 57% 作为比较基准。')
+el('tags').innerHTML=['CTA 三期 × '+data.levels+' 层','S2 + S3 双视角','视轴锐角 '+cross.acute_separation_deg+'°','DTW 一致 '+data.primary.dtw_count+' 对'].map(x=>'<span>'+x+'</span>').join('')+'<span class="warm">未检出可靠周期 · 无跨心搏评分</span>'
+let which=0,mode='center'
+group('pairs',[['0','S2 帧 12　/　S3 帧 19'],['3','S2 帧 15　/　S3 帧 22']],0,k=>{which=+k;show()})
+group('layers',[['held','XA 底图'],['early','45% 修正'],['center','57%'],['late','69% 原版'],['refined','69% 修正']],mode,k=>{mode=k;if(k!=='held'&&k!=='center')el('method').value=k==='late'?'reference':'refine';show()})
+function show(){
+ const method=el('method').value,q=cross.rows[method][which],ph=q.modes.joint.selected
+ for(const i of [2,3]){
+  el('s'+i).src=(which?'last_':'')+mode+'_'+i+'.png'
+  put('f'+i,'S'+i+'　帧 '+q.frames[i-2])
+ }
+ el('legend').innerHTML=mode==='held'?'裁边底图 · 未叠加':('<span style="--c:#45f6d4">XA 主干</span>'+(mode==='center'?'<span style="--c:#ffb843">CTA 主干</span><span style="--c:#92bcff">CTA 侧支</span>':'<span style="--c:#e89fff">CTA 主干</span>'))
+ put('explain',which?'留出末两对，用第 12/19、13/20 帧估计位姿。注意 S3 下方弯折与 S2 近端。':'留出前两对，用第 14/21、15/22 帧估计位姿。注意 S2 上段跟踪线可能转入细支。')
+ const ys=q.profile.flat(),lo=Math.max(0,Math.floor(Math.min(...ys))-1),hi=Math.ceil(Math.max(...ys))+1
+ const x=p=>44+386*(p-45)/24,y=d=>191-158*(d-lo)/(hi-lo)
+ let g='<text x="6" y="14">像素</text>'
+ for(let i=0;i<=4;i++){const d=lo+(hi-lo)*i/4;g+='<path d="M44 '+y(d)+' H430" stroke="#dae4e7"/><text x="36" text-anchor="end" y="'+(y(d)+4)+'">'+d.toFixed(1)+'</text>'}
+ for(let p=45;p<=69;p+=6)g+='<text x="'+x(p)+'" text-anchor="middle" y="214">'+p+'%</text>'
+ g+='<path d="M237 29V191" stroke="#9baeb9" stroke-dasharray="4 4"/>'
+ for(let i=0;i<2;i++){
+  const c=['#007c78','#8655b7'][i],points=q.profile.map((d,j)=>x(45+j)+','+y(d[i])).join(' ')
+  g+='<polyline points="'+points+'" fill="none" stroke="'+c+'" stroke-width="2.8" stroke-linejoin="round"/>'
+  g+='<circle cx="'+x(ph[i])+'" cy="'+y(q.profile[ph[i]-45][i])+'" r="5" stroke="white" stroke-width="1.6" fill="'+c+'"/>'
+ }
+ el('chart').innerHTML=g
+ const a=q.modes.joint
+ el('pick').innerHTML='S2 选 <b>'+ph[0]+'%</b>，S3 误差 '+fix(a.held[0])+' 像素<br>S3 选 <b>'+ph[1]+'%</b>，S2 误差 '+fix(a.held[1])+' 像素'
+}
+el('method').onchange=()=>{if(!['held','center'].includes(mode)){mode='center';el('layers').querySelector('[data-key=center]').click()}else show()}
+show()
+for(const [k,t] of [['fixed','固定 57%'],['real','三实测期'],['narrow','50–64% · 15 期'],['matched','45–69% · 15 期'],['joint','45–69% · 25 期']]){
+ const r=R[k];el('means').innerHTML+=row([t,fix(D[k].mean),fix(r.selected_view),fix(r.mean),k=='fixed'?'—':r.agree+' / 4'])
+}
+el('means').firstChild.className='base'
+for(const q of cross.rows.refine){
+ const r=q.modes.joint
+ el('rows').innerHTML+=row([q.frames.join(' / '),r.selected[0]+'%',fix(r.held[0]),r.selected[1]+'%',fix(r.held[1])])
+}
+const ctrl=cross.controls.refine
+put('fixed','修正版 25 期。固定 45%、57%、69% 的主干误差分别为 '+data.phases.map(k=>fix(ctrl.fixed[k])).join('、')+' 像素。同折内互换帧对所选时相后为 '+fix(ctrl.control.joint.off_pair)+' 像素。')
+function cpr(mode){
+ el('curves').innerHTML=data.phases.map(k=>{
+ const m=(mode==='adjusted'&&k!==57)?data.comparison.phases[k]:data.cta.phases[k]
+ return fig(mode+'_'+k,k+'%　·　'+m.core_above_150+' / '+data.cta.phases[k].samples+' 点 ≥ 150 HU')
+ }).join('')
+}
+group('curveMode',[['curve','原始形变'],['adjusted','管腔修正']],'adjusted',cpr);cpr('adjusted')
+put('signal','修正后，69% 的管腔信号覆盖增加。用 45% 和 69% 等权插值预测 57%，平均偏差却从 '+fix(data.cta.midpoint.trunk.mean_mm)+' 增至 '+fix(data.comparison.midpoint.mean_mm)+' 毫米。')
+for(const [k,v] of Object.entries(data.mask_check.thresholds)){
+ const r=v.controls.refine
+ el('mask').innerHTML+=row([k,...data.phases.map(p=>fix(r.fixed[p])),fix(r.control.joint.matched),fix(r.control.joint.off_pair)])
+}
+for(const [k,v] of Object.entries(data.survey)) el('survey').innerHTML+=fig('G_S'+k+'_F'+v.anchor,'S'+k+'　筛选帧 '+v.anchor+' / '+v.n)
+for(const [k,v] of Object.entries(data.tracking)){
+ el('tracks').innerHTML+=row(['S'+k,v.frames,v.anchor,v.track_ok+' / '+v.track_tested,v.median_p80_preview_px])
+ el('templates').innerHTML+=fig('trace_'+k,'S'+k+'　参考帧 '+v.anchor)
+}
+put('timing','未找到 XA 心电同步标记，影像运动与分割形态均未检出可靠周期。部分 DTW 默认匹配 '+data.dtw_baseline+' 对，跳过代价为 0.25、0.34、0.45 时共同保留 '+data.primary.dtw_count+' 对。使用稳定性和往返约束后，双侧主干可用 '+data.primary.supported_count+' 对。')
+</script>
+</html>

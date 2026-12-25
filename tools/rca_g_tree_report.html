@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file:">
+<title>G 组 · 右冠分叉和主干投影复核</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0b131c;--card:#101e2b;--soft:#172838;--line:#2a3c4c;--muted:#adbfce;--aqua:#70e6da;--warn:#ffbf7d;--fg:#edf5fe}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1130px;margin:auto;padding:28px 34px 52px}
+nav,.row,.tabs,header,.space,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav,.space,.controls{justify-content:space-between}
+nav{font-size:12px;color:var(--aqua);letter-spacing:.08em}a{color:#aed2e6;text-underline-offset:4px}nav a{margin-left:14px}h1,h2,h3,p,figure{margin:0}h1{margin:13px 0 2px;font-size:clamp(23px,3vw,31px);line-height:1.4;font-weight:650}h2{font-size:19px;font-weight:650}h3{font-size:15px}p,small,footer{color:var(--muted)}small{font-size:12px}p strong{color:var(--fg)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats div{padding:13px 0}.stats b{font-size:26px;font-weight:600;display:block;line-height:1.42;letter-spacing:.02em}.stats b em{font-size:14px;font-weight:400;color:var(--muted);font-style:normal}
+.good{color:var(--aqua)}.bad{color:var(--warn)}.muted{color:var(--muted)}
+button{font:inherit;font-weight:500;white-space:nowrap;cursor:pointer;border:none;padding:6px 12px;border-radius:6px;background:var(--soft);color:var(--muted);font-variant-numeric:tabular-nums}
+button[aria-pressed=true]{background:var(--aqua);color:#0d262d;font-weight:650}
+button:hover{outline:1px solid var(--aqua)}button:focus-visible,summary:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}.tabs{gap:5px}
+.images{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 9px}
+figure{background:#070e15;border:1px solid var(--line);border-radius:9px;overflow:hidden}figcaption{padding:8px 12px;background:var(--card);font-size:13px}
+img{display:block;width:100%;max-width:370px;aspect-ratio:1;object-fit:contain;margin:auto}
+#ctaChoices{gap:4px}#ctaChoices button{font-size:13px;padding:4px 10px}
+.legend{font-size:13px;min-height:24px}.split{display:grid;grid-template-columns:2.05fr 1fr;gap:14px;margin-top:13px}
+.insight{background:var(--card);padding:14px 17px;border-radius:8px}.insight p{font-size:13px;margin-top:5px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap}th{font-size:12px;color:var(--muted);font-weight:500}td,th{padding:8px 9px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}td b{font-weight:650}tr:last-child td{border-bottom:none}.scroll{width:100%;min-width:0;overflow:auto}
+#message{margin-top:8px;color:#c4d6e4;font-size:13px}#where{color:var(--aqua)}
+section{padding-top:26px}section>p{margin:5px 0 13px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bar{display:inline-block;height:6px;width:78px;background:var(--line);margin-right:9px;vertical-align:middle;border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:#75bbd8}.bar i.best{background:var(--aqua)}
+.details,details{border-top:1px solid var(--line);margin-top:18px;padding:15px 0}summary{cursor:pointer;font-weight:600}details p{margin:10px 0}footer{border-top:1px solid var(--line);font-size:12px;padding-top:12px}.pill{color:var(--aqua);font-size:12px;letter-spacing:.05em}.activeRow{background:#193144}
+@media(max-width:850px){main{padding:20px}.split,.twocol{grid-template-columns:1fr}.stats b{font-size:22px}.images{gap:7px}.stats small{font-size:11px}.legend{font-size:12px}figcaption{padding:6px;font-size:12px}}
+@media(max-width:640px){main{padding:16px 12px}.images{grid-template-columns:repeat(2,minmax(0,1fr))}figure:last-child{grid-column:1/-1}figure:last-child img{max-width:240px}.stats{grid-template-columns:1fr 1fr;margin:12px 0}.stats div{padding:6px 0}.stats div:last-child{grid-column:1/-1;display:flex;align-items:center;gap:9px}.stats div:last-child small:last-child{display:none}.stats b{font-size:20px}.stats b em{font-size:12px}button{padding:6px 9px;font-size:13px}td,th{padding:7px 5px}.insight{padding:12px}.bar{width:40px}nav a{margin:0 10px 0 0}.images img{width:100%}}
+</style>
+<main>
+<nav><b>G 组　/　右冠　·　CTA × XA</b><span><a href="#timing">时相对照</a><a href="#branch">分支证据</a><a href="../rca_g_manual_01/index.html">上一轮</a></span></nav>
+<h1>主干投影更接近，分叉身份仍待确认</h1>
+<p>XA 帧对分前后两组，轮流用一组拟合，另一组检验。图中 A、B 只在当前帧对内对应。</p>
+<div class="stats">
+<div><small>主干平均误差 · 三实测期选期</small><b id="metric"></b><small>原生 512 像素坐标系</small></div>
+<div><small>双视角均通过 · 跨期支持的候选</small><b>根部与方向</b><small>根部 ≤ 15 px，方向偏差 ≤ 45°</small></div>
+<div><small>全部候选 · 固定 57%</small><b>单阈值对照</b><small>单阈值检出，未用于校正</small></div>
+</div>
+<div class="controls"><div id="pairs" class="tabs" aria-label="S2 和 S3 帧号"></div><div id="layers" class="tabs" aria-label="切换图层"></div></div>
+<div class="images">
+<figure><figcaption class="space"><b id="s2"></b><span id="s2inf" class="muted"></span></figcaption><img id="im2" alt="S2 造影图"></figure>
+<figure><figcaption class="space"><b id="s3"></b><span id="s3inf" class="muted"></span></figcaption><img id="im3" alt="S3 造影图"></figure>
+<figure><figcaption class="space"><b id="ctName"></b><span class="muted">57% · 局部 MIP</span></figcaption><img id="ct" alt="候选侧支斜位最大密度投影"></figure>
+</div>
+<div class="space"><p class="legend" id="legend"></p><div id="ctaChoices" class="tabs" aria-label="局部 CTA 候选"></div></div>
+<div class="split">
+<div class="insight"><div class="space"><h3>分叉根部与走向</h3><small>联合拟合机位 · 回投固定 57% CTA</small></div>
+<div class="scroll"><table><thead><tr><th>标注</th><th>最近候选</th><th>S2 / S3 距离 px</th><th>方向偏差 °</th><th>双侧</th></tr></thead><tbody id="dist"></tbody></table></div>
+<p id="message"></p></div>
+<div class="insight"><h3 class="space"><span id="where"></span><small>45% / 57% / 69%</small></h3>
+<p id="votes"></p><p id="sig"></p><p id="note"></p></div></div>
+<section id="timing">
+<div class="space"><h2>时相选择能改善多少</h2><span class="pill">用单侧主干选期，在对侧评分</span></div>
+<p>所有方法共用同一批留出帧。表内误差是主干中心线的双向平均距离，越小越好。左右两幅造影图始终按固定 57% 对照，便于查看真实提取的侧支。</p>
+<div class="twocol">
+<div class="insight"><h3>分开看机位和选期的影响</h3><div class="scroll"><table><thead><tr><th>拟合及评分方式</th><th>平均 px</th><th>变化</th></tr></thead><tbody id="method"></tbody></table></div><p id="change"></p></div>
+<div class="insight"><h3>三实测期的逐帧结果</h3><div class="scroll"><table><thead><tr><th>帧对</th><th>各自选期 %</th><th>S2 误差</th><th>S3 误差</th></tr></thead><tbody id="cases"></tbody></table></div><p>选期和误差均按 S2、S3 排列。S2 的误差来自 S3 选择的期相，反之亦然。橙色表示比上轮误差更大。</p></div>
+</div>
+<p id="timeControl"></p>
+</section>
+<section id="branch"><h2>分叉对不齐，原因在哪里</h2>
+<p>先让一个共同的三维点在 CTA 主干上自由移动，检查它能否同时接近两幅图的人工点。再限定到实际检出的侧支，最后核对 5 mm 走向。自由找点只用于分析，不参加拟合。</p>
+<div class="twocol">
+<div class="insight"><h3>同一根部在两侧都能接近吗</h3><div class="scroll"><table><thead><tr><th>联合拟合后</th><th>45%</th><th>57%</th><th>69%</th></tr></thead><tbody id="hits"></tbody></table></div><p>45% 和 69% 只检验能与 57% 互相匹配的候选。跨期支持要求 57% 和至少另一期各有两个阈值检出。</p></div>
+<div class="insight"><h3>优先复核 C6 与最后一对帧</h3><p id="c6"></p><p id="last"></p></div>
+</div>
+</section>
+<details><summary>展开方法、全部候选与对照试验</summary>
+<p id="how"></p><p id="temporal"></p>
+<div class="scroll"><table><thead><tr><th>候选</th><th>跨期支持</th><th>45% 票</th><th>57% 票</th><th>69% 票</th><th>57% 追踪长度 mm</th><th>沿路径信号通过率 45 / 57 / 69%</th></tr></thead><tbody id="all"></tbody></table></div>
+<p>每期从主干附近搜索管状路径，合并重复侧支。每个阈值最多计一票，共 4 票。候选按 57% 主干顺序编号，各期之间要求根部相距不超过 4 mm、方向相差不超过 40°，并且互为最近候选。0 票表示没有找到对应路径，不能据此判定血管不存在。追踪只取靠近根部的前 19 mm。</p>
+<p>信号通过率是在 57% 路径距根部 3 至 10 mm 的范围内，截面中心平均值达到 150 HU 的采样比例。其他两期使用局部形变传递这段路径，检查结果受形变影响，不能替代独立提取。方向点仅表示人工指向，不假定两侧箭头终点对应同一个三维点。</p>
+<p>没有可用的 XA 心电相位标记。四对帧取自同一例的相邻时段，使用共同的追踪模板。留出检验只隔离本轮拟合和评分，无法据此推断新病例的精度。图中全部阈值用于研究筛查。</p>
+</details>
+<footer>本机离线复核 · 缩略图 240 × 240 · 误差以原生探测器像素计量 · 不代表三维毫米精度或临床导航精度</footer>
+</main>
+<script>
+const data=__STUDY__;
+const $=id=>document.getElementById(id), rows=data.panels, f=(n,d=2)=>n.toFixed(d), pct=n=>(100*n).toFixed(0)+'%';
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length, tr=a=>'<tr>'+a.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+const metric=(r,k)=>r.errors_px[k]||r.controls_px[k], avg=k=>mean(rows.flatMap(r=>metric(r,k)));
+const txt=(id,val)=>$(id).textContent=val;
+function choices(id,labels,selected,action){
+ const p=$(id);p.replaceChildren();
+ labels.forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>action(i);p.append(b)});mark(id,selected)
+}
+function mark(id,active){[...$(id).children].forEach((e,i)=>e.setAttribute('aria-pressed',i===active?'true':'false'))}
+const dirs=['joint','registered','manual','pair'],bases=['.','../rca_g_manual_01','../rca_g_manual_01','../rca_g_pose_01'];
+let ix=0,layer=0,branch='C6';
+const names=q=>q.closest.map(x=>x.name);
+const sig=name=>[45,57,69].map(p=>pct(data.signals[name][p].signal_fraction)).join(' / ');
+const title=['联合机位','上一轮','人工点','原预览'];
+function ct(){
+ const a=data.arms.find(t=>t.name===branch);
+ txt('ctName','CTA · '+branch);$('ct').src='local_'+branch+'.png';
+ txt('where',branch+' · '+(a.primary?'跨期支持':'探索候选'));
+ txt('votes','阈值票数　'+[a.other_votes[45],a.votes,a.other_votes[69]].join(' / ')+'　每期最多 4 票');
+ txt('sig','近段信号通过率　'+sig(branch));
+ txt('note',({C6:'仅 57% 单阈值检出。45% 的形变传递路径有信号，尚缺独立提取确认。',C12:'跨期能重复提取。检查后两对的 B 点，注意 S3 上两条走向接近的血管。',C4:'后两对的 A 点与 C4 箭头方向偏差超过 140°。距离近也不能直接对应。',C2:'C2 与 C3 的候选根部相同，走向不同。两者都偏离前两对的 A 点。',C3:'与 C2 共用根部。另一期仅一票，尚未达到跨期支持标准。'})[branch]);
+}
+function show(){
+ const r=rows[ix];mark('pairs',ix);mark('layers',layer);
+ [2,3].forEach((v,i)=>{
+   txt('s'+v,'S'+v+' · 第 '+r.frames[i]+' 帧');txt('s'+v+'inf',layer<2?'主干 '+f(metric(r,layer===0?'joint57':'pooled57')[i])+' px':title[layer]);
+   $('im'+v).src=bases[layer]+'/'+dirs[layer]+'_'+ix+'_s'+v+'.png';
+ });
+ $('legend').innerHTML=[
+ '<span style="color:#45e7ff">青色侧支</span>　白色主干　<span style="color:#47ff92">人工 A</span>　<span style="color:#ffdc31">人工 B</span>　箭头表示方向',
+ '上轮投影 · 青色主干，淡紫色侧支，绿色 A，黄色 B',
+ '人工标注 · 绿色 A，黄色 B，箭头表示方向',
+ '原始去标识预览 · 无投影、无人工标注'
+ ][layer];
+ $('dist').innerHTML=Object.entries(r.slots).map(([k,q])=>{
+ const pair=q.closest[0].px.map(v=>f(v,1)).join(' / ');
+ return tr([k,names(q).join('、'),pair,q.nearest_tied?'同根并列':q.angle_deg.map(v=>f(v,1)).join(' / '),
+ q.strict_pass?'<b class="good">通过</b>':'<span class="bad">未过</span>'])
+ }).join('');
+ txt('message',[
+'逐侧检查近邻候选是否唯一。共用根部的侧支还需比较方向。',
+'核对两侧根部位置。不要把相邻帧的标注自动视为同一分叉。',
+'检查候选侧支和标注的方向，尤其留意方向反转。',
+'若两侧仍难对齐，先复查主干跟踪与两侧独立选出的期相。'
+ ][ix]);
+ const options=[...new Set([...names(r.slots.A),...names(r.slots.B)])];
+ choices('ctaChoices',options,options.indexOf(branch),i=>{branch=options[i];mark('ctaChoices',i);ct()});ct();
+ $('cases').innerHTML=rows.map((p,i)=>tr([p.frames.join(' / '),p.real.join(' / '),...metric(p,'joint3').map((v,j)=>'<span class="'+(v>p.errors_px.pooled57[j]?'bad':'good')+'">'+f(v)+'</span>')]).replace('<tr>',i===ix?'<tr class="activeRow">':'<tr>')).join('');
+}
+choices('pairs',rows.map(q=>q.frames.join(' / ')),0,i=>{ix=i;branch=names(rows[i].slots.B)[0];show()});
+choices('layers',title,0,i=>{layer=i;show()});
+$('metric').innerHTML=f(avg('pooled57'))+' → <span class="good">'+f(avg('joint3'))+'</span> <em>px</em>';
+const tests=[['pooled57','上轮合并轮廓 · 57%'],['paired57','分帧拟合 · 固定 57%'],['paired3','分帧拟合 · 三期选期'],['joint57','联合拟合 · 固定 57%'],['joint3','联合拟合 · 三期选期'],['joint25','联合拟合 · 插值 25 期']];
+$('method').innerHTML=tests.map(([key,label])=>{const x=avg(key),delta=x-avg('pooled57');return tr([label,'<span class="bar"><i class="'+(key==='joint3'?'best':'')+'" style="width:'+x/15*100+'%"></i></span>'+f(x),delta===0?'基准':f(delta)])}).join('');
+const t=data.phases,q=t.quality;
+txt('change','变化列相对上轮。各图第 95 百分位误差的均值由 '+f(q.pooled57.mean_p95_px)+' 变为 '+f(q.joint3.mean_p95_px)+' px。');
+txt('timeControl','三期选期时，若把同组相邻两对的选期互换，对侧平均误差由 '+f(t.control.real.matched)+' 变为 '+f(t.control.real.off_pair)+' px。25 期插值的相应结果为 '+f(t.control.joint.matched)+' 和 '+f(t.control.joint.off_pair)+' px。');
+const sum=data.summary;
+$('hits').innerHTML=[['主干任意点',p=>sum[p].trunk_hits],['跨期支持 · 位置及方向',p=>sum[p].primary.with_direction],['全部可用 · 位置及方向',p=>sum[p].expanded.with_direction]].map(([label,fn])=>tr([label,...[45,57,69].map(k=>fn(k)+' / 8')])).join('');
+txt('c6','要求对侧也唯一通过。固定期相下的单次吻合不能确认侧支身份。');
+txt('last','第 15 / 22 帧即使在主干上找最佳共同点，A、B 两侧误差中较大的一项最低仍为 '+rows[3].screen.map(v=>f(v.minmax_px)).join(' 和 ')+' px。应先核查该时段的主干追踪和时相。');
+txt('how','每折仅用两对训练帧估计 S3 偏移，再为两对轮廓枚举 3 × 3 个期相组合，共用一个刚体位姿。两折选中的训练期相依次为 '+data.fits.map(r=>r.train_phases.join('% / ')+'%').join('、')+'。最近候选按两侧根部距离的均方根排序，图中仅画最近及并列候选。最终匹配遍历全部候选，要求两侧为同一条，A 和 B 不得重复使用。');
+txt('temporal','额外敏感性检查把搜索收窄至 50% 至 64%，均值为 '+f(avg('restricted'))+' px。检查选期是否落在区间端点。该区间只包含一个实测期，不能据此确定真实时相。');
+$('all').innerHTML=data.arms.map(a=>tr([a.name,a.primary?'是':'—',a.other_votes[45],a.votes,a.other_votes[69],f(a.length_mm,1),sig(a.name)])).join('');
+show()
+</script>
+</html>

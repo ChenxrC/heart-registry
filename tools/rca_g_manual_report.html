@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src file:;script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';connect-src 'none'">
+<title>G 组 · 人工分叉与相机校正</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 'Segoe UI','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums;background:#eff4f6;color:#1a3040}
+main{max-width:1130px;margin:auto;padding:24px 22px 46px}.row,nav,header,.buttons,.legend{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header,.row{justify-content:space-between}header{border-bottom:1px solid #ccdbdf;padding:0 0 14px}header b{color:#13695f;letter-spacing:1px}a{color:#13695f;text-underline-offset:4px}nav{gap:18px;font-size:14px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(24px,3vw,32px);margin:18px 0 4px;line-height:1.45}h2{font-size:19px}h3{font-size:16px;margin-bottom:7px}p{margin:7px 0}.note,footer,small{font-size:13px;color:#556d7b}
+section,details,.metric{background:white;border:1px solid #d7e2e6;border-radius:13px}section,details{margin:17px auto 0;padding:20px}.metrics,.cols,.pictures{display:grid;gap:14px;grid-template-columns:repeat(3,1fr);margin-top:16px}.metric{padding:14px 18px}.metric strong{font-size:25px;font-weight:600;letter-spacing:.2px}.metric b{color:#057065}.metric span{font-size:13px;color:#556d7b}.metric .change{font-size:14px;float:right;margin-top:7px;background:#e0f5ee;padding:2px 9px;border-radius:6px;color:#06634f}
+.cols{grid-template-columns:1.15fr 1fr;gap:22px}.cols>*{min-width:0}.pictures{grid-template-columns:1fr 1fr;gap:9px;margin:0}.pictures figure{min-width:0}.pictures img{width:100%;display:block;max-width:300px;margin:auto;border-radius:6px}.dark{align-self:start;background:#0c212e;padding:12px;border-radius:10px;color:#fff}figcaption{text-align:center;margin-top:5px;font-size:14px}
+.legend{margin-top:5px;justify-content:center;gap:13px;color:#d9e6ec;font-size:13px}.legend span:before{content:"";display:inline-block;vertical-align:middle;background:var(--c);margin-right:5px;width:9px;height:9px;border-radius:50%}
+button{font:inherit;font-size:14px;background:white;cursor:pointer;padding:6px 11px;border-radius:7px;border:1px solid #cadae0;color:#2c4756}button[aria-pressed=true]{background:#0b6e60;border-color:#0b6e60;color:white}button:focus-visible,a:focus-visible{outline:3px solid #d68922;outline-offset:2px}.chart{padding:15px 0 7px}
+.gauge{display:grid;grid-template-columns:76px 1fr 48px;align-items:center;gap:9px;font-size:13px;margin:4px 0}.gauge div{background:#f0f3f6;border-radius:3px}.gauge i{display:block;height:11px;border-radius:3px}.gauge strong{text-align:right;font-weight:600}.chart h3{margin:10px 0 4px}.chart h3:first-child{margin-top:0}
+#diagnostic{font-size:14px;border-radius:7px;background:#fff3df;padding:10px 12px;color:#784707}#diagnostic.good{background:#e5f5ef;color:#076450}
+.scroll{overflow:auto}table{border-collapse:collapse;text-align:right;width:100%;font-size:14px;margin:10px 0}th,td{border-bottom:1px solid #e3ecef;padding:8px 9px;white-space:nowrap}th{font-weight:500;background:#eef4f6;font-size:13px;color:#465e6d}th:first-child,td:first-child{text-align:left}tr.focus{background:#ebf7f3;color:#026a5d;font-weight:650}summary{cursor:pointer;font-weight:600}footer{margin-top:18px}
+@media(max-width:900px){main{max-width:725px}.cols{grid-template-columns:1fr}.metrics{gap:7px}.metric{padding:10px}.metric .change{float:none;display:none}.metric strong{font-size:21px}}
+@media(max-width:610px){main{padding:15px 10px}.metrics{grid-template-columns:1fr}.metric{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:9px 13px}.metric small{display:none}.metric strong{font-size:18px}.metric h3{font-size:14px;margin:0}section,details{padding:13px}button{padding:6px 8px;font-size:13px}.dark{padding:7px}.pictures{gap:5px}.legend{font-size:12px;gap:7px}th,td{padding:7px 4px}.buttons{gap:5px}}
+</style>
+<main>
+<header><b>RCA　/　G 组　·　人工分叉验证</b><nav><a href="../rca_g_pose_01/index.html">上轮机位</a><a href="#transfer">投影验证</a><a href="#checks">方法与限制</a></nav></header>
+<h1>分叉约束改善了两幅 XA 的对应，主干投影改善较小</h1>
+<p>4 对帧的 8 组同名分叉全部纳入。下方比较未经人工校正的机位和利用其他帧分叉估计的 S3 平移。误差均为 512 × 512 原图像素，越低越好。</p>
+<div class="metrics" id="metrics"></div>
+<section>
+<div class="row"><h2>逐对复核</h2><div class="buttons" id="pairs" aria-label="S2 与 S3 的帧号"></div></div>
+<div class="cols">
+<div class="dark">
+<div class="pictures"><figure><img id="im2" alt="S2 分叉"><figcaption id="f2"></figcaption></figure><figure><img id="im3" alt="S3 分叉"><figcaption id="f3"></figcaption></figure></div>
+<div class="legend" id="key"></div></div>
+<div><div class="buttons" id="layers"></div>
+<div id="bars" class="chart"></div>
+<div id="diagnostic"></div></div>
+</div>
+<p class="note">图中箭头只提示人工标记的方向，计算只使用根部。条形图按每次留出一对帧计算双向点到极线的平均距离。CTA 叠加使用前后两组互测的 57% 期结果。蓝紫线为自动提取的侧支候选。</p>
+</section>
+<section id="transfer">
+<h2>同一批帧，分两种方式验证</h2>
+<p>逐对留出时，用其余三对估计校正。前后互测时，用前两对预测后两对，再交换。这与上一轮主干实验采用相同的训练和测试划分。</p>
+<div class="scroll"><table><thead><tr><th>比较项目</th><th>逐对留出 · 原始</th><th>人工校正</th><th>前后互测 · 原始</th><th>人工校正</th></tr></thead><tbody id="checksTable"></tbody></table></div>
+<p>主干误差取可见中心线的双向平均最近距离。跨视角落点检验只在一幅图上寻找距人工根部最近的 CTA 主干位置，使用该位置预测另一幅图的根部，再交换视角。</p>
+<p id="forkResult"></p>
+</section>
+<section><h2>分叉 A、B 的表现不同</h2>
+<div class="scroll"><table><thead><tr><th>测试点</th><th>初始极线误差</th><th>用两点校正</th><th>只用另一栏校正</th></tr></thead><tbody id="ab"></tbody></table></div>
+<p>前两对帧中 A、B 要求的平移方向相反，所以对一处的改善可能以另一处变差为代价。后两对的方向更一致。保留每对帧内已确认的同名关系，跨帧统计按标注栏位分组。</p>
+</section>
+<details id="checks"><summary>相机约束、CTA 时相与误差边界</summary>
+<p id="conditioning"></p><p id="time"></p>
+<p>本次只校正 S3 探测器平移，设备名义角度及内参保持不变。用各自训练帧重新估计 CTA 到两幅 XA 的共享刚体位姿，任何留出帧的手工点击均未进入该折拟合。模板、DTW 与分割方案沿用上轮，全程未剔除任何已确认分叉。</p>
+<p>四对均为连续帧，未检出可靠的独立心搏或心电同步依据。点到极线距离只检查两条视线的一致性。当前不能据此确定真实三维分叉位置、绝对机位或毫米级误差。</p>
+</details>
+<footer>单例研究复核　·　不用于临床定位或诊断　·　<a href="manual_report.json">分叉统计</a>　<a href="controls.json">稳定性对照</a>　<a href="projection.json">投影统计</a></footer>
+</main>
+<script>
+const d=__MANUAL_STATS__,c=d.controls,p=d.projection,b=p.blocked,s=p.single,h=c.summary.ridge
+const $=id=>document.getElementById(id),txt=(k,s)=>$(k).textContent=s,n=x=>x.toFixed(2),row=(a,focus=false)=>'<tr class="'+(focus?'focus':'')+'">'+a.map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+let ix=0,layer='manual'
+function card(name,src,key,sub){
+ const x=src.base.summary[key],y=src.ridge.summary[key]
+ return '<div class="metric"><h3>'+name+'</h3><div><strong>'+n(x)+' → <b>'+n(y)+'</b></strong> <span>px</span><span class="change">下降 '+((1-y/x)*100).toFixed(1)+'%</span></div><small>'+sub+'</small></div>'
+}
+$('metrics').innerHTML=card('分叉极线误差',s,'epipolar_px','逐对留出 · 人工点')+card('CTA 主干误差',b,'mean_px','前后互测 · 完整主干')+card('跨视角落点误差',b,'cross_root_px','前后互测 · 对侧人工根部')
+function buttons(el,options,cb){for(let [key,t] of Object.entries(options)){const button=document.createElement('button');button.textContent=t;button.dataset.k=key;button.onclick=()=>{cb(key);show()};$(el).appendChild(button)}}
+buttons('pairs',Object.fromEntries(c.within_pair.map((q,i)=>[i,q.frames.join(' / ')])),k=>ix=+k)
+buttons('layers',{manual:'人工分叉',registered:'叠加 CTA',pair:'XA 底图'},k=>layer=k)
+function gauge(t,e,col){
+ return '<div class="gauge"><span>'+t+'</span><div><i style="background:'+col+';width:'+Math.min(e/30,1)*100+'%"></i></div><strong>'+n(e)+'</strong></div>'
+}
+function show(){
+ const obs=c.rows[ix].modes.ridge,sel=c.within_pair[ix]
+ for(const group of ['pairs','layers'])for(const button of $(group).children)button.setAttribute('aria-pressed',String(button.dataset.k===(group==='pairs'?String(ix):layer)))
+ for(const v of [2,3]){
+  $('im'+v).src=(layer==='pair'?'../rca_g_pose_01/':'')+layer+'_'+ix+'_s'+v+'.png'
+  txt('f'+v,'S'+v+'　·　第 '+sel.frames[v-2]+' 帧')
+ }
+ $('key').innerHTML=layer==='pair'?'去标识裁边预览':'<span style="--c:#47ff92">根部 A</span><span style="--c:#ffdc31">根部 B</span>'+(layer==='registered'?'<span style="--c:#52e7ff">CTA 主干</span><span style="--c:#a8b4ff">侧支候选</span>':'')
+ $('bars').innerHTML=['A','B'].map(k=>'<h3>分叉 '+k+'　·　极线误差</h3>'+gauge('校正前',obs.roots[k].raw_px,'#94aabb')+gauge('留出验证',obs.roots[k].held_px,obs.roots[k].held_px>obs.roots[k].raw_px?'#c87032':'#0a8476')).join('')
+ txt('diagnostic','A、B 在 S3 上要求的法向校正'+(sel.opposite?'方向相反':'方向一致')+'，相差 '+n(sel.difference_px)+' 像素。该帧对平均误差从 '+n(obs.raw_px)+' 变为 '+n(obs.held_px)+' 像素。')
+ $('diagnostic').className=sel.opposite?'':'good'
+}
+show()
+for(let [key,name] of [['epipolar_px','分叉到极线'],['mean_px','CTA 主干'],['cross_root_px','跨视角落点']]){
+ $('checksTable').innerHTML+=row([name,...[s,b].flatMap(block=>[block.base,block.ridge].map(v=>n(v.summary[key])))],key==='mean_px')
+}
+txt('forkResult','在前后互测中，'+b.ridge.summary.joint_candidate_hits+' / 8 组人工根部在双视角都能距同一 CTA 候选分叉 15 像素以内。CTA 目前仅提取了 '+p.cta_arm_count+' 个侧支候选，仍须核实覆盖范围和解剖对应。')
+for(let k of ['A','B']){
+ const r=h.roots[k],o=c.summary[k==='A'?'B_to_A':'A_to_B']
+ $('ab').innerHTML+=row(['分叉 '+k,n(r.raw_px),n(r.held_px),n(o.held.mean_px)])
+}
+txt('conditioning','留意同帧对的两个极线法向是否接近平行。只沿训练组主要法向校正，逐对留出误差为 '+n(c.summary.normal.held.mean_px)+' 像素，与二维平移的 '+n(h.held.mean_px)+' 接近。沿极线方向的平移仍缺乏约束。')
+txt('time','前后互测并应用人工校正后，固定 57% 的主干误差为 '+n(b.ridge.summary.mean_px)+' 像素。用原始形变版搜索 25 期为 '+n(b.ridge.summary.phase.original.mean)+'，管腔修正版为 '+n(b.ridge.summary.phase.refined.mean)+' 像素。')
+</script></html>

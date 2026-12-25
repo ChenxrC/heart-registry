@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file:">
+<title>G 组 · 用于配准的右冠主干</title>
+<style>
+:root{color-scheme:dark;--mint:#73e3ce;--text:#eef6ff;--muted:#aec2d5;--edge:#2b4258;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;background:#0a121c;color:var(--text);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,p,figure{margin:0}
+main{max-width:1510px;margin:auto;padding:clamp(12px,2.1vw,32px);display:grid;gap:16px;min-height:100svh;align-content:center}
+header,footer,.toolbar,.controls,.stats,.legend,.links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer,.toolbar,.stats{justify-content:space-between}
+h1{font-size:clamp(22px,2.1vw,32px);font-weight:640;line-height:1.35}
+h2{font-size:clamp(16px,1.35vw,22px);font-weight:600}
+.kicker{font-size:13px;color:var(--mint);letter-spacing:.06em;margin-bottom:3px}
+.links{gap:16px}a{color:var(--mint);text-decoration:none;font-size:14px}a:hover{text-decoration:underline}
+.panels{display:grid;grid-template-columns:minmax(300px,1fr) minmax(485px,1.95fr);gap:16px}
+section{background:#101e2c;border:1px solid var(--edge);border-radius:15px;padding:clamp(14px,1.6vw,25px);display:flex;flex-direction:column;gap:13px;min-width:0}
+.controls{gap:5px}button{cursor:pointer;border-radius:7px;padding:5px 11px;border:1px solid #354c63;background:#172b3c;color:var(--text);font:inherit;font-size:14px}
+button:hover{border-color:var(--mint)}button[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:#0a2127;font-weight:600}
+button:focus-visible,a:focus-visible{outline:2px solid #f5cb81;outline-offset:3px}
+figure{min-width:0}img{display:block;width:100%;height:auto;object-fit:contain;border-radius:9px;background:#080d14}
+#curve{aspect-ratio:4/3;max-height:38svh}
+#phases button{padding-inline:7px}
+figcaption,.note,footer,.legend{color:var(--muted);font-size:14px}
+figcaption{margin-top:6px}
+.stats{border-top:1px solid var(--edge);padding-top:10px;margin-top:auto}
+.stats small{display:block;color:var(--muted);font-size:13px}
+.stats b{font-weight:600;color:var(--mint);font-size:clamp(18px,1.7vw,25px)}
+.xa{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.xa figcaption{display:flex;justify-content:space-between;color:#dce9f3;margin:0 0 6px}
+.xa figcaption span:first-child{font-weight:650;color:#ffc17b}.xa figure+figure figcaption span:first-child{color:#97bafe}
+.pair{position:relative;aspect-ratio:1;max-height:44svh;margin:auto;max-width:100%}
+.pair img{position:absolute;inset:0;height:100%;object-fit:contain}
+.legend{margin-top:auto;gap:7px 16px}.legend span:before{content:"";width:11px;height:3px;border-radius:4px;background:var(--swatch);display:inline-block;vertical-align:middle;margin-right:6px}
+.legend span{white-space:nowrap}.note strong{color:#ffce8c;font-weight:550}
+#status{font-size:13px;color:#aac7de}footer{font-size:13px}.back{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #346961;border-radius:8px;background:#113230;color:#92f2de;white-space:nowrap}.back:hover{border-color:var(--mint);background:#194541;text-decoration:none}
+@media(min-width:861px) and (max-height:700px){
+ main{padding:12px 16px;gap:9px}section{gap:8px;padding:12px 15px}h1{font-size:22px}h2{font-size:16px}
+ .pair{max-height:43svh}#curve{max-height:34svh}figcaption,.note,.legend{font-size:13px}
+ .stats{padding-top:6px}button{font-size:13px;padding:4px 8px}
+}
+@media(min-width:861px) and (max-width:1100px){#curve{max-height:30svh}}
+@media(max-width:1020px){.panels{grid-template-columns:minmax(290px,1fr) minmax(450px,1.65fr);gap:10px}button{font-size:13px;padding:5px 8px}.stats small{font-size:12px}}
+@media(max-width:860px){main{max-width:680px;padding:12px;gap:12px}.panels{grid-template-columns:1fr}.pair{max-height:none}section{gap:9px}#curve{max-width:390px;margin:auto}footer{align-items:start}.links{gap:12px}}
+@media(max-width:420px){main{padding:8px}.xa{gap:7px}.xa figcaption,figcaption,.legend,.note{font-size:12px}section{padding:11px}.stats{gap:6px}.stats b{font-size:16px}.stats small{font-size:11px}button{font-size:12px;padding:5px 8px}.controls{gap:4px}.links{gap:8px}.links a{font-size:12px}.back{padding:6px 8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><p class="kicker">G 组　/　CTA 血管提取结果</p><h1>用于配准的右冠主干</h1></div>
+ <div class="links"><a class="back" id="toOrgans" href="organs.html">← 同例三维模型</a><a href="../rca_g_01/index.html#cta" target="_blank" rel="noopener">三期 CTA 原页 ↗</a><a href="../rca_g_tree_01/index.html" target="_blank" rel="noopener">分叉复核 ↗</a></div>
+</header>
+<div class="panels">
+<section>
+ <div class="toolbar"><h2>CTA 主干展开</h2><div id="phases" class="controls" role="group" aria-label="CTA 时相与重追踪对照"></div></div>
+ <figure><img id="curve" alt=""><figcaption id="curveCaption"></figcaption></figure>
+ <div class="stats" aria-live="polite">
+  <div><small>心动时相</small><b id="phase"></b></div>
+  <div><small>主干弧长</small><b id="length"></b></div>
+  <div><small>达标截面</small><b id="signal"></b></div>
+ </div>
+ <p class="note">达标指管腔中心区域的平均信号 ≥ 150 HU。弧长与信号只描述这条提取路径。</p>
+</section>
+<section>
+ <div class="toolbar"><h2>双视角 XA · 固定 57% 回投</h2>
+  <div class="controls" id="layers" role="group" aria-label="显示图层">
+   <button data-layer="raw">原图</button><button data-layer="projected" aria-pressed="true">主干回投</button>
+  </div>
+ </div>
+ <div class="xa">
+  <figure><figcaption><span>S2</span><span id="label2"></span></figcaption><div class="pair"><img id="raw2" alt="S2 造影预览"><img id="projected2" alt="S2 的 CTA 主干与候选侧支回投"></div></figure>
+  <figure><figcaption><span>S3</span><span id="label3"></span></figcaption><div class="pair"><img id="raw3" alt="S3 造影预览"><img id="projected3" alt="S3 的 CTA 主干与候选侧支回投"></div></figure>
+ </div>
+ <div class="toolbar"><div id="pairs" class="controls" role="group" aria-label="S2 和 S3 帧对"></div><span id="status" aria-live="polite"></span></div>
+ <div class="legend" id="legend">
+  <span style="--swatch:#fff">CTA 主干</span><span style="--swatch:#27e8ff">候选侧支</span><span style="--swatch:#47ff92">人工 A</span><span style="--swatch:#ffdc31">人工 B</span>
+ </div>
+ <p class="note">配准使用白色主干。青色侧支供复核。<strong>左侧切换仅改变展开图和统计，回投始终使用原研究的 57% 主干。</strong></p>
+</section>
+</div>
+<footer><span>同例三维模型显示 57% CTA 的器官与右冠。此页保留原研究的展开图和二维回投，三维定位精度仍待验证。</span><span>预览尺寸 240 px · 仅供研究</span></footer>
+</main>
+<script>
+const data=__VESSEL__, $=id=>document.getElementById(id);
+if(self!==top){
+ $('toOrgans').href='index.html#organs';
+ $('toOrgans').target='_top';
+}
+function buttons(id,rows,select){
+ const entries=rows.map(([value,label])=>{
+  const b=document.createElement('button');b.textContent=label;b.onclick=()=>pick(value);$(id).append(b);
+  return {value,b}
+ });
+ function pick(value){entries.forEach(e=>e.b.setAttribute('aria-pressed',String(e.value===value)));select(value)}
+ return pick
+}
+const pickPhase=buttons('phases',Object.keys(data.phases).map(p=>[p,p==='retrace'?'重追踪':p+'%']),p=>{
+ const info=data.phases[p],retraced=p==='retrace',label=(retraced?data.reference:p)+'%';
+ $('curve').alt=label+(retraced?' 重追踪':' 原研究')+'右冠主干正交展开图';$('curve').src=info.src;
+ $('curveCaption').textContent=retraced?'三维页的黄色主干。用原 57% 展开图辅助重追踪，未重算右侧回投。':'原研究的主干。上下两条带沿同一条中心线从两个正交方向展开。';
+ $('phase').textContent=label;$('length').textContent=info.length.toFixed(2)+' mm';
+ $('signal').textContent=info.supported+' / '+info.samples
+});
+const pickPair=buttons('pairs',data.pairs.map((row,i)=>[i,row.map(v=>v.frame).join(' / ')]),i=>{
+ for(const item of data.pairs[i]){
+  $('label'+item.view).textContent='第 '+item.frame+' 帧';
+  for(const key of ['raw','projected']) $(key+item.view).src=item[key]
+ }
+ $('status').textContent='S2 / S3　·　第 '+(i+1)+' 对，共 '+data.pairs.length+' 对'
+});
+function layer(value){
+ for(const b of $('layers').children)b.setAttribute('aria-pressed',String(b.dataset.layer===value));
+ for(const v of [2,3])$('projected'+v).style.visibility=value==='raw'?'hidden':'visible';
+ $('legend').style.opacity=value==='raw'?'.42':'1'
+}
+for(const b of $('layers').children)b.onclick=()=>layer(b.dataset.layer);
+pickPhase(String(data.reference));pickPair(0);layer('projected')
+</script>
+</body>
+</html>

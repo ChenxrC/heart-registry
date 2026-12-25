@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>E 组 · 右冠候选侧支三期 CTA</title>
+<style>
+:root{color-scheme:dark;--teal:#20ddc6;--gold:#ffa522;--line:#2b4350;--dim:#aac0cb;--paper:#10232f;
+font:15px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif;background:#09151f;color:#eff7fa}
+*{box-sizing:border-box}body,h1,h2,p,figure{margin:0}
+main{width:min(1024px,96%);margin:auto;padding:15px 0 30px}
+#cine{font-variant-numeric:tabular-nums;background:#09151f}
+#cine:fullscreen{overflow:auto;padding:10px max(12px,calc((100vw - min(1440px,155vh))/2))}
+#cine header,.c-row,.c-legend,#cine figcaption,.c-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#cine header,.c-legend,.c-tools{flex-wrap:wrap}
+#cine h1{font-size:clamp(20px,2vw,27px);font-weight:650;letter-spacing:.035em}
+.c-kicker{color:#79e8da;font-size:12px;font-weight:700;letter-spacing:.12em}
+.c-legend{font-size:13px;gap:16px;color:#dcecf1}
+.c-legend i{display:inline-block;vertical-align:middle;margin-right:6px;width:16px;height:4px;border-radius:6px;background:var(--teal)}
+.c-legend i.b{background:var(--gold)}.c-legend i.r{background:none;border:2px solid white;width:12px;height:12px}
+.c-note{font-size:13px;color:var(--dim);margin:6px 0 11px}.c-note strong{color:#ffd28b;font-weight:500}
+#cine button,#cine select,#cine input{cursor:pointer;accent-color:var(--teal);font:inherit;touch-action:manipulation}
+#cine button,#cine select{border:1px solid #3b5665;border-radius:7px;background:#172e3b;color:#e4f1f6;font-size:14px;min-height:34px;padding:5px 10px;white-space:nowrap}
+#cine button:hover:enabled{border-color:var(--teal)}
+#cine button:focus-visible,#cine select:focus-visible,#cine input:focus-visible{outline:2px solid #ffe3a1;outline-offset:2px}
+#cine button[aria-pressed=true]{color:#8df1e3;border-color:#389890;background:#103d40}
+#cine button:disabled{cursor:default;color:#748f9c}
+#cine #playPhase{background:#87ecda;color:#102a2c;font-weight:700;border-color:#87ecda;min-width:104px}
+.c-grid{display:grid;grid-template-columns:minmax(0,512px) minmax(340px,1fr);gap:14px}
+#cine:fullscreen .c-grid{grid-template-columns:minmax(0,1.2fr) minmax(362px,1fr)}
+.c-primary,.c-side{min-width:0}
+.c-primary{align-self:start}
+#cine figcaption{font-size:14px;color:#d6e9ef;min-height:35px;margin-bottom:5px}
+#cine figcaption b{color:#93f3e3;font-size:17px}
+#cine canvas{width:100%;height:auto;aspect-ratio:1;display:block;background:#000;border-radius:7px}
+#cine #fullSlice{cursor:ns-resize;touch-action:none;outline:1px solid var(--line)}
+.c-side{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.c-aux{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.c-window{position:relative;background:#04080a;border-radius:8px;overflow:hidden}
+#cine .c-stamp{position:absolute;left:6px;top:6px;border-radius:5px;background:#07151ed9;padding:3px 7px;color:#e2eff3;font-size:12px;pointer-events:none}
+#cine .c-neighbors{display:grid;grid-template-rows:1fr 1fr;gap:8px}
+#cine button.c-window{position:relative;display:grid;place-items:center;padding:0;overflow:hidden;border-color:var(--line);background:#050c12}
+#cine .c-neighbors canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#cine .c-neighbors button:disabled canvas{visibility:hidden}
+#cine .c-neighbors button:disabled span{position:static}
+.c-controls{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px}
+.c-row{font-size:13px;color:var(--dim);gap:6px}
+.c-row label{display:flex;gap:5px;align-items:center}
+.c-grow,.c-phase button{flex:1;min-width:0}
+.c-phase button[aria-current=true]{border-color:#71e2d1!important;background:#144947!important;color:white!important;font-weight:700}
+#cine .c-tools{gap:6px;font-size:13px}
+#cine .c-tools button{flex:1}
+.c-controls .rule{border-top:1px solid var(--line);padding-top:10px}
+#cine input[type=range]{width:100%;min-width:40px}
+#cine .c-guide{font-size:12px;color:var(--dim);min-height:20px;margin-top:7px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#cine .c-strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-top:10px}
+#cine .c-strip button{padding:2px;min-width:0;line-height:1.7;font-size:13px;background:#0c1d28;border-color:var(--line)}
+#cine .c-strip button[aria-current=true]{border-color:var(--teal);box-shadow:0 0 0 1px inset var(--teal);color:#96ffea;background:#12423f}
+#cine .c-strip canvas{border-radius:4px}
+#cine kbd{color:#e0edf2;font-family:inherit}
+#cineStatus{color:#ffd18d;font-size:14px}
+@media(max-width:910px){#cine .c-grid{grid-template-columns:minmax(0,1.25fr) minmax(324px,1fr);gap:10px}
+.c-controls{padding:8px;gap:7px}#cine button,#cine select{font-size:13px;padding:4px 7px}
+#cine .c-strip{gap:4px}.c-side{gap:6px}.c-aux{gap:5px}}
+@media(max-width:720px){
+main{width:min(96%,540px)}#cine .c-grid,#cine:fullscreen .c-grid{display:flex;flex-direction:column}
+#cine .c-side{gap:10px}.c-controls{order:-1}#cine .c-strip{overflow:auto;grid-template-columns:repeat(9,minmax(58px,1fr));padding:2px}
+#cine .c-guide{font-size:12px}.c-legend{gap:9px}#cine .c-keys{display:none}#cine .c-tools{gap:4px}}
+</style>
+</head>
+<body>
+<main>
+<section id="cine" aria-label="三期 CTA 连续层面">
+<header>
+ <div><div class="c-kicker">E 组　/　CTA　·　512 × 512</div><h1>右冠候选侧支 · 连续层面</h1></div>
+ <div class="c-legend"><span><i></i>主干</span><span><i class="b"></i>候选侧支</span><span><i class="r"></i>候选根部所在层</span></div>
+</header>
+<p class="c-note">仅有 <strong>67% 至 81% 的三个实采期相</strong>，往返慢放，未插帧，未覆盖完整心动周期。下方九幅图同步显示当前期相。窗宽 850 HU，窗位 305 HU。</p>
+<p id="cineStatus" role="status">正在读取本地图像…</p>
+<div class="c-grid">
+ <figure class="c-primary">
+  <figcaption><b id="sliceTitle">74% · 第 0 层</b><span id="sliceMode">固定层</span><button id="screen">全屏</button></figcaption>
+  <canvas width="512" height="512" id="fullSlice" aria-label="当前 CTA 全幅切片"></canvas>
+  <div class="c-guide"><span>在全图上垂直拖动或滚轮切层</span><span id="distance"></span></div>
+ </figure>
+ <aside class="c-side">
+  <div class="c-aux">
+   <div class="c-window"><canvas id="detailSlice" width="512" height="512" aria-label="分叉附近放大"></canvas><span class="c-stamp">分叉局部 · 视野宽度 ¼</span></div>
+   <div class="c-neighbors">
+    <button class="c-window" id="prevSlice"><canvas width="256" height="256"></canvas><span class="c-stamp"></span></button>
+    <button class="c-window" id="nextSlice"><canvas width="256" height="256"></canvas><span class="c-stamp"></span></button>
+   </div>
+  </div>
+  <div class="c-controls">
+   <div class="c-row c-phase" role="group" aria-label="手动切换期相">
+    <button id="phaseBack" aria-label="上一期">‹</button>
+    <button data-phase="67">67%</button><button data-phase="74">74%</button><button data-phase="81">81%</button>
+    <button id="phaseNext" aria-label="下一期">›</button>
+   </div>
+   <div class="c-row">
+    <button id="playPhase">暂停期相</button>
+    <span id="mode" class="c-grow">期相往返</span>
+    <label>速度<select id="rate"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="10">10×</option></select></label>
+   </div>
+   <div class="c-row rule">
+    <span>−4</span><input class="c-grow" id="layerSlider" type="range" min="0" max="8" value="4" step="1" aria-label="手动切层"><span>+4</span>
+    <button id="scan">扫视层面</button>
+   </div>
+   <div class="c-tools">
+    <button id="follow" aria-pressed="false">跟随根部</button>
+    <button id="overlay" aria-pressed="true">血管标线</button>
+    <button id="homeSlice">回到中心层</button>
+   </div>
+   <p class="c-note" id="layerHelp" style="margin:0">固定层对比三期。跟随根部会按期相更换切片。</p>
+  </div>
+ </aside>
+</div>
+<div class="c-strip" id="sliceStrip" role="group" aria-label="九层连续全幅切片"></div>
+<div class="c-guide">
+<span>白环只在各期根部所在层显示。层面间距以本机重建记录为准。</span>
+ <span class="c-keys"><kbd>空格</kbd> 播放 / 暂停　<kbd>← →</kbd> 逐期　<kbd>↑ ↓</kbd> 切层　<kbd>M</kbd> 标线　<kbd>F</kbd> 全屏</span>
+</div>
+</section>
+<!--XA_SYNC-->
+</main>
+<script>
+(() => {
+"use strict";
+const data=__CINE_DATA__;
+const panel=document.getElementById("cine");
+const el=id=>panel.querySelector("#"+id);
+const phases=[67,74,81], frames=[], tiles=[];
+const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+const signed=v=>v>0?"+"+v:v<0?"−"+Math.abs(v):"0";
+const layerName=z=>signed(z-4)+" 层";
+const crop=[0,1].map(i=>clamp(Math.round((Number.isFinite(data.focus?.[i])?data.focus[i]:.5)*512)-64,0,384));
+const rootLayer=()=>data.rootLayers[phase];
+let phase=1, layer=4, mode="phase", phaseDir=1, layerDir=1;
+let follow=false, marks=true, ready=false, timer, lastMode="phase";
+const phaseButtons=panel.querySelectorAll("[data-phase]");
+for(let z=0;z<9;z++){
+  const b=document.createElement("button");
+  const c=document.createElement("canvas");
+  c.width=c.height=160;
+  b.append(c,document.createTextNode(signed(z-4)));
+  b.setAttribute("aria-label","切换到 "+layerName(z));
+  b.onclick=()=>selectLayer(z);
+  el("sliceStrip").append(b);
+  tiles.push({b,c});
+}
+
+function paint(canvas,z,detail=false){
+  const ctx=canvas.getContext("2d"), size=canvas.width;
+  ctx.clearRect(0,0,size,size);
+  if(!ready || z<0 || z>8)return;
+  const source=detail?[...crop,128,128]:[0,0,512,512];
+  const [base,mark]=frames[phase][z];
+  ctx.drawImage(base,...source,0,0,size,size);
+  if(marks)ctx.drawImage(mark,...source,0,0,size,size);
+}
+function current(){return {phase:phases[phase],layer,mode,follow}}
+function draw(){
+  if(follow)layer=rootLayer();
+  el("sliceTitle").textContent=phases[phase]+"%　·　"+layerName(layer);
+  el("sliceMode").textContent=follow?"跟随根部":mode==="scan"?"层面扫视":"固定层";
+  el("distance").textContent=(layer===4?"中心层":"距中心 "+signed((layer-4)*.625)+" mm");
+  el("layerSlider").value=layer;
+  el("layerSlider").setAttribute("aria-valuetext",layerName(layer));
+  el("phaseBack").disabled=phase===0;
+  el("phaseNext").disabled=phase===2;
+  phaseButtons.forEach((b,i)=>b.setAttribute("aria-current",String(i===phase)));
+  el("overlay").setAttribute("aria-pressed",String(marks));
+  el("follow").setAttribute("aria-pressed",String(follow));
+  el("playPhase").textContent=mode==="phase"?"暂停期相":"播放期相";
+  el("scan").textContent=mode==="scan"?"暂停扫视":"扫视层面";
+  el("scan").setAttribute("aria-pressed",String(mode==="scan"));
+  el("mode").textContent=mode==="phase"?"期相往返":mode==="scan"?"固定期相":"已暂停";
+  el("layerHelp").textContent=follow?"按各期候选根部所在层切换。手动切层可退出跟随。":
+    mode==="scan"?"保持当前期相，按层序往返扫视。":"同一层可比较三期。开启跟随后，层面会随根部变化。";
+  paint(el("fullSlice"),layer);
+  paint(el("detailSlice"),layer,true);
+  for(const [id,z,tag] of [["prevSlice",layer-1,"前一层"],["nextSlice",layer+1,"后一层"]]){
+    const b=el(id);
+    b.disabled=z<0 || z>8;
+    b.querySelector("span").textContent=b.disabled?"无"+tag:tag+" · "+signed(z-4);
+    paint(b.querySelector("canvas"),z);
+  }
+  tiles.forEach(({b,c},z)=>{
+    b.setAttribute("aria-current",String(z===layer));
+    paint(c,z);
+  });
+  if(ready)document.dispatchEvent(new CustomEvent("cta-frame",{detail:current()}));
+}
+function schedule(){
+  clearTimeout(timer);
+  if(!ready || mode==="pause" || document.hidden)return;
+  timer=setTimeout(()=>{
+    if(mode==="phase"){
+      if(phase===0)phaseDir=1;
+      if(phase===2)phaseDir=-1;
+      phase+=phaseDir;
+    }else if(mode==="scan"){
+      if(layer===0)layerDir=1;
+      if(layer===8)layerDir=-1;
+      layer+=layerDir;
+    }
+    draw();
+    schedule();
+  },(mode==="scan"?410:data.playMs)/Number(el("rate").value));
+}
+function play(next){
+  mode=next;
+  if(mode!=="pause")lastMode=mode;
+  if(mode==="scan")follow=false;
+  draw();
+  schedule();
+}
+function selectPhase(n){
+  if(n<0 || n>2)return;
+  phase=n;
+  lastMode="phase";
+  play("pause");
+}
+function selectLayer(z){
+  if(z<0 || z>8)return;
+  follow=false;
+  layer=z;
+  if(mode==="scan")play("pause");
+  else draw();
+}
+el("playPhase").onclick=()=>play(mode==="phase"?"pause":"phase");
+el("scan").onclick=()=>play(mode==="scan"?"pause":"scan");
+el("rate").onchange=schedule;
+el("phaseBack").onclick=()=>selectPhase(phase-1);
+el("phaseNext").onclick=()=>selectPhase(phase+1);
+phaseButtons.forEach((b,i)=>b.onclick=()=>selectPhase(i));
+el("layerSlider").oninput=e=>selectLayer(Number(e.target.value));
+el("prevSlice").onclick=()=>selectLayer(layer-1);
+el("nextSlice").onclick=()=>selectLayer(layer+1);
+el("homeSlice").onclick=()=>selectLayer(4);
+el("overlay").onclick=()=>{marks=!marks;draw()};
+el("follow").onclick=()=>{
+  follow=!follow;
+  lastMode="phase";
+  if(mode==="scan")play("pause");
+  else draw();
+};
+
+let drag=null;
+const canvas=el("fullSlice");
+canvas.onpointerdown=e=>{
+  if(e.button!==0 || !e.isPrimary)return;
+  canvas.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,y:e.clientY,z:layer};
+};
+canvas.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const n=Math.round((e.clientY-drag.y)/Math.max(18,canvas.clientHeight/16));
+  const z=clamp(drag.z+n,0,8);
+  if(z!==layer)selectLayer(z);
+};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+  if(drag?.id===e.pointerId)drag=null;
+};
+let wheelTime=-Infinity;
+canvas.addEventListener("wheel",e=>{
+  if(e.ctrlKey || e.metaKey || !e.deltaY)return;
+  e.preventDefault();
+  if(e.timeStamp-wheelTime>100){
+    selectLayer(layer+Math.sign(e.deltaY));
+    wheelTime=e.timeStamp;
+  }
+},{passive:false});
+
+el("screen").onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await panel.requestFullscreen();
+  }catch{
+    el("cineStatus").textContent="当前浏览器未启用页面全屏，可使用浏览器的全屏功能。";
+  }
+};
+document.addEventListener("fullscreenchange",()=>{
+  el("screen").textContent=document.fullscreenElement===panel?"退出全屏":"全屏";
+});
+panel.querySelectorAll("button").forEach(b=>b.addEventListener("click",e=>{if(e.detail)b.blur()}));
+document.addEventListener("keydown",e=>{
+  if(e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented || e.target.isContentEditable)return;
+  if(e.target!==document.body && !panel.contains(e.target))return;
+  if(e.target.matches("select,input,textarea") || (e.target.matches("button") && e.code==="Space"))return;
+  const keys={
+    Space:()=>{if(!e.repeat)play(mode==="pause"?lastMode:"pause")},
+    ArrowLeft:()=>selectPhase(phase-1),ArrowRight:()=>selectPhase(phase+1),
+    ArrowUp:()=>selectLayer(layer-1),ArrowDown:()=>selectLayer(layer+1),
+    KeyM:()=>el("overlay").click(),KeyF:()=>el("screen").click()
+  };
+  if(keys[e.code]){e.preventDefault();keys[e.code]()}
+});
+document.addEventListener("visibilitychange",schedule);
+window.ctaCine={setPhase:p=>selectPhase(phases.indexOf(Number(p))),pause:()=>play("pause"),current};
+
+function load(src){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>img.naturalWidth===512 && img.naturalHeight===512?resolve(img):reject();
+    img.onerror=reject;
+    img.src=src;
+  });
+}
+draw();
+Promise.all(phases.map(p=>Promise.all(Array.from({length:9},(_,z)=>{
+  const name="p"+p+"_"+z+".png";
+  return Promise.all([load(name),load("mark_"+name)]);
+})))).then(images=>{
+  frames.push(...images);
+  ready=true;
+  el("cineStatus").textContent="";
+  draw();
+  schedule();
+}).catch(()=>{
+  ready=false;
+  play("pause");
+  el("cineStatus").textContent="无法读取完整的 27 幅切片及对应标线，请检查本地文件和图像尺寸。";
+});
+})();
+</script>
+</body>
+</html>

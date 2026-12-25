@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>E 组 · 右冠分叉复核</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink:#172e3b; --dim:#516673; --border:#d5e0e4; --accent:#006d64;
+  --soft:#e2f5ef; --white:#fff;
+  font:15px/1.55 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f7;color:var(--ink)}
+main{max-width:1490px;margin:auto;padding:22px clamp(12px,2.8vw,44px)}
+header,footer,.row,.actions,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer,.actions{flex-wrap:wrap}
+header{margin-bottom:14px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2vw,29px);font-weight:700;letter-spacing:.03em}
+h2{font-size:18px}
+.muted,footer{color:var(--dim);font-size:13px}
+.badge{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.08em}
+button,a{font:inherit}
+button{
+  color:var(--ink);background:white;border:1px solid var(--border);
+  border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;
+  min-height:37px;padding:6px 11px;touch-action:manipulation;
+}
+button:hover:enabled{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,a:focus-visible{outline:3px solid #3273cb;outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+button:disabled{color:#71818a;background:#eef2f4;border-color:#e2e9ec;cursor:default}
+#export{font-size:15px;min-height:43px;padding:9px 18px}
+#export:enabled{color:white;background:var(--accent);border-color:var(--accent)}
+#export:hover:enabled{background:#00564e}
+#progress{color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+#notice{margin-top:3px;font-size:13px;color:var(--dim)}
+.intro{margin-bottom:16px;color:#375462;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.25vw,18px)}
+.card{background:white;border:1px solid var(--border);border-radius:15px;padding:clamp(10px,1vw,15px);box-shadow:0 4px 12px #203d4807;min-width:0}
+.title{margin:0 1px 11px;min-height:30px}
+.state{font-size:13px;color:var(--dim);border-radius:7px;background:#eef3f6;padding:3px 8px}
+.state.done{background:var(--soft);color:var(--accent);font-weight:700}
+.stage{position:relative;border-radius:9px;overflow:hidden;background:#11191c;aspect-ratio:1}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;user-select:none}
+#cta canvas{cursor:grab}
+.stage .error{position:absolute;inset:38% 5% auto;color:white;text-align:center;pointer-events:none}
+.bar{gap:5px;margin:8px 0 11px;font-size:13px;color:var(--dim)}
+.bar button{min-height:32px;padding:2px 9px}
+.bar [data-zoom]{font-size:19px;line-height:1;width:34px}
+.factor{font-variant-numeric:tabular-nums;min-width:38px;text-align:center;color:var(--ink)}
+.space{flex:1}
+.tools,.choices,.layers{display:flex;gap:6px}
+.tools button,.choices button,.layers button{flex:1;padding:6px 3px}
+.tools button[data-tool="direction"]{flex:1.55}
+.hint{font-size:13px;color:var(--dim);margin:7px 0 10px;min-height:20px}
+.query{font-size:14px;font-weight:700;margin:10px 0 7px}
+.choices button[aria-pressed=true]{color:white;background:var(--accent)}
+.legend{display:flex;gap:14px;padding:11px 12px;color:#e8f1f5;background:#243b45;border-radius:8px;font-size:13px;flex-wrap:wrap;margin:12px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:3px;background:#41f3cb;border-radius:3px}
+.legend .side{background:#ffbd5c}
+.legend .ring{width:11px;height:11px;background:none;border-radius:50%;border:2px solid white}
+a{color:var(--accent);text-underline-offset:3px}
+footer{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+#results:not(:empty){margin-top:20px}
+#results{overflow:auto}
+#results table{border-collapse:collapse}
+#results th,#results td{padding:6px 10px;border-bottom:1px solid var(--border)}
+@media(max-width:1020px){
+  .bar,.hint,.state{font-size:12px}
+  .bar button{padding:3px 6px}
+  .tools button,.choices button{font-size:13px}
+  .bar .instruction{display:none}
+}
+@media(max-width:820px){
+  main{max-width:590px;padding-top:14px}
+  .grid{grid-template-columns:1fr}
+  .bar .instruction{display:inline}
+  .tools button,.choices button,.layers button{font-size:14px;min-height:42px}
+  .bar button{min-height:38px}
+  .bar [data-zoom]{width:38px}
+  .card{padding:12px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="badge">E 组　/　CTA × XA</div>
+      <h1>右冠分叉复核</h1>
+    </div>
+    <div>
+      <div class="actions">
+        <span id="progress" aria-live="polite">已判断 0 / 2</span>
+        <button type="button" id="export" disabled>导出二维标注 JSON</button>
+      </div>
+      <p id="notice" role="status">两幅 XA 均完成判断后可导出。</p>
+    </div>
+  </header>
+  <p class="intro">对照 CTA 白环，在两幅 XA 上分别判断是否为同一分叉。先点分叉根部，再按需标记<strong>侧支走向</strong>。不同或看不清时可直接选择，无需猜点。</p>
+  <div class="grid">
+    <section class="card" id="cta">
+      <div class="row title"><h2>CTA · 74% 期相</h2><span class="state">局部 MIP</span></div>
+      <div class="viewer"></div>
+      <div class="layers" role="group" aria-label="CTA 图层">
+        <button type="button" aria-pressed="true">候选标线</button>
+        <button type="button" aria-pressed="false">无标线</button>
+      </div>
+      <div class="legend">
+        <span><i></i>主干</span><span><i class="side"></i>侧支</span><span><i class="ring"></i>候选根部</span>
+      </div>
+      <p class="muted">主干由近端向远端大致从上到下。侧支点请沿琥珀色支路的方向选取，避开主干。两幅造影的显示方向可能不同。</p>
+    </section>
+    <section class="card" id="s4"></section>
+    <section class="card" id="s5"></section>
+  </div>
+  <div id="results"><!--RESULTS--></div>
+  <footer>
+    <span>仅供研究复核。标记只在本页内存中保留，刷新会清空。导出仅含二维标注与判断，不上传。</span>
+    <div class="actions"><a href="summary.json">本地结果摘要</a><a href="../rca_e_study_01/index.html">上一版研究页</a></div>
+  </footer>
+</main>
+<template id="viewer">
+  <div class="stage">
+    <canvas width="240" height="240"></canvas>
+    <div class="error" role="status">正在读取本地图像…</div>
+  </div>
+  <div class="bar">
+    <span class="instruction">拖动平移 · 双指缩放</span>
+    <span class="space"></span>
+    <button type="button" data-zoom="0.75" aria-label="缩小">−</button>
+    <span class="factor">1×</span>
+    <button type="button" data-zoom="1.3333333333333333" aria-label="放大">+</button>
+    <button type="button" class="reset">复位</button>
+  </div>
+</template>
+<template id="review">
+  <div class="row title"><h2></h2><span class="state" aria-live="polite">待判断</span></div>
+  <div class="viewer"></div>
+  <div class="tools" role="group" aria-label="标注位置">
+    <button type="button" data-tool="root" aria-pressed="true">① 根点</button>
+    <button type="button" data-tool="direction" aria-pressed="false" disabled>② 侧支点（可选）</button>
+    <button type="button" class="clear" disabled>清空</button>
+  </div>
+  <p class="hint" role="status">点击侧支从主干分出的位置。</p>
+  <div class="query">与 CTA 白环是同一分叉吗？</div>
+  <div class="choices" role="group" aria-label="是否为同一分叉">
+    <button type="button" data-choice="same" aria-pressed="false" disabled>同一分叉</button>
+    <button type="button" data-choice="different" aria-pressed="false" disabled>不同</button>
+    <button type="button" data-choice="unclear" aria-pressed="false" disabled>看不清</button>
+  </div>
+</template>
+<script>
+"use strict";
+const select = (e, s) => e.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const reviews = [];
+const download = document.getElementById("export");
+const notice = document.getElementById("notice");
+let referenceReady = false;
+
+function updateExport() {
+  const count = reviews.filter(v => v.data.decision !== null).length;
+  document.getElementById("progress").textContent = "已判断 " + count + " / 2";
+  download.disabled = count !== 2 || !referenceReady || !reviews.every(v => v.ready);
+  notice.textContent = download.disabled ? "两幅 XA 均完成判断后可导出。" : "检查两幅的判断后，点击导出。";
+}
+download.addEventListener("click", () => {
+  if (download.disabled) return;
+  const payload = {schema:"rca-e-branch-review-v1", group:"E", views:reviews.map(v => v.data)};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"}));
+  const link = document.createElement("a");
+  link.download = "rca_e_branch_review.json";
+  link.href = url;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  notice.textContent = "已请求下载。修改标注后请重新导出。";
+});
+
+function viewer(section, label, data, onPoint, onReady) {
+  const box = select(section, ".viewer");
+  box.append(document.getElementById("viewer").content.cloneNode(true));
+  const canvas = select(box, "canvas");
+  canvas.setAttribute("aria-label", label);
+  const ctx = canvas.getContext("2d");
+  const error = select(box, ".error");
+  const zoomButtons = box.querySelectorAll("[data-zoom]");
+  let scale = 1, x = 0, y = 0, image = null;
+
+  // The canvas spans image edges [0,240]. The exported origin is the
+  // centre of the upper-left pixel, half a pixel in from both edges.
+  function draw() {
+    const size = Math.round(canvas.clientWidth * window.devicePixelRatio);
+    if (!size) return;
+    if (size !== canvas.width) canvas.width = canvas.height = size;
+    ctx.setTransform(size/240, 0, 0, size/240, 0, 0);
+    ctx.clearRect(0, 0, 240, 240);
+    if (image && image.complete && image.naturalWidth === 240 && image.naturalHeight === 240) {
+      ctx.drawImage(image, x, y, 240*scale, 240*scale);
+    }
+    if (!data || !data.root) return;
+    const screen = p => [x+(p[0]+.5)*scale, y+(p[1]+.5)*scale];
+    const a = screen(data.root);
+    function stroke(color, width) {
+      ctx.strokeStyle = "#071116";
+      ctx.lineWidth = width + 1.6;
+      ctx.stroke();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+    if (data.direction) {
+      const b = screen(data.direction);
+      ctx.beginPath();
+      ctx.moveTo(...a);
+      ctx.lineTo(...b);
+      ctx.setLineDash([3, 2]);
+      stroke("#ffbd5c", 1);
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(...b, 3, 0, Math.PI*2);
+      stroke("#ffbd5c", 1.4);
+    }
+    ctx.beginPath();
+    ctx.arc(...a, 4.3, 0, Math.PI*2);
+    stroke("#fff", 1.4);
+  }
+  function move(next, from, to = from) {
+    const z = clamp(next, 1, 8);
+    x = clamp(to[0] - (from[0]-x)*z/scale, 240*(1-z), 0);
+    y = clamp(to[1] - (from[1]-y)*z/scale, 240*(1-z), 0);
+    scale = z;
+    select(box, ".factor").textContent = Number(z.toFixed(1)) + "×";
+    zoomButtons[0].disabled = z <= 1;
+    zoomButtons[1].disabled = z >= 8;
+    draw();
+  }
+  for (const button of zoomButtons) {
+    button.onclick = () => move(scale * Number(button.dataset.zoom), [120,120]);
+  }
+  select(box, ".reset").onclick = () => move(1, [120,120]);
+  const locate = e => {
+    const rect = canvas.getBoundingClientRect();
+    return [240*(e.clientX-rect.left)/rect.width, 240*(e.clientY-rect.top)/rect.height];
+  };
+  canvas.addEventListener("wheel", e => {
+    if (e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    move(scale*Math.pow(1.15, -Math.sign(e.deltaY)), locate(e));
+  }, {passive:false});
+
+  const pointers = new Map();
+  const distance = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
+  const mid = (a,b) => [(a[0]+b[0])/2, (a[1]+b[1])/2];
+  let tap = null;
+  canvas.onpointerdown = e => {
+    if (e.button !== 0) return;
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, locate(e));
+    tap = pointers.size === 1 ? {start:locate(e), time:e.timeStamp} : null;
+  };
+  canvas.onpointermove = e => {
+    if (!pointers.has(e.pointerId)) return;
+    const before = [...pointers.values()];
+    const p = locate(e);
+    if (tap && distance(p, tap.start)*canvas.clientWidth/240 < 5) return;
+    tap = null;
+    pointers.set(e.pointerId, p);
+    if (pointers.size === 1) move(scale, before[0], p);
+    if (pointers.size === 2) {
+      const after = [...pointers.values()];
+      move(scale * distance(...after) / Math.max(1, distance(...before)), mid(...before), mid(...after));
+    }
+  };
+  canvas.onpointerup = e => {
+    if (!pointers.delete(e.pointerId)) return;
+    const p = locate(e), start = tap;
+    tap = null;
+    if (!onPoint || !start || e.timeStamp - start.time > 650 ||
+        distance(p, start.start)*canvas.clientWidth/240 >= 5 || p.some(v => v<0 || v>240)) return;
+    const pixel = (a, offset) => Number(clamp((a-offset)/scale-.5, 0, 239).toFixed(2));
+    onPoint([pixel(p[0], x), pixel(p[1], y)]);
+  };
+  canvas.onpointercancel = canvas.onlostpointercapture = e => {
+    if (pointers.delete(e.pointerId)) tap = null;
+  };
+  new ResizeObserver(draw).observe(canvas);
+  move(1, [120,120]);
+  function load(src) {
+    const target = new Image();
+    image = target;
+    error.textContent = "正在读取本地图像…";
+    onReady(false);
+    draw();
+    target.onload = target.onerror = () => {
+      if (target !== image) return;
+      const ok = target.naturalWidth === 240 && target.naturalHeight === 240;
+      error.textContent = ok ? "" : "无法读取 240 × 240 图像，请检查本地文件。";
+      onReady(ok);
+      draw();
+    };
+    target.src = src;
+  }
+  return {draw, load, canvas};
+}
+
+const cta = document.getElementById("cta");
+const reference = viewer(cta, "CTA 局部投影", null, null, ok => {
+  referenceReady = ok;
+  updateExport();
+});
+const layers = cta.querySelectorAll(".layers button");
+layers.forEach((button, i) => {
+  button.onclick = () => {
+    layers.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    reference.load(i === 0 ? "branch.png" : "branch_plain.png");
+  };
+});
+reference.load("branch.png");
+
+function review(series, frame) {
+  const section = document.getElementById("s" + series);
+  section.append(document.getElementById("review").content.cloneNode(true));
+  const data = {series, frame, root:null, direction:null, decision:null};
+  const view = {data, ready:false};
+  reviews.push(view);
+  const title = "XA S" + series + " · 第 " + frame + " 帧";
+  select(section, "h2").textContent = title;
+  const state = select(section, ".state"), hint = select(section, ".hint");
+  const clear = select(section, ".clear");
+  const tools = section.querySelectorAll("[data-tool]");
+  const choices = section.querySelectorAll("[data-choice]");
+  let tool = "root";
+  const panel = viewer(section, title, data, point => {
+    if (!view.ready || !tool) return;
+    if (tool === "root") {
+      data.root = point;
+      data.direction = null;
+    } else {
+      if (!data.root) return;
+      if (Math.hypot(point[0]-data.root[0], point[1]-data.root[1]) < .5) {
+        hint.textContent = "侧支点与根点太近，请沿侧支稍远处再点。";
+        return;
+      }
+      data.direction = point;
+    }
+    data.decision = null;
+    tool = null;
+    render();
+  }, ok => {
+    view.ready = ok;
+    render();
+  });
+  function render() {
+    state.classList.toggle("done", !!data.decision);
+    state.textContent = data.decision ? "已判断" : "待判断";
+    clear.disabled = !data.root && !data.decision;
+    for (const b of tools) {
+      b.disabled = !view.ready || (b.dataset.tool === "direction" && !data.root);
+      b.setAttribute("aria-pressed", String(tool === b.dataset.tool));
+    }
+    tools[0].textContent = data.root ? "重标根点" : "① 根点";
+    tools[1].textContent = data.direction ? "重标侧支点" : "② 侧支点（可选）";
+    for (const b of choices) {
+      b.disabled = !view.ready || (b.dataset.choice === "same" && !data.root);
+      b.setAttribute("aria-pressed", String(data.decision === b.dataset.choice));
+    }
+    panel.canvas.style.cursor = tool ? "crosshair" : "grab";
+    if (tool === "root") {
+      hint.textContent = data.root ? "重标根点将清除侧支点和判断。" : "点击侧支从主干分出的位置。";
+    } else if (tool === "direction") {
+      hint.textContent = "沿侧支再点一处，避开主干。改点后需重新判断。";
+    } else if (data.decision) {
+      hint.textContent = "已确认当前选择。修改点位后需重新判断。";
+    } else {
+      hint.textContent = data.direction ? "白环为根点，黄环为侧支点。请判断。" : "根点已标。可选侧支点，或直接判断。";
+    }
+    panel.draw();
+    updateExport();
+  }
+  for (const b of tools) b.onclick = () => {
+    tool = b.dataset.tool;
+    render();
+  };
+  for (const b of choices) b.onclick = () => {
+    data.decision = b.dataset.choice;
+    tool = null;
+    render();
+  };
+  clear.onclick = () => {
+    data.root = data.direction = data.decision = null;
+    tool = "root";
+    render();
+  };
+  panel.load("../rca_cta_views_01/E_S" + series + "_F" + frame + ".png");
+}
+review(4, 17);
+review(5, 20);
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G 组 · 时间与约束复核</title>
+<style>
+:root{color-scheme:dark;--fg:#ebf4fe;--muted:#adc2d4;--base:#081420;--box:#102333;--line:#2b465d;--green:#6cf3c5;--cyan:#40e1ff;--gold:#ffda71;--red:#ff9988}
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--fg);font:15px/1.62 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1210px,95%);margin:auto;padding:20px 0 42px}
+nav,.line,.tools,header,.info{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(23px,3vw,32px);margin:.35em 0 0}h2{font-size:19px;margin:0}p{margin:.45em 0 .7em}p,small,nav,footer{color:var(--muted)}a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}
+button,select{cursor:pointer;font:inherit;color:var(--fg);background:#172e42;border:1px solid #365771;border-radius:7px;padding:5px 11px}
+button[aria-pressed=true],button:hover,tr.here{color:var(--green);background:#173f45;border-color:#45867a}
+input,label{cursor:pointer;accent-color:#66ebca}
+section,article{border-radius:14px;background:var(--box);border:1px solid var(--line);padding:14px;min-width:0}
+.triple{display:grid;grid-template-columns:1fr 1fr .91fr;gap:13px}
+figure{margin:7px 0;position:relative;overflow:hidden;border-radius:6px;aspect-ratio:1}
+img,svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tools{gap:7px;justify-content:flex-start}section{margin-bottom:13px}
+#steps{width:100%;margin:10px 0 7px}.gold{color:var(--gold)}.red{color:var(--red)}.cyan{color:var(--cyan)}.green{color:var(--green)}
+.info{gap:5px;font-size:14px}.info strong{font-size:18px}
+.big{font-size:26px}hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+#markers button{padding:4px 9px;font-size:14px}.second{margin-top:15px}
+.scroll{overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:14px}
+td,th{padding:8px;text-align:right}th{font-weight:500;color:var(--muted)}
+td{border-top:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+footer{font-size:13px;text-align:center}
+@media(max-width:975px){.triple{grid-template-columns:1fr 1fr}.triple article:last-child{grid-column:1/-1}.info{font-size:13px}}
+@media(max-width:625px){main{padding-top:11px}.triple{grid-template-columns:1fr}.line,.tools{gap:7px}section,article{padding:10px}.line{font-size:14px}button,select{padding:6px}.second{margin-top:12px}}
+</style>
+<main>
+<nav>G 组　/　连续时间复核<a href="index.html">← 运动分解报告</a></nav>
+<h1>同一张底图应当约束几个三维姿态？</h1>
+<p>第 15、16 步共用 S2 第 10 帧。试验给每张实拍图一个独立的时间点，再检验模型能否在缺失两张 S3 图像时预测主干位置。</p>
+<section>
+<div class="line"><div class="tools" id="markers"></div>
+<div class="tools"><label>运动先验 <select id="strength"><option value="1">原尺度</option><option value="2" selected>标准差 ×2</option><option value="4">标准差 ×4</option></select></label>
+<label>投影 <select id="model"><option value="dt">重复配对</option><option value="mid">单次曝光 · 中点</option><option selected value="ref">单次曝光 · 微调时间</option></select></label></div></div>
+<input type="range" min="1" max="36" value="15" id="steps" aria-label="配对步">
+<div class="line"><div class="tools"><button id="prev" aria-label="前一步">‹</button><b id="counter"></b><button id="next" aria-label="后一步">›</button></div>
+<div class="tools">
+<label class="cyan"><input id="obs" type="checkbox" checked>XA 提取</label>
+<label class="gold"><input id="old" type="checkbox" checked>旧版</label>
+<label class="green"><input id="new" type="checkbox" checked>试验</label>
+<label class="red"><input id="blind" type="checkbox" checked>移除 S3 两帧后</label>
+<button id="raw" aria-pressed="false">仅底图</button></div></div>
+</section>
+<div class="triple">
+<article id="s2"></article><article id="s3"></article>
+<article><h2 id="condition"></h2>
+<p id="times"></p><hr><div id="hiddenResult"></div>
+<p id="explain"></p><small>每幅图标注实际用于投影的时间。单次曝光模式下，同一步两路可取不同时间，不能当成一个同步三维姿态。</small>
+</article></div>
+<section class="second">
+<h2>全序列拟合与预测分开看</h2>
+<p>前 3 列误差均为 合格底图的平均线距。同一底图复用时先对它的多个结果取平均。最后两列只看 S3 第 15 帧。</p>
+<div class="scroll"><table><thead><tr><th>先验标准差</th><th>重复配对</th><th>单次中点</th><th>微调时间</th><th>最大步间变化¹</th><th>15 帧直接拟合</th><th>15 帧移除后</th></tr></thead><tbody id="comparison"></tbody></table></div>
+<p>弱化约束能降低拟合残差，但第 15 帧信号缺失时，预测偏差依然明显。红线来自同时移除 S3 第 14、15 帧的主干和分割响应后重算的连续时间模型。保留原路径、机位、其余帧和既有追踪结果。这是局部证据移除试验，路径与上游追踪仍可能包含这两帧的信息。</p>
+<small>¹ 对微调时间模型的相邻 S3 步，先取 193 个三维主干采样点位移的中位数，再取全程最大值，单位 mm。它描述模型跳变，不是三维定位误差。图像线距单位为原片 px。</small></section>
+<section><h2>已知时差的合成试验</h2>
+<p>对 8 步混合运动，在 S2 中引入峰值为 0.30 步的平滑偏移。两个端点固定，评估其余 6 个时刻。另对同步序列检查模型会不会引入虚假偏移。</p>
+<div class="scroll"><table><thead><tr><th>先验标准差</th><th>时间误差 · 调整前</th><th>调整后</th><th>最大找回偏移</th><th>同步时误调</th><th>三维 RMS 前 → 后</th></tr></thead><tbody id="syn"></tbody></table></div>
+<p>时间误差采用绝对误差均值，单位为步。三维 RMS 只来自已知真值的合成轨迹。试验只找回一小部分时间偏移，尚不能用连续时间模型推定真实心动时相。</p></section>
+<section><h2>计算约定</h2>
+<p>以 S3 的 36 张底图定义时间轴。对 S2 每张底图先取 DTW 配对步的均值，随后联合优化其中 21 个时间点，每个点最多前后偏移 0.45 步，保持时序单调。首尾和 4 个人工配对固定。通过三次样条在三维主干上求连续位置，影像使用实拍帧。</p>
+<p>运动先验的标准差倍数作用于参数幅度、速度、加速度。血管应变、搜索边界与时间偏移正则保持不变。两路非同步采集，步数不代表心电周期百分比。默认显示 ×2 便于比较，未替换旧模型。</p>
+</section>
+<footer>G 组本地研究　·　仅黄色主干参与原结果对照　·　<a href="../rca_g_step15_01/index.html">原第 15 步复核</a></footer>
+</main>
+<script id="data" type="application/json">__RESULTS__</script>
+<script>
+const $=k=>document.getElementById(k),D=JSON.parse($('data').textContent),fmt=(n,d=2)=>Number(n).toFixed(d);
+const mark=[13,14,15,16,17,20],scales=[1,2,4];let raw=false;
+const jump=t=>{$('steps').value=Math.max(1,Math.min(t,36));draw()};
+for(const t of mark){let b=document.createElement('button');b.textContent='步 '+t;b.dataset.id=t;b.onclick=()=>jump(t);$('markers').appendChild(b)}
+function row(id,s,values){
+ const tr=$(id).insertRow();tr.dataset.scale=s;
+ for(let v of ['×'+s,...values])tr.insertCell().textContent=v
+}
+for(const s of scales){
+ const a=D.scales[s],m=a.synthetic;
+ row('comparison',s,[...[a.base.mean,a.mid.mean,a.ref.mean].map(x=>fmt(x)),fmt(a.ref.max_jump)+' mm',fmt(a.frames[14].ref.px[1]),fmt(a.missing[1].mean)]);
+ row('syn',s,[fmt(m.mid.mae_steps,3),fmt(m.refined.mae_steps,3),fmt(Math.max(...m.refined.delta.map(Math.abs)),3),fmt(a.zero,3),fmt(m.mid.rms_mm,3)+' → '+fmt(m.refined.rms_mm,3)+' mm'])
+}
+function plot(path,color,dash){
+ if(!path||raw)return '';
+ const q=path.map(pt=>pt.join(',')).join(' ');
+ const l=(w,col)=>'<polyline points="'+q+'" stroke="'+col+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+ return l(2.1,'#071525')+l(1.19,color)
+}
+function draw(){
+ const t=Number($('steps').value),s=Number($('strength').value),a=D.scales[s],r=D.steps[t-1],m=$('model').value;
+ const h=a.frames[t-1][m],times=h.times||[t,t],miss=a.missing.find(item=>item.frame===t);
+ const blind=!!miss&&m==='ref';
+ $('counter').textContent='步 '+t+' / 36';
+ $('blind').disabled=!blind;
+ document.querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==t));
+ document.querySelectorAll('[data-scale]').forEach(tr=>tr.classList.toggle('here',tr.dataset.scale==s));
+ for(const [v,id] of ['s2','s3'].entries()){
+  const image='../rca_g_coupled_01/images/'+id+'_'+r.pair[v]+'.png';
+  const layers=($('old').checked?plot(r.old.p[v],'#ffda71','none'):'')+($('new').checked?plot(h.p[v],'#6cf3c5','none'):'')+
+   (v===1&&blind&&$('blind').checked?plot(miss.p,'#ff8b7a','4 1'):'')+($('obs').checked?plot(r.obs[v],'#40e1ff','2.3 1.6'):'');
+  const px=h.px[v]===null?'<small>主干未通过质检，仅参与软分割拟合</small>':'<span class="gold">旧版 '+fmt(r.old.px[v])+' px</span><span class="green">试验 <strong>'+fmt(h.px[v])+'</strong> px</span>';
+  $(id).innerHTML='<header><strong>'+id.toUpperCase()+' · 第 '+r.pair[v]+' 帧</strong><small>时间 '+fmt(times[v],3)+'</small></header><figure><img src="'+image+'" alt="'+id+' XA"><svg viewBox="-.5 -.5 240 240">'+layers+'</svg></figure><div class="info">'+px+'</div>'
+ }
+ $('condition').textContent=$('model').selectedOptions[0].textContent+' · ×'+s;
+ const mid=a.frames[t-1].mid.times[0];
+ $('times').textContent=m==='dt'?'两路共用第 '+t+' 步的同一个姿态。同一 S2 帧可能在多个配对步重复出现。':'S2 第 '+r.pair[0]+' 帧只使用一次。初始时间 '+fmt(mid,3)+'，实际使用 '+fmt(times[0],3)+'，S3 固定在第 '+t+' 步。';
+ $('hiddenResult').innerHTML=blind?'<small>移除两帧后，S3 第 '+t+' 帧误差</small><br><strong class="red big">'+fmt(miss.mean)+' px</strong>':'<a href="#" id="go">查看第 15 步的移除试验 ↗</a>';
+ if(!blind)$('go').onclick=e=>{e.preventDefault();$('model').value='ref';jump(15)};
+ $('explain').textContent=blind?'红线为移除两帧的图像证据后，对原位置的预测。它与青色 XA 提取线之间的偏差仍然很大。':'移除试验针对 S3 第 14、15 帧，使用微调时间模型。'
+}
+for(const id of ['steps','strength','model','old','new','obs','blind'])$(id).oninput=draw;
+$('prev').onclick=()=>jump(+$('steps').value-1);$('next').onclick=()=>jump(+$('steps').value+1);
+$('raw').onclick=()=>{raw=!raw;$('raw').setAttribute('aria-pressed',raw);draw()};draw();
+</script></html>

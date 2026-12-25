@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data: ; style-src 'unsafe-inline'; script-src 'self' file: 'unsafe-inline' blob:">
+<title>时序 DRR · 三维血管运动复现</title>
+<style>
+:root{color-scheme:dark;--fg:#eef4fb;--cyan:#53e7d1;--gold:#ffcc63;--light:#a6bcd0;--edge:#2b4053;--panel:#101f2e;--ground:#08131e;--blue:#94bcff;--gap:clamp(10px,1.5vh,20px);background:var(--ground);color:var(--fg);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,h3,figure,p{margin:0}a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}button,select{font:inherit;font-size:14px;line-height:1.4;border:1px solid #355068;color:#dbe8f4;background:#142739;border-radius:7px;padding:7px 12px;white-space:nowrap;cursor:pointer}button:hover,select:hover{border-color:var(--cyan)}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button[aria-pressed=true],.primary{background:var(--cyan);color:#071d24;font-weight:650;border-color:var(--cyan)}
+main{width:min(1600px,100%);padding:clamp(12px,1.6vw,28px);margin:auto}
+h1{font-weight:640;font-size:clamp(22px,2.05vw,32px);line-height:1.3;letter-spacing:.015em}
+h2{font-size:17px;font-weight:600}h3{font-size:15px;font-weight:620}small,.sub{font-size:13px;color:var(--light)}
+header,.row,.buttons,.around,.tag,.legend,.stat,.tools,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.around,footer{justify-content:space-between}
+header{margin-bottom:var(--gap)}.tag{color:var(--cyan);font-size:12px;letter-spacing:.09em;margin-bottom:4px}.tag:before{content:"";width:7px;height:7px;background:var(--cyan);border-radius:50%;box-shadow:0 0 10px #53e7d166}
+nav{display:flex;gap:18px}nav a{color:var(--light);padding:10px 4px 8px;font-size:15px;border-bottom:2px solid transparent}nav a[aria-current=page],nav a:hover{color:var(--cyan);border-color:var(--cyan);text-decoration:none}
+[hidden]{display:none!important}.stack{display:grid;gap:var(--gap)}.stack>*{min-width:0}.cards{display:grid;gap:var(--gap);grid-template-columns:1fr 1fr}
+article,.deck,.stats{border:1px solid var(--edge);border-radius:14px;background:var(--panel);min-width:0}
+article{padding:clamp(12px,1.2vw,22px)}
+.tools{gap:7px}.tools .sub{margin-right:4px}.tools .delay{margin-left:auto;color:var(--light);font-size:14px}
+#methods{gap:6px}#methods button{padding:7px 14px}
+em{font-style:normal;color:var(--cyan)}strong{font-weight:620}b{font-weight:620}i{font-style:normal;color:var(--gold)}
+.panes{display:grid;grid-template-columns:1fr 1.17fr;gap:var(--gap);height:clamp(310px,calc(100svh - 437px),600px)}
+.panes article{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:11px}
+.buttons{gap:6px}.buttons button,.buttons select{padding:5px 10px;font-size:13px}
+#stage{position:relative;border:1px solid #243b4d;border-radius:10px;background:radial-gradient(ellipse at center,#162d40 0,#091522 82%);overflow:hidden}
+.legend{position:absolute;top:11px;left:12px;display:grid;gap:3px;z-index:2;pointer-events:none;font-size:12px;color:#e0eaf3;background:#09152299;border-radius:7px;padding:6px 9px}
+.legend span:before,.point:before{content:"";display:inline-block;width:15px;height:3px;margin:0 6px 3px 0;border-radius:5px;background:var(--col,var(--gold))}
+#truth{color:var(--cyan);border-color:#30615e;background:#113234}#truth[aria-pressed=false]{color:var(--light);background:#172635;border-color:var(--edge)}
+.figures{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+figure{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.imagebox{display:grid;place-items:center;min-height:0;flex:auto;position:relative;border-radius:9px;background:#08141f;overflow:hidden}
+.imagebox canvas{width:100%;height:100%;object-fit:contain;position:absolute}
+figcaption{display:flex;justify-content:space-between;gap:5px;font-size:14px;align-items:center}
+.panes .sub{font-size:13px}
+.chip{background:#263346;color:#bed1ed;padding:3px 8px;border-radius:5px;font-size:12px}
+.deck{padding:11px 17px 14px}
+#plot{display:block;width:100%;height:clamp(75px,10vh,124px);cursor:crosshair;touch-action:none}
+#time{width:100%;accent-color:var(--cyan);margin:1px 0 0;cursor:pointer;display:block}
+#pos{font-size:14px;min-width:100px;color:var(--cyan);font-weight:600}
+.tiny{font-size:12px;color:var(--light)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:13px 0}
+.stat{display:grid;gap:3px;padding:0 20px;border-right:1px solid var(--edge)}.stat:last-child{border-right:none}
+.stat strong{font-size:clamp(21px,1.85vw,29px);line-height:1.2;color:var(--cyan);font-weight:600}
+.stat strong small{font-size:14px;font-weight:400;letter-spacing:0}
+footer{margin:10px 0 0;color:var(--light);font-size:12px}
+p{font-size:14px;line-height:1.8;color:#c6d6e4;margin-top:9px}
+table{width:100%;margin-top:10px;white-space:nowrap;border-collapse:collapse;text-align:right;font-size:14px}
+.table{overflow:auto}td,th{padding:10px;border-bottom:1px solid var(--edge)}th{font-size:13px;color:var(--light);font-weight:500}td:first-child,th:first-child{text-align:left;padding-left:4px}tbody tr:last-child td{border:0}.hot{background:#123139;color:var(--cyan)}
+td button{padding:4px 9px;font-size:13px}
+.item{display:grid;grid-template-columns:100px minmax(0,1fr) 80px;align-items:center;gap:12px;margin:16px 0}.item .axis{height:11px;border-radius:5px;background:#1f3448;overflow:hidden}.axis div{height:100%;border-radius:5px;background:var(--cyan)}.item:first-child .axis div{background:var(--gold)}
+.formula{padding:18px 10px;margin:13px 0 6px;border-radius:8px;text-align:center;font:italic 21px/1.6 Cambria,"Times New Roman",serif;color:var(--cyan);background:#0a1623;overflow-x:auto}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.step{border:1px solid #335265;border-radius:10px;background:#112738;padding:15px}
+.step strong{display:block;color:var(--cyan);margin-bottom:8px}
+.step small{font-size:14px}
+label{display:flex;gap:5px;align-items:center;color:#b8cada;font-size:13px;cursor:pointer}input[type=checkbox]{accent-color:var(--cyan)}
+@media(min-width:951px) and (max-height:785px){
+ :root{--gap:10px}main{padding:12px 18px}header .tag{margin:0}h1{font-size:23px}h2{font-size:16px}
+ .panes{height:clamp(300px,calc(100svh - 365px),442px)}
+ .panes article{padding:11px 14px;gap:7px}.stats{padding:9px 0}.stat{gap:1px}.stat strong{font-size:22px}
+ .deck{padding:8px 14px 9px}#plot{height:70px}.tools .delay,.panes .sub{font-size:12px}
+ footer{margin-top:6px}
+}
+@media(max-width:1100px){.stats .sub{font-size:12px}.stat{padding:0 12px}.tools .delay{font-size:12px}.tools .sub{display:none}.buttons button,#methods button{font-size:13px;padding:6px 8px}.stat strong{font-size:21px}.tiny{font-size:11px}.panes .sub{font-size:12px}.panes .around{gap:5px}.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:950px){.panes,.cards{grid-template-columns:1fr;height:auto}.tools .delay{margin-left:0}.panes article{gap:10px}.panes article:first-child{height:clamp(360px,55vh,480px)}.figures{height:min(40vw,390px)}.stat{padding:0 14px}.stats{grid-template-columns:1fr 1fr;gap:12px 0}.stat:nth-child(2){border:0}.deck>.around{gap:7px}nav{gap:14px}}
+@media(max-width:600px){.steps{grid-template-columns:1fr}main{padding:10px}.tools{gap:6px}.buttons button,#methods button,.buttons select{padding:6px 7px;font-size:12px}#methods{display:grid;grid-template-columns:1fr 1fr;width:100%}.panes article{padding:10px}.panes article:first-child{height:355px}.panes article .sub{font-size:11px}.legend{font-size:11px;left:4px;top:4px;padding:3px 4px}.stats{padding:12px 0}.stat{padding:0 10px}.stat strong{font-size:19px}h2{font-size:15px}.around{gap:6px}.deck{padding:11px 9px}.deck>.around{align-items:start}.figures{gap:6px}figcaption{font-size:12px}figcaption small, .stat strong small{font-size:11px}.stat .sub{font-size:11px}#plot{height:93px}header{gap:5px}nav{width:100%;justify-content:space-between}nav a{font-size:14px}.item{grid-template-columns:75px auto 67px}.formula{font-size:16px}.tag{font-size:11px}.buttons{gap:5px}.row{gap:6px}.deck .sub{font-size:12px}}
+@media(min-width:951px) and (min-height:786px){.panes{height:clamp(295px,calc(100svh - 485px),590px)}}
+@media(min-width:951px) and (max-height:785px){.panes{height:clamp(269px,calc(100svh - 385px),442px)}}
+</style></head>
+<body><main>
+<header><div><div class="tag">合成实验　/　锥束投影　/　已知三维真值</div><h1>时序 DRR · 三维血管运动复现</h1></div>
+<nav><a href="#motion">动态实验</a><a href="compare.html">同步对比 ↗</a><a href="#errors">误差验证</a><a href="#design">数学方案</a></nav></header>
+<section class="stack" id="motion">
+<div class="tools"><span class="sub">三维驱动方式</span>
+<div class="buttons" id="methods">
+<button data-m="cta">仅三期 CTA</button><button data-m="frame">逐帧 DRR</button><button data-m="fixed">时序 DRR · 未校时</button><button data-m="joint" aria-pressed="true">时序 DRR · 联合校时</button></div>
+<span class="delay" id="clock"></span></div>
+<div class="panes">
+<article>
+<div class="around"><h2>三维运动对照</h2><div class="buttons"><button id="truth" aria-pressed="true">显示真值</button><button id="reset">复位</button></div></div>
+<div id="stage"><div class="legend"><span>三维估计</span><span id="truthText" style="--col:#53e7d1">真值中心线</span></div></div>
+<div class="around"><span class="sub">当前三维 RMS　<i id="currentError"></i></span><span class="tiny">拖动旋转 · 滚轮缩放</span></div>
+</article>
+<article>
+<div class="around"><h2>投影核对</h2><div class="buttons" id="views"><button data-v="0">A</button><button data-v="1">B</button><button data-v="2" aria-pressed="true">C · 留出</button></div></div>
+<div class="figures">
+<figure><figcaption>合成 XA <small id="frame"></small></figcaption><div class="imagebox"><canvas id="observed" width="96" height="96"></canvas></div></figure>
+<figure><figcaption><span id="predLabel">预测 DRR</span><small id="ncc"></small></figcaption><div class="imagebox"><canvas id="predicted" width="96" height="96"></canvas></div></figure>
+</div>
+<div class="around"><span class="sub" id="frameNote"></span><label><input id="diff" type="checkbox">差异叠加</label></div>
+</article>
+</div>
+<div class="deck"><div class="around">
+<div class="buttons"><button id="play" class="primary">▶ 播放</button><button id="prev" aria-label="上一帧">◀</button><button id="next" aria-label="下一帧">▶</button>
+<select id="speed" aria-label="播放速度"><option value="0.125">0.125×</option><option value="0.25" selected>0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option></select>
+<span id="pos"></span></div>
+<div class="row"><span class="sub point">三维误差 mm</span><span class="sub point" style="--col:#53e7d1">CTA 三期</span><span class="sub point" style="--col:#95b6ff">留出时刻</span><button id="hold">下一留出帧</button></div>
+</div>
+<canvas id="plot" aria-label="按时间显示的三维均方根误差曲线"></canvas>
+<input id="time" type="range" min="0" max="99" value="8" aria-label="周期位置">
+</div>
+<div class="stats" id="indicators"></div>
+</section>
+<section class="stack" id="errors" hidden>
+<article><div class="around"><h2>同一棵血管树，四种运动估计方法</h2><span class="chip">噪声种子 730 · 已知机位</span></div>
+<div class="table"><table><thead><tr><th>驱动方式</th><th>全周期三维 RMS</th><th>留出三维 RMS</th><th>留出 C 投影 RMS</th><th>加速度 RMS 误差</th><th>C 图像 NCC ↑</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p>每侧 25 帧，按编号从 A、B 同时扣除第 3、8、13、18、23 帧，只把剩下的 40 张图交给求解器。三维留出误差按 A 时钟的 5 个时刻统计。C 机位整段 25 帧只用于评分。点击方法名可在同一时刻切换模型。</p>
+</article>
+<div class="cards">
+<article><h2>驱动帧数越多，精度就越高吗？</h2><p>固定时钟、噪声、曝光与机位，只扩大 A、B 各自的训练帧集合。统一比较未参与拟合的 C 视角。</p><div id="ablation"></div><p id="densityResult"></p></article>
+<article><h2>隐藏两个视角的时间差，再反推</h2>
+<div class="table"><table><thead><tr><th>设置偏移</th><th>估计偏移</th><th>绝对误差</th><th>C 投影 RMS</th></tr></thead><tbody id="lags"></tbody></table></div>
+<p>以 A 为时钟，正值表示 B 在同编号时刻稍后曝光。每帧 40 ms，拟合从零偏移开始。这里只改变一个固定偏移，未模拟分次拍摄时的心率漂移。</p>
+</article></div>
+<article><h2>哪些时刻从造影中获益最大？</h2>
+<div class="table"><table><thead><tr><th>留出编号</th><th>A 时钟相位</th><th>仅三期 CTA</th><th>逐帧 DRR</th><th>时序未校时</th><th>时序联合校时</th></tr></thead><tbody id="perTime"></tbody></table></div>
+<p>三期 CTA 位于 45%、57%、69%。第 18 帧落在 68%，紧邻一个已知形状，直接插值在这里更准。整体误差下降不保证每个时刻都改善。点击帧号查看三维局部差异。</p></article>
+<article><h2>重复性与指标</h2><p id="repeats"></p>
+<p>三维 RMS 对应全树 161 个同名点的位置均方根误差，全周期取 100 个时刻。投影 RMS 比较 C 机位上已知同名点，单位为本例 96 × 96 合成影像像素。NCC 是预测与观测图像的归一化互相关，越高越好。加速度误差用 10 ms 间隔的周期二阶差分，与真实加速度比较。没有使用临床原片。</p></article></section>
+<section class="stack" id="design" hidden>
+<article><h2>时间如何进入 DRR？</h2>
+<p>用 CTA 定义三维结构，用 XA 约束连续运动。每一张造影图都有自己的曝光时间，优化器根据所有训练图像的像素差异调整同一条三维轨迹。</p>
+<div class="steps">
+<div class="step"><strong>01　建立三维参考</strong><small>把 57% 的血管表示成 161 个带宽度的三维点，45% 和 69% 给出额外约束。</small></div>
+<div class="step"><strong>02　定义运动</strong><small>三个方向的平移，叠加缩放、扭转、弯曲。每种运动随时间由周期三次样条表示。</small></div>
+<div class="step"><strong>03　模拟曝光</strong><small>在每帧 12 ms 的曝光窗口内取多个时刻。对各时刻的血管衰减场沿锥束射线积分。</small></div>
+<div class="step"><strong>04　共同求解</strong><small>联合估计运动和 B 相对 A 的时间差。把求得的三维运动投向未见过的机位 C 检验。</small></div></div>
+</article>
+<div class="cards">
+<article><h2>一个连续的三维形状函数</h2><div class="formula">X(t) = X₅₇ + Σₘ Uₘ qₘ(t)</div><p>Uₘ 给出空间位移模式。每条 qₘ 曲线由 12 个时间控制点决定，在 57% 参考处归零。去掉重复的常数自由度后，6 组模式只有 66 个独立运动参数。A 提供时钟，另估计 B 的一个固定帧移。</p></article>
+<article><h2>像素记录的是一小段时间</h2><div class="formula">P(t) = ∫ μ(x, t) ds<br>Ŷ = −log ⟨exp(−P(t))⟩<sub>曝光</sub></div><p>每个空间点用球形高斯表示，射线积分可解析计算。先平均探测器的透射强度，再取负对数。模拟器在一次曝光中采样 5 次，时序求解器采样 3 次。</p></article>
+</div>
+<article><h2>哪些量能由造影确定？</h2>
+<div class="formula">min　Σ (1 − NCC) + λ₁ E<sub>CTA</sub> + λ₂ E<sub>时间</sub> + λ₃ E<sub>幅度</sub></div>
+<p>第一项比较实际观测与预测 DRR，另外三项约束 CTA 对应点、时间控制点的二阶差分和运动幅度。对整段图像求导，采用由粗到细的 L-BFGS-B 迭代。校时前后的两种时序模型只相差一个可估计的时间偏移。逐帧基线采用瞬时投影，独立估计每帧 6 个运动参数，缺帧时使用周期三次插值。</p>
+<p>体模真值包含额外的局部变形，图像含噪声、造影剂强度变化与模糊。已知机位、空间模态、点对应和 1 秒周期有利于求解。三维误差只表示合成条件下的可恢复性。</p></article>
+<article><h2>如何迁移到 G 组</h2><p>先在三期 CTA 建立心肌与右冠的对应关系，用分叉点和静态背景核对机位，之后以 XA 可见血管驱动局部运动。分次造影可在稳定帧段估计单调时间映射。未见全周期时不强制闭环。用未参与拟合的实拍帧检查时序，用独立视角检验深度。</p>
+<p>真实 XA 含背景、散射和不均匀显影。若先分割，需改用投影占据或中心线距离。没有独立三维真值时应报告二维误差，并标明哪些组织的运动主要由 CTA 先验推断。</p>
+<p><a href="design.md">完整推导与验证记录 ↗</a>　<a href="https://pubmed.ncbi.nlm.nih.gov/12774895/" target="_blank" rel="noopener noreferrer">双平面冠脉追踪研究 ↗</a>　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3693749/" target="_blank" rel="noopener noreferrer">形变模型与 DRR 研究 ↗</a></p>
+</article>
+</section>
+<footer><span>合成血管 · 无患者数据　/　1 秒周期　/　25 帧每视角　/　3D 以 10 ms 采样，影像显示最近帧</span><span>仅验证方法可行性，毫米结果不能外推到病例</span></footer>
+</main>
+<script src="three-local.js"></script><script src="data.js"></script><script src="sensitivity.js"></script><script src="images.js"></script><script src="scene.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.getElementById(s),all=s=>Array.from(document.querySelectorAll(s));
+const D=window.STUDY, C=window.CHECKS, r=D.summary, m=r.metrics, names={cta:'仅三期 CTA',frame:'逐帧 DRR',fixed:'时序未校时',joint:'时序联合校时'};
+const keys=Object.keys(names),scene=window.initMotionScene($('stage'),D),pictures={};
+let k='joint',i=8,v=2,show=true,playing=false,handle,base,loaded=false;
+const f=(x,n=3)=>Number(x).toFixed(n),titles=['A','B','C'];
+const assets=[];
+for(let a=0;a<3;a++)for(const name of ['xa',...keys]){
+ const s=a+'_'+name,im=new Image();im.src=window.SPRITES[s];pictures[s]=im;assets.push(im.decode())
+}
+function pause(){
+ playing=false;cancelAnimationFrame(handle);$('play').textContent='▶ 播放'
+}
+function run(now){
+ if(!playing)return;
+ if(base===null)base=now;
+ const step=10/Number($('speed').value);
+ const n=Math.floor((now-base)/step);
+ if(n>0){base+=step*n;seek((i+n)%100)}
+ handle=requestAnimationFrame(run)
+}
+function toggle(){
+ if(playing)return pause();
+ playing=true;base=null;$('play').textContent='Ⅱ 暂停';handle=requestAnimationFrame(run)
+}
+function image(id,key,index){
+ const c=$(id).getContext('2d',{willReadFrequently:true});
+ c.drawImage(pictures[key],(index%5)*96,Math.floor(index/5)*96,96,96,0,0,96,96);
+ return c
+}
+function picturesAt(){
+ if(!loaded)return;
+ const j=Math.round(i/4)%25,held=D.hold.includes(j),overlay=$('diff').checked;
+ const p=image('predicted',v+'_'+k,j),o=image('observed',v+'_xa',j);
+ if(overlay){
+  const a=p.getImageData(0,0,96,96),b=o.getImageData(0,0,96,96);
+  for(let l=0;l<a.data.length;l+=4){
+   const t=Math.max(0,(225-a.data[l])*2.5),s=Math.max(0,(225-b.data[l])*2.5);
+   a.data[l]=9+t+.12*s;a.data[l+1]=18+.65*t+.83*s;a.data[l+2]=26+.21*t+.77*s;
+  }
+  p.putImageData(a,0,0)
+ }
+ $('frame').textContent=titles[v]+' · 第 '+(j+1)+' 帧';
+ $('ncc').textContent='NCC '+f(D.ncc[v+'_'+k][j]);
+ $('predLabel').textContent=overlay?'估计金 / 观测青':'预测 DRR';
+ const kind=v===2?'整段留出':held?'该帧留出':k==='cta'?'仅作对照':'用于拟合';
+ $('frameNote').textContent=kind+'　·　'+(v===1?'B 延迟按各方法估计值回投':'曝光中心 '+j*40+' ms')
+}
+function plot(){
+ const cvs=$('plot'),w=cvs.clientWidth,h=cvs.clientHeight;
+ if(!w||!h)return;
+ const dpr=Math.min(2,devicePixelRatio||1);
+ if(cvs.width!==Math.round(w*dpr)||cvs.height!==Math.round(h*dpr)){cvs.width=Math.round(w*dpr);cvs.height=Math.round(h*dpr)}
+ const ctx=cvs.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const y=m[k].rms_t,max=Math.ceil(Math.max(...y)*2)/2;
+ const X=j=>31+(w-50)*j/100,Y=q=>h-18-(h-30)*q/max;
+ const line=(a,b,c,d,col,thick=1)=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.lineWidth=thick;ctx.strokeStyle=col;ctx.stroke()};
+ ctx.fillStyle='#a8bdce';ctx.font='11px Segoe UI';ctx.textAlign='right';
+ for(const z of [0,max/2,max]){line(30,Y(z),w-19,Y(z),'#2a4053');ctx.fillText(Number(z.toFixed(2)),26,Y(z)+3)}
+ ctx.textAlign='center';
+ for(let j=0;j<=100;j+=w<470?25:10)ctx.fillText(j+'%',X(j),h-2);
+ ctx.setLineDash([3,3]);for(const j of D.ct){line(X(j),7,X(j),h-18,'#53e7d1',1.4)}
+ ctx.setLineDash([]);ctx.beginPath();ctx.strokeStyle='#ffcb61';ctx.lineWidth=2.1;
+ for(let j=0;j<=100;j++)ctx.lineTo(X(j),Y(y[j%100]));ctx.stroke();
+ for(const j of D.hold){ctx.beginPath();ctx.arc(X(j*4),Y(y[j*4]),4.2,0,7);ctx.fillStyle='#95b6ff';ctx.fill()}
+ line(X(i),4,X(i),h-17,'#fff',1.5);ctx.beginPath();ctx.arc(X(i),Y(y[i]),4.5,0,7);ctx.fillStyle='#fff';ctx.fill()
+}
+function seek(n){
+ i=Math.round(n+100)%100;scene.update(i,k,show);
+ $('time').value=i;$('pos').textContent=i*10+' ms　'+i+'%';
+ $('currentError').textContent=f(m[k].rms_t[i])+' mm';
+ picturesAt();plot()
+}
+function setMethod(value){
+ k=value;all('[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===k)));
+ const err=m[k];
+ $('clock').innerHTML=k==='joint'?'B 相对 A　真值 16.8 ms　估计 <em>'+f(r.diag.joint.lag*40,2)+' ms</em>':k==='cta'?'仅用 45% / 57% / 69% 三个形状':'两视角按同编号对齐，未估计时间差';
+ $('indicators').innerHTML=[['留出三维 RMS',f(err.hold_mm.rms),'mm'],['未见角度 C · 投影 RMS',f(err.third_px.rms),'px'],['加速度 RMS 误差',f(err.acc_mm_s2.rms,1),'mm/s²'],['C 图像相关性',f(err.third_ncc,4),'NCC']].map(x=>'<div class="stat"><span class="sub">'+x[0]+'</span><strong>'+x[1]+' <small>'+x[2]+'</small></strong></div>').join('');
+ seek(i)
+}
+function changeView(n){
+ v=n;all('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===n)));picturesAt()
+}
+function jump(t,method){pause();i=t;location.hash='motion';setMethod(method)}
+function tabs(){
+ const name=['#errors','#design'].includes(location.hash)?location.hash:'#motion';
+ for(const e of all('main>section'))e.hidden=('#'+e.id)!==name;
+ for(const link of all('nav a'))link.setAttribute('aria-current',link.hash===name?'page':'false');
+ pause();window.scrollTo(0,0);if(name==='#motion')seek(i)
+}
+const td=a=>a.map(q=>'<td>'+q+'</td>').join('');
+function scores(){
+ $('summary').innerHTML=keys.map(key=>{
+ const a=m[key];return '<tr class="'+(key==='joint'?'hot':'')+'">'+td(['<button data-show="'+key+'">'+names[key]+'</button>',f(a.all_mm.rms)+' mm',f(a.hold_mm.rms)+' mm',f(a.third_px.rms)+' px',f(a.acc_mm_s2.rms,1)+' mm/s²',f(a.third_ncc,4)])+'</tr>'
+ }).join('');
+ $('perTime').innerHTML=D.hold.map((j,n)=>'<tr>'+td(['<button data-seek="'+j*4+'">第 '+(j+1)+' 帧 ↗</button>',j*4+'%',...keys.map(q=>f(m[q].hold_by_frame[n])+' mm')])+'</tr>').join('');
+ const max=Math.max(...C.density.map(q=>q.third));
+ $('ablation').innerHTML=C.density.map(q=>'<div class="item"><span>'+q.count+' 帧 / 侧</span><div class="axis"><div style="width:'+q.third/max*100+'%"></div></div><b>'+f(q.third)+' px</b></div>').join('');
+ $('densityResult').textContent='每侧 5 帧增加到 10 帧时改善明显，20 帧与 25 帧的差距只有 '+f(Math.abs(C.density[2].third-C.density[3].third),4)+' px。25 帧实验没有时间留出，只看机位 C。';
+ $('lags').innerHTML=C.shifts.map(q=>'<tr>'+td([f(q.true,2)+' 帧',f(q.lag)+' 帧',f(Math.abs(q.lag-q.true)*40,2)+' ms',f(q.third)+' px'])+'</tr>').join('');
+ const q=C.repeats.map(q=>q.metrics.joint[0]);
+ $('repeats').textContent='同一运动在五组噪声下重复，联合校时的留出三维 RMS 范围是 '+f(Math.min(...q))+'–'+f(Math.max(...q))+' mm。这只反映对噪声的敏感度，尚未检验其他解剖结构。';
+ all('[data-show]').forEach(b=>b.onclick=()=>jump(i,b.dataset.show));
+ all('[data-seek]').forEach(b=>b.onclick=()=>jump(+b.dataset.seek,'joint'))
+}
+$('truth').onclick=()=>{show=!show;$('truthText').hidden=!show;$('truth').setAttribute('aria-pressed',String(show));seek(i)};
+$('reset').onclick=()=>scene.reset();$('diff').onchange=picturesAt;
+$('hold').onclick=()=>{pause();seek((D.hold.find(j=>j*4>i)??D.hold[0])*4)};
+$('prev').onclick=()=>{pause();seek((Math.ceil(i/4)-1)*4)};
+$('next').onclick=()=>{pause();seek((Math.floor(i/4)+1)*4)};
+$('play').onclick=toggle;$('speed').onchange=()=>base=null;
+$('time').oninput=e=>{pause();seek(+e.target.value)};
+$('plot').onpointerdown=e=>{pause();const b=$('plot').getBoundingClientRect();seek(Math.max(0,Math.min(99,Math.round((e.clientX-b.left-31)*100/(b.width-50)))))};
+all('[data-m]').forEach(b=>b.onclick=()=>setMethod(b.dataset.m));all('[data-v]').forEach(b=>b.onclick=()=>changeView(+b.dataset.v));
+window.addEventListener('resize',plot);window.addEventListener('hashchange',tabs);
+window.addEventListener('keydown',e=>{if($('motion').hidden||e.target.closest('button,input,select,a'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='ArrowRight'||e.code==='ArrowLeft'){pause();seek(i+(e.code==='ArrowRight'?1:-1))}});
+scores();tabs();setMethod('joint');changeView(2);
+Promise.all([...assets,scene.ready]).then(()=>{loaded=true;seek(i);document.body.dataset.ready='true'}).catch(e=>{document.body.dataset.ready='failed';$('frameNote').textContent='请保留整个离线文件夹。';console.error(e)});
+})();
+</script>
+</body></html>

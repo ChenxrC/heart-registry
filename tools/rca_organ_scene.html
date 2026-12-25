@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self' file: blob:; style-src 'unsafe-inline'; img-src 'self' file:">
+<title>G 组 · 57% CTA 心脏三维展示</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1018;--text:#edf4fa;--muted:#a8bccc;--line:#283948;--c:#68e5cf;--panel:#0f1c29}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;height:100dvh;min-height:568px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(9px,1.75vh,18px);max-width:1700px;padding:clamp(12px,2.2vh,24px) clamp(14px,2.4vw,42px)}
+header,.row,.buttons,.label,.toolbar,footer{display:flex;align-items:center;gap:8px}
+header,.row,.toolbar,footer{justify-content:space-between}
+header .buttons{flex-wrap:wrap}
+#toMotion{background:#193536;border:1px solid #387271;padding:6px 10px;border-radius:7px;color:#88eddf;text-decoration:none;white-space:nowrap;font-size:13px}
+#toMotion:hover{background:#234848}
+h1,h2,p{margin:0}
+h1{font-size:clamp(20px,2.2vw,32px);line-height:1.35;letter-spacing:.03em;font-weight:640;margin-top:3px}
+h2{font-size:16px;font-weight:600}.kicker{color:var(--c);font-size:13px;letter-spacing:.05em}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:13px;line-height:1.4;border:1px solid #32475a;border-radius:7px;background:#152435;color:#e2eaf3;padding:7px 13px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#758fa6;background:#1d3449}
+button:focus-visible,input:focus-visible,#stage:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+button[aria-pressed=true]:not(.toggle){color:#0b2526;background:var(--c);border-color:var(--c);font-weight:620}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,25vw,338px);gap:14px;min-height:0}
+.viewer{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px}
+#traceControls{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+#traceControls button{padding:6px 11px}
+#traceControls button[aria-pressed=true]{color:var(--trace);background:#262922;border-color:color-mix(in srgb,var(--trace) 54%,#0d1b25)}
+#traceControls button[aria-pressed=true]:before{content:'✓';font-size:12px}
+#depthLabel{font-size:12px;color:#c3d3e0;margin-left:auto}
+#traceNote{overflow-wrap:anywhere}
+#legend .part[data-rca] .toggle[aria-pressed=true]{color:var(--trace);font-weight:600}
+#stage,aside{border:1px solid var(--line);border-radius:15px;position:relative;min-height:0;overflow:hidden}
+#stage{background:radial-gradient(ellipse at 48% 45%,#19334a 0,#101f2e 53%,#0b1621 90%);isolation:isolate;cursor:grab;touch-action:none;user-select:none}
+#stage:active{cursor:grabbing}
+#stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#7393ab0b 1px,transparent 1px),linear-gradient(90deg,#7393ab0b 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
+#stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+#stage .toolbar,#focus,#orientation,#loading{z-index:1;position:absolute;pointer-events:none}
+#stage .toolbar{bottom:12px;right:14px;gap:5px}
+#stage .toolbar button{pointer-events:auto;padding:5px 8px;min-width:31px;background:#0d1a27d9;border-radius:6px;font-size:16px}
+#scale{min-width:48px;font-size:13px;text-align:center;color:#c5d8eb;background:#0c152099;border-radius:4px}
+#focus{top:14px;left:14px;background:#08131ecc;border:1px solid #345064cc;padding:5px 10px;border-radius:6px;font-size:13px;display:flex;align-items:center;gap:8px}
+#focus:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent,var(--c))}
+#orientation{left:11px;bottom:8px;width:102px;height:102px}
+#loading{inset:0;display:grid;place-items:center;color:var(--muted)}
+#stage[data-ready="true"] #loading{display:none}
+aside{padding:clamp(12px,1.5vw,22px);display:flex;flex-direction:column;gap:clamp(10px,1.9vh,18px);background:linear-gradient(#132333,#0e1a27)}
+small,footer{color:var(--muted);font-size:12px}
+#presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#presets button{padding:6px}
+#legend{flex:1;display:grid;grid-auto-rows:minmax(31px,1fr);min-height:0;overflow:auto}
+.part{display:flex;justify-content:space-between;align-items:center;gap:5px;border-top:1px solid #263a4a;min-height:31px}
+.part:last-child{border-bottom:1px solid #263a4a}
+.part[data-active=true]{background:linear-gradient(90deg,#78e5ce0b,transparent)}
+.part .toggle{justify-content:flex-start;flex:1;border:none;color:#8498ab;background:transparent;padding:5px 3px;font-size:14px;gap:10px}
+.part .toggle[aria-pressed=true]{color:#edf6fc}
+.toggle:before{content:"";width:13px;height:13px;border:1.5px solid var(--swatch);border-radius:4px;opacity:.55}
+.toggle[aria-pressed=true]:before{background:var(--swatch);box-shadow:0 0 11px color-mix(in srgb,var(--swatch) 23%,transparent);opacity:1}
+.toggle:hover{color:var(--c)}
+.part .solo{padding:3px 10px;background:#102131;border-color:#2e4051;color:#c2d6e5;font-size:12px}
+.part .solo:hover{border-color:#71a199}
+#opacity{width:100%;margin:8px 0 0;cursor:pointer;accent-color:var(--c);height:20px}
+#percent{color:var(--c);font-weight:550}
+footer{flex-wrap:wrap;gap:6px}footer strong{color:#c7d8e6;font-weight:500}
+@media(max-height:640px) and (min-width:721px){
+main{min-height:510px;padding:10px 16px;gap:9px}h1{font-size:21px}aside{padding:12px;gap:8px}
+.part .toggle{font-size:13px}#opacity{margin:4px 0 0}footer{font-size:12px}}
+@media(max-width:850px){main{padding:12px}.layout{gap:9px}button{padding:6px 9px}#orientation{width:82px;height:82px}}
+@media(max-width:720px){
+main{display:block;height:auto;min-height:0;padding:10px}header{flex-wrap:wrap;margin:0 0 10px}.kicker{font-size:12px}h1{font-size:20px}
+.layout{display:block}.viewer{display:block;margin-bottom:10px}#stage{height:clamp(270px,48dvh,480px);margin-bottom:10px}#stage .toolbar{right:9px;bottom:8px}#focus{font-size:12px;top:9px;left:9px}
+#traceControls{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#traceControls button{padding:7px 2px;font-size:12px;gap:3px}
+#depthLabel{grid-column:1/-1;margin-left:0}
+#orientation{left:4px;bottom:3px;width:78px;height:78px}
+aside{padding:12px;gap:9px}#legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,40px);column-gap:12px;overflow:visible}
+.part .toggle{font-size:13px;gap:7px}.part .solo{font-size:11px;padding:3px 6px}.part:last-child{border-bottom:0}
+header .buttons{gap:5px}header button{padding:6px 10px}footer{margin:10px 2px;display:block}footer span{display:block;margin-top:4px}}
+@media(max-width:370px){main{padding:7px}.part .toggle{font-size:12px;gap:5px}.part .solo{padding:3px 4px}.toggle:before{width:10px;height:10px}header button{padding:6px 8px}}
+#toVessel{display:flex;align-items:center;gap:10px;text-decoration:none;border:1px solid #346961;border-radius:9px;background:#113230;padding:7px 9px;color:#90f0dc}
+#toVessel:hover,#toVessel:focus-visible{border-color:var(--c);background:#194541}
+#toVessel img{border-radius:5px;width:52px;height:auto}#toVessel b,#toVessel small{display:block}#toVessel b{font-size:14px}#toVessel small{font-size:12px;color:#c0d9d6}
+#toVessel span:last-child{margin-left:auto;font-size:18px}
+@media(min-width:721px) and (max-height:720px){aside{gap:6px;padding:10px}#toVessel{padding:4px 8px}#opacity{margin:0}#legend{grid-auto-rows:minmax(27px,1fr)}.part{min-height:27px}.part .toggle{padding-block:3px}.part .solo{padding-block:2px}#instructions{display:none}.viewer{gap:7px}}
+@media(min-width:721px) and (max-width:1040px){#traceControls button{padding:5px 7px}#depthLabel{margin-left:0}.kicker{font-size:12px}h1{font-size:19px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><p class="kicker">G 组 · 57% CTA · 静态分割 · 仅研究演示</p><h1>心脏分割<span data-trace hidden>与右冠主干追踪</span></h1></div>
+<div class="buttons" aria-label="观察方向">
+__MOTION_LINK__
+<button id="front">正面</button><button id="back">背面</button><button id="side">患者左侧</button><button id="reset">↺ 复位</button></div>
+</header>
+<div class="layout">
+<div class="viewer">
+<section id="stage" tabindex="0" aria-label="器官三维分割，拖动或用方向键旋转，用滚轮、双指或加减键缩放">
+<div id="loading" role="status">正在构建分割表面…</div>
+<div id="focus">全部结构</div>
+<svg id="orientation" viewBox="0 0 110 110" aria-label="患者方向坐标轴"></svg>
+<div class="toolbar"><button id="zoomOut" aria-label="缩小">−</button><span id="scale">100%</span><button id="zoomIn" aria-label="放大">+</button></div>
+</section>
+<div id="traceControls" role="group" aria-label="右冠主干显示" data-trace hidden>
+<button id="highlightRca" title="调暗其余结构，突出右冠主干">突出右冠</button>
+<button id="xrayRca" title="开启时右冠穿透遮挡显示，关闭时按深度显示">右冠透视</button>
+<button id="focusRca" title="以右冠为中心放大，保留周围结构">聚焦右冠</button>
+<span id="depthLabel" role="status"></span>
+</div>
+</div>
+<aside>
+<div class="row"><h2>显示结构</h2><small id="count" aria-live="polite"></small></div>
+<div id="presets"><button data-group="all">全部</button><button data-group="chambers">四心腔</button><button data-group="vessels">大血管</button></div>
+<div id="legend"></div>
+<div>
+<label for="opacity" class="row">心肌不透明度 <output id="percent" for="opacity"></output></label>
+<input type="range" id="opacity" min="0" max="100" step="1" value="38">
+<small id="instructions">点击名称显隐，独显可单独观察结构。</small>
+</div>
+<a href="vessel.html" id="toVessel"><img src="../rca_g_01/curve_57.png" alt=""><span><b>查看 CTA 展开图</b><small>同例右冠主干</small></span><span>→</span></a>
+</aside>
+</div>
+<footer><strong>拖动旋转 · 滚轮或双指缩放 · 患者方向</strong><span><span data-trace hidden>右冠管径仅供显示。<span id="traceNote">__TRACE_NOTE__</span> </span>心动与造影配准另行验证。</span></footer>
+</main>
+<script src="__THREE_PATH__"></script>
+<script>
+'use strict';
+const parts=__PARTS__;
+if(self!==top){
+ const jump=document.getElementById('toVessel');
+ jump.href='index.html#vessel';jump.target='_top';
+}
+(()=>{
+const $=id=>document.getElementById(id),stage=$('stage');
+const trace=parts.find(p=>p.id===8&&p.v?.length>=9&&p.f?.length>=3);
+if(trace){
+ document.documentElement.style.setProperty('--trace',trace.color);
+ document.querySelectorAll('[data-trace]').forEach(el=>el.hidden=false);
+}else{
+ // Do not draw a placeholder path if the traced surface is unavailable.
+ const empty=parts.findIndex(p=>p.id===8);
+ if(empty>=0)parts.splice(empty,1)
+}
+let highlight=!!trace,xray=!!trace,focusRca=false;
+const sets={all:parts.map(p=>p.id),chambers:[2,3,4,5],vessels:[6,7]};
+const labels={all:'全部结构',chambers:'四心腔',vessels:'大血管'};
+let active=new Set(sets.all),solo=0,beforeSolo=[],opacity=.38,hover=0;
+let yaw=-.18,pitch=.12,zoom=1,center=[0,0,0],size=1,view='',dirty=0,engine;
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+const basis=()=>{const c=Math.cos(yaw),s=Math.sin(yaw),b=Math.cos(pitch),a=Math.sin(pitch);
+ return [[c,0,-s],[-s*a,b,-c*a],[s*b,a,c*b]]};
+const shown=p=>active.has(p.id)&&(p.id!==1||opacity>0);
+const emphasize=()=>hover||(highlight&&active.has(8)?8:0);
+const chosen=()=>Object.keys(sets).find(k=>sets[k].length===active.size&&sets[k].every(id=>active.has(id)));
+function framing(){
+ const lo=[Infinity,Infinity,Infinity],hi=lo.map(n=>-n);
+ const list=focusRca&&active.has(8)?[trace]:parts.filter(p=>active.has(p.id));
+ for(const p of list)for(let i=0;i<p.v.length;i+=3)for(let j=0;j<3;j++){
+  lo[j]=Math.min(lo[j],p.v[i+j]);hi[j]=Math.max(hi[j],p.v[i+j])
+ }
+ if(!list.length){center=[0,0,0];size=1.4;return}
+ center=lo.map((v,i)=>(v+hi[i])/2);
+ const [u,v]=basis(),aspect=stage.clientWidth/Math.max(1,stage.clientHeight);
+ let span=.01;
+ for(const p of list)for(let i=0;i<p.v.length;i+=3){
+  const x=p.v[i]-center[0],y=p.v[i+1]-center[1],z=p.v[i+2]-center[2];
+  span=Math.max(span,Math.abs(u[0]*x+u[2]*z)/aspect,Math.abs(v[0]*x+v[1]*y+v[2]*z))
+ }
+ size=span*(focusRca?1.38:1.2);
+}
+async function library(){
+ const blob=js=>URL.createObjectURL(new Blob([js],{type:'text/javascript'}));
+ const code=k=>new TextDecoder().decode(Uint8Array.from(atob(window.LOCAL_3D[k]),x=>x.charCodeAt(0)));
+ const core=blob(code('core')),three=blob(code('three').replaceAll('./three.core.min.js',core));
+ try{return await import(three)}finally{URL.revokeObjectURL(core);URL.revokeObjectURL(three)}
+}
+function hardware(T){
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+ renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.setClearColor(0,0);
+ renderer.outputColorSpace=T.SRGBColorSpace;
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,30);
+ scene.add(camera,new T.HemisphereLight(0xf5faff,0x738697,1.43));
+ function light(color,power,x,y,z){const lamp=new T.DirectionalLight(color,power);lamp.position.set(x,y,z);camera.add(lamp,lamp.target)}
+ light(0xfffff7,2.15,-3,4,4);light(0xb4dbff,1.08,3,1,1);light(0xb5eaff,2.3,1,3,-3);
+ scene.traverse(obj=>{if(obj.isLight)obj.layers.enable(1)});
+ for(const p of parts){
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.BufferAttribute(new Float32Array(p.v),3));
+  geo.setIndex(p.f);geo.computeVertexNormals();geo.computeBoundingSphere();
+  const mat=new T.MeshPhongMaterial({color:p.color,side:T.DoubleSide,shininess:34,specular:0x293542});
+  p.mesh=new T.Mesh(geo,mat);scene.add(p.mesh);
+  if(p.id===1){
+   mat.transparent=true;mat.depthWrite=false;mat.forceSinglePass=true;
+   // Draw only the closest wall over visible blood pools, independent of triangle order.
+   p.depth=new T.Mesh(geo,new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide}));
+   p.depth.renderOrder=5;scene.add(p.depth)
+  }
+ }
+ stage.prepend(renderer.domElement);stage.dataset.engine='webgl';
+ let oldW=0,oldH=0;
+ return (w,h,base)=>{
+  if(w!==oldW||h!==oldH){renderer.setSize(w,h,false);oldW=w;oldH=h}
+  const scale=size/zoom;
+  camera.top=scale;camera.bottom=-scale;camera.left=-scale*w/h;camera.right=scale*w/h;
+  camera.position.set(...center.map((v,i)=>v+6*base[2][i]));camera.lookAt(...center);camera.updateProjectionMatrix();
+  const selected=emphasize();
+  for(const p of parts){
+   p.mesh.visible=shown(p);const mat=p.mesh.material;
+   if(p===trace)p.mesh.layers.set(xray?1:0);
+   if(p.depth){p.depth.visible=p.mesh.visible;mat.opacity=opacity}
+   mat.color.set(p.color).multiplyScalar(selected&&p.id!==selected ? .44 : 1);
+   mat.emissive.set(p.color).multiplyScalar(selected===p.id ? (p===trace ? .35 : .22) : 0)
+  }
+  renderer.render(scene,camera);
+  if(xray&&trace&&shown(trace)){
+   // Preserve the curve's own depth ordering, while ignoring organ occlusion.
+   renderer.autoClear=false;renderer.clearDepth();camera.layers.set(1);
+   renderer.render(scene,camera);camera.layers.set(0);renderer.autoClear=true
+  }
+ }
+}
+// Orthographic software rasterizer used when WebGL2 is unavailable.
+function software(){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ stage.prepend(canvas);stage.dataset.engine='canvas';
+ for(const p of parts){
+  const v=p.v,f=p.f,n=p.normals=new Float32Array(v.length);
+  p.xy=new Float32Array(v.length);p.shade=new Float32Array(v.length/3);
+  for(let j=0;j<f.length;j+=3){
+   const a=f[j]*3,b=f[j+1]*3,c=f[j+2]*3;
+   const x=v[b]-v[a],y=v[b+1]-v[a+1],z=v[b+2]-v[a+2];
+   const l=v[c]-v[a],m=v[c+1]-v[a+1],o=v[c+2]-v[a+2];
+   for(const r of [a,b,c]){n[r]+=y*o-z*m;n[r+1]+=z*l-x*o;n[r+2]+=x*m-y*l}
+  }
+  for(let j=0;j<n.length;j+=3){
+   const k=1/(Math.hypot(n[j],n[j+1],n[j+2])||1);
+   n[j]*=k;n[j+1]*=k;n[j+2]*=k
+  }
+ }
+ return (width,height,[u,v,d])=>{
+  const dpi=Math.min(1.65,window.devicePixelRatio||1,1200/Math.max(width,height));
+  const w=canvas.width=Math.round(width*dpi),h=canvas.height=Math.round(height*dpi);
+  const im=ctx.createImageData(w,h),rgb=im.data,depth=new Float32Array(w*h).fill(-Infinity),scale=h*zoom/(2*size);
+  const rank=p=>p===trace&&xray?2:p.id===1?1:0,selected=emphasize();
+  const order=parts.filter(shown).sort((a,b)=>rank(a)-rank(b));
+  for(const p of order){
+   if(p===trace&&xray)depth.fill(-Infinity);
+   const t=p.xy,n=p.normals,pos=p.v,f=p.f,s=p.shade;
+   const brightness=selected?(p.id===selected?(p===trace?1.28:1.12):.64):1;
+   const hex=parseInt(p.color.replace('#',''),16);
+   const r=hex>>16,g=hex>>8&255,b=hex&255;
+   const alpha=p.id===1?opacity:1,under=alpha===1?null:rgb.slice();
+   for(let j=0;j<pos.length;j+=3){
+    const x=pos[j]-center[0],y=pos[j+1]-center[1],z=pos[j+2]-center[2];
+    t[j]=w/2+scale*(x*u[0]+z*u[2]);
+    t[j+1]=h/2-scale*(x*v[0]+y*v[1]+z*v[2]);
+    t[j+2]=x*d[0]+y*d[1]+z*d[2];
+    const a=n[j]*u[0]+n[j+2]*u[2],m=n[j]*v[0]+n[j+1]*v[1]+n[j+2]*v[2];
+    const nz=n[j]*d[0]+n[j+1]*d[1]+n[j+2]*d[2];
+    s[j/3]=brightness*(.52+.57*Math.max(0,(-.44*a+.56*m+.70*nz)*Math.sign(nz))+.12*(1-Math.abs(nz)))
+   }
+   for(let k=0;k<f.length;k+=3){
+    const a=3*f[k],l=3*f[k+1],m=3*f[k+2],x=t[a],y=t[a+1];
+    const ax=t[l]-x,ay=t[l+1]-y,bx=t[m]-x,by=t[m+1]-y;
+    const den=ax*by-ay*bx;if(Math.abs(den)<1e-8)continue;
+    const x0=Math.max(0,Math.ceil(Math.min(x,t[l],t[m]))),x1=Math.min(w-1,Math.floor(Math.max(x,t[l],t[m])));
+    const y0=Math.max(0,Math.ceil(Math.min(y,t[l+1],t[m+1]))),y1=Math.min(h-1,Math.floor(Math.max(y,t[l+1],t[m+1])));
+    for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
+     const q=((i-x)*by-(j-y)*bx)/den,r2=((j-y)*ax-(i-x)*ay)/den,r1=1-q-r2;
+     if(Math.min(q,r2,r1)<-1e-6)continue;
+     const z=r1*t[a+2]+q*t[l+2]+r2*t[m+2],idx=j*w+i;
+     if(depth[idx]>=z)continue;
+     depth[idx]=z;
+     const sh=r1*s[a/3]+q*s[l/3]+r2*s[m/3],j4=idx*4;
+     const back=under&&under[j4+3]?1-alpha:0;
+     rgb[j4]=sh*r*(1-back)+(back?under[j4]*back:0);
+     rgb[j4+1]=sh*g*(1-back)+(back?under[j4+1]*back:0);
+     rgb[j4+2]=sh*b*(1-back)+(back?under[j4+2]*back:0);
+     rgb[j4+3]=back?255:255*alpha
+    }
+   }
+  }
+  ctx.putImageData(im,0,0)
+ }
+}
+function draw(){
+ dirty=0;if(!engine||!stage.clientHeight)return;
+ const base=basis();
+ engine(stage.clientWidth,stage.clientHeight,base);
+ const axes=['左','上','前'].map((t,i)=>({x:base[0][i],y:-base[1][i],z:base[2][i],t,c:['#ff9a90','#74e2cc','#96bbff'][i]})).sort((a,b)=>a.z-b.z);
+ $('orientation').innerHTML=axes.filter(a=>Math.abs(a.z)<.96).map(a=>'<path d="M55 55 L'+(55+34*a.x)+' '+(55+34*a.y)+'" stroke="'+a.c+'" stroke-width="2.4" stroke-linecap="round"/><text font-size="14" fill="'+a.c+'" text-anchor="middle" x="'+(55+45*a.x)+'" y="'+(60+45*a.y)+'">'+a.t+'</text>').join('')+'<circle cx="55" cy="55" r="3.4" fill="#cadced"/>';
+ stage.dataset.visible=parts.filter(shown).map(p=>p.id).join(',');
+ stage.dataset.xray=String(xray&&active.has(8));
+ stage.dataset.highlight=String(highlight&&active.has(8));
+ stage.dataset.focusRca=String(focusRca&&active.has(8));
+ stage.dataset.ready='true';
+}
+function refresh(){
+ const group=chosen(),pointed=parts.find(p=>hover===p.id&&shown(p)),single=active.size===1?parts.find(p=>active.has(p.id)):null;
+ const focus=pointed||single;
+ $('focus').textContent=!parts.some(shown)?'当前没有可见结构':focus?focus.name:focusRca?'聚焦右冠':labels[group]||'自定义组合';
+ $('focus').style.setProperty('--accent',focus?focus.color:focusRca?trace.color:'#68e5cf');
+ $('percent').value=Math.round(opacity*100)+'%';$('opacity').value=Math.round(opacity*100);
+ $('count').textContent=parts.filter(shown).length+' / '+parts.length+' 可见';
+ $('scale').textContent=Math.round(zoom*100)+'%';
+ if(trace){
+  const visible=active.has(8);
+  $('highlightRca').setAttribute('aria-pressed',String(visible&&highlight));
+  $('xrayRca').setAttribute('aria-pressed',String(visible&&xray));
+  $('focusRca').setAttribute('aria-pressed',String(visible&&focusRca));
+  $('depthLabel').textContent=!visible?'右冠已隐藏':active.size===1?'仅显示右冠主干':xray?'透视开启，右冠穿透遮挡显示':'透视关闭，按空间深度显示';
+ }
+ document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',String(group===b.dataset.group)));
+ for(const p of parts){
+  p.toggle.setAttribute('aria-pressed',String(active.has(p.id)));
+  p.solo.setAttribute('aria-pressed',String(solo===p.id));
+  p.solo.textContent=solo===p.id?'还原':'独显';
+  p.solo.setAttribute('aria-label',solo===p.id?'还原之前的组合':'独显'+p.name)
+ }
+ for(const k of ['front','back','side'])$(k).setAttribute('aria-pressed',String(view===k));
+ if(!dirty)dirty=requestAnimationFrame(draw);
+}
+function resetFrame(){zoom=1;framing();refresh()}
+function group(name){
+ solo=0;focusRca=false;active=new Set(sets[name]);
+ if(name==='all'&&opacity===0)opacity=.38;
+ hover=0;resetFrame()
+}
+function isolate(id){
+ if(solo===id){
+  active=new Set(beforeSolo.ids);opacity=beforeSolo.opacity;focusRca=beforeSolo.focusRca;solo=0
+ }else{
+  if(!solo)beforeSolo={ids:[...active],opacity,focusRca};
+  focusRca=false;
+  solo=id;active=new Set([id]);opacity=id===1?1:beforeSolo.opacity
+ }
+ hover=0;resetFrame()
+}
+if(trace){
+ for(const id of ['highlightRca','xrayRca','focusRca']){
+  $(id).onclick=()=>{
+   const add=!active.has(8);
+   if(add){active.add(8);solo=0}
+   if(id==='highlightRca')highlight=add||!highlight;
+   if(id==='xrayRca')xray=add||!xray;
+   if(id==='focusRca')focusRca=!focusRca;
+   hover=0;
+   if(add||id==='focusRca')resetFrame();else refresh()
+  }
+ }
+}
+for(const part of trace?[trace,...parts.filter(p=>p!==trace)]:parts){
+ const row=document.createElement('div');row.className='part';
+ if(part===trace)row.dataset.rca='true';
+ const button=part.toggle=document.createElement('button');button.className='toggle';
+ button.dataset.toggle=part.id;button.textContent=part.name;
+ button.style.setProperty('--swatch',part.color);
+ button.onclick=()=>{
+  solo=0;
+  if(active.has(part.id)){active.delete(part.id);if(part===trace)focusRca=false}
+  else {active.add(part.id);if(part.id===1&&opacity===0)opacity=.38}
+  hover=0;resetFrame()
+ };
+ const soloButton=part.solo=document.createElement('button');soloButton.className='solo';
+ soloButton.dataset.solo=part.id;soloButton.onclick=()=>isolate(part.id);
+ row.append(button,soloButton);$('legend').append(row);
+ row.onpointerenter=e=>{if(e.pointerType==='mouse'&&shown(part)){hover=part.id;refresh()}};
+ row.onpointerleave=()=>{hover=0;refresh()};
+}
+document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>group(b.dataset.group));
+$('opacity').oninput=e=>{
+ opacity=Number(e.target.value)/100;
+ if(!active.has(1)&&opacity){active.add(1);solo=0;framing()}
+ refresh()
+};
+for(const [name,angle] of [['front',0],['back',Math.PI],['side',Math.PI/2]]){
+ $(name).onclick=()=>{yaw=angle;pitch=0;view=name;resetFrame()}
+}
+$('reset').onclick=()=>{yaw=-.18;pitch=.12;view='';opacity=.38;highlight=xray=!!trace;group('all')};
+function magnify(value){zoom=clamp(value,.4,4);refresh()}
+$('zoomIn').onclick=()=>magnify(zoom*1.2);$('zoomOut').onclick=()=>magnify(zoom/1.2);
+stage.addEventListener('wheel',e=>{e.preventDefault();magnify(zoom*Math.exp(-clamp(e.deltaY,-160,160)*.0015))},{passive:false});
+const pointers=new Map();
+function gap(){const [a,b]=[...pointers.values()];return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+stage.onpointerdown=e=>{
+ if(e.target.closest('button'))return;
+ stage.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+};
+stage.onpointermove=e=>{
+ const last=pointers.get(e.pointerId);if(!last)return;
+ const before=pointers.size===2?gap():0;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(before){magnify(zoom*gap()/before);return}
+ yaw-=(e.clientX-last.x)*.009;pitch=clamp(pitch+(e.clientY-last.y)*.009,-1.54,1.54);view='';refresh()
+};
+stage.onlostpointercapture=e=>pointers.delete(e.pointerId);
+stage.onkeydown=e=>{
+ if(e.key==='ArrowRight')yaw+=.12;
+ else if(e.key==='ArrowLeft')yaw-=.12;
+ else if(e.key==='ArrowUp')pitch=clamp(pitch+.12,-1.54,1.54);
+ else if(e.key==='ArrowDown')pitch=clamp(pitch-.12,-1.54,1.54);
+ else if(e.key==='+'||e.key==='=')magnify(zoom*1.2);
+ else if(e.key==='-')magnify(zoom/1.2);else return;
+ e.preventDefault();view='';refresh()
+};
+const watcher=new ResizeObserver(()=>{framing();refresh()});watcher.observe(stage);
+async function start(){
+ framing();refresh();
+ try{
+  if(!window.LOCAL_3D||!document.createElement('canvas').getContext('webgl2'))throw Error('software');
+  engine=hardware(await library())
+ }catch{
+  stage.querySelectorAll('canvas').forEach(c=>c.remove());
+  engine=software()
+ }
+ draw()
+}
+start().catch(()=>{$('loading').textContent='模型未能显示，请检查本地分割数据。'});
+})();
+</script>
+</body>
+</html>

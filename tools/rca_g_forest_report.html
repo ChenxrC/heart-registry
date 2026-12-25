@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G 组 · 右冠整树形变实验</title>
+<style>
+*{box-sizing:border-box}body{--text:#edf5ff;--muted:#adc3d6;--mint:#6fe2c6;--gold:#ffc370;--line:#25415a;margin:0;background:#08121d;color:var(--text);font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1220px;padding:26px 30px;margin:auto}nav,.bar,.key,footer{display:flex;gap:18px;align-items:center;flex-wrap:wrap}nav{border-bottom:1px solid var(--line);padding-bottom:16px;font-size:14px}nav strong{letter-spacing:.13em;color:var(--mint);margin-right:auto}a{color:#91cffc;text-decoration:none}a:hover{text-decoration:underline;color:white}a.cta{display:inline-block;border-radius:7px;background:var(--mint);color:#032522;font-weight:700;padding:9px 16px}.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:30px;align-items:center;margin:30px 0 26px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,35px);letter-spacing:.01em}h2{font-size:21px}h3{font-size:16px}p{color:var(--muted);margin:9px 0 14px}.bar{justify-content:space-between;margin-bottom:9px}b{color:var(--mint)}.warn{color:var(--gold)}small,.note{font-size:13px;color:var(--muted)}section,.metric{background:#101f2e;border:1px solid var(--line);border-radius:13px;padding:22px;margin-bottom:18px}section>:last-child{margin-bottom:0}.metric{display:grid;grid-template-columns:1fr 1fr;margin:0;padding:20px;gap:16px}.metric div+div{border-left:1px solid var(--line);padding-left:18px}.metric strong{font-size:29px;font-weight:650;color:var(--mint);display:block}.metric div+div strong{color:var(--gold)}.metric small{display:block}.num{font-size:13px;color:var(--mint);margin-right:10px;letter-spacing:.08em}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:14px}td,th{padding:9px 12px;border-bottom:1px solid #233b50}td:first-child,th:first-child{text-align:left;padding-left:4px}th{font-weight:500;color:var(--muted)}tr.current td{color:var(--mint);font-weight:600;background:#13352f}tbody tr:hover{background:#1b3145}.key,.key span{font-size:13px;color:var(--muted)}.key i{display:inline-block;width:12px;height:10px;margin-right:6px;border-radius:2px}.plot{display:grid;grid-template-columns:repeat(36,1fr);min-width:800px;gap:2px;align-items:end}.plot button{padding:0;border:1px solid transparent;border-radius:5px;color:var(--muted);background:transparent;font-size:11px;cursor:pointer}.plot button:hover,.plot button[aria-pressed=true]{border-color:var(--mint);background:#154043;color:white}.plot button span{height:75px;display:flex;justify-content:center;align-items:end;border-bottom:1px solid #365266;gap:2px;background:linear-gradient(transparent 49%,#29435488 50%,transparent 51%)}.plot button span i{width:28%;background:#7d96ad;border-radius:2px 2px 0 0}.plot button span i+i{background:var(--mint)}.plot button span.empty{background:repeating-linear-gradient(120deg,transparent 0px 5px,#263849 5px 6px)}.plot em{display:block;font-style:normal;padding:4px 0}.plot button.fast em{color:var(--gold)}.inspector{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;margin-top:18px;border-top:1px solid var(--line);padding-top:15px;align-items:center}.inspector td,.inspector th{padding:5px 8px}.rail{height:5px;width:62px;background:#30485f;display:inline-block;border-radius:4px;margin-right:8px;vertical-align:middle;overflow:hidden}.rail i{height:100%;background:var(--mint);display:block}.summary{border-left:3px solid var(--gold);padding:8px 14px;background:#302c26;color:#f3dbb4;border-radius:3px;font-size:14px}.method{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.method p{font-size:14px;margin-bottom:0}footer{font-size:13px;padding:6px 0 28px}details{margin-top:15px}summary{color:#8fcdf6;cursor:pointer}a:focus-visible,button:focus-visible{outline:2px solid white;outline-offset:-2px}
+@media(max-width:850px){.hero,.inspector,.method{grid-template-columns:1fr;gap:14px}main{padding:16px}section{padding:15px}.metric{padding:12px}nav{gap:12px}h2{font-size:18px}.bar{gap:6px}nav strong{width:100%}.key{gap:10px}}
+</style>
+<main>
+<nav><strong>G 组　/　CTA × 双视角 XA</strong><a href="#tree">分支证据</a><a href="#held">留出验证</a><a href="#mesh">网格质检</a><a href="../rca_g_arms_01/cine.html">原版对照 ↗</a></nav>
+<header class="hero"><div><h1>右冠血管树的动态形变</h1>
+<p>对同例 CTA 主干、远端延伸 D1 和五条候选侧支求解共享运动，再优化一个连通的三维网格。当前证据支持改善回投，尚不足以证实三维定位更准。</p>
+<div class="key"><a class="cta" href="cine.html?step=15&branch=M">打开三维联动 ↗</a><a href="cine.html?step=14.75&branch=M">复核第 14.75 步</a><small class="warn">仅供研究，不能用于导丝导航</small></div></div>
+<div class="metric" id="metrics"></div></header>
+<section>
+<div class="bar"><h2><span class="num">01</span>主干回投误差随时间的变化</h2><div class="key"><span><i style="background:#7d96ad"></i>原版</span><span><i style="background:var(--mint)"></i>受约束整树</span><span>斜纹为无法计分</span></div></div>
+<p class="note">点击任一步查看两路实拍误差。上排为 S2，下排为 S3，采用同一原图像素刻度。橙色步号标出快速运动区间的两端。S2 的重复曝光只计一次。</p>
+<div class="scroll"><div id="plot" class="plot"></div></div>
+<div class="inspector"><div id="step"></div><div class="scroll" id="pair"></div></div>
+<p class="note" id="clock"></p>
+<details><summary>查看合格曝光的模型对照与计分方式</summary><div class="scroll" id="models"></div>
+<p class="note">使用原始 512 × 512 探测器像素，对主干可见投影与 XA 自动提取线计算双向平均最近距离。P95 对去重后的单图均距计算。其余影像只给较弱分割约束。回投分数属于拟合内结果。整树的两种设置分别用于观察单视角降权和管段间距约束的合并影响。</p></details>
+</section>
+<section id="tree"><div class="bar"><h2><span class="num">02</span>哪些支段有双视角证据</h2><small>点击管段可定位到复核页</small></div>
+<div class="scroll" id="branches"></div>
+<p class="note">S2 / S3 列为有局部响应的独立曝光数。共同采样点为同一显示步内、映射时间差 ≤ 0.8 步且两路均采用的点号并集，占该段全部点的比例。仅代表接近同步的模型覆盖。同名解剖关系有待人工确认。长度变化为相对参考长度的最大绝对百分比。</p>
+<p>侧支误差单位为原图像素，仅在预先选中的局部响应上计算法向距离。原版与新模型使用同一批点和法向，初始搜索靠近新模型，可能对原版不利。各曝光等权，与主干的双向均距口径不同。</p>
+<p class="summary">D1 只有 S3 提供直接约束，B1 的两路响应落在不同位置。移除一侧分支观测后，B3、B4、B5 在该侧的误差高于共享运动初值。保留这些管段是为了研究外推，不能据此判断远端走行已经恢复。</p>
+<details><summary>分支留出方法与运动幅度</summary><p class="note">保留双侧主干、已估计的机位和时序，每次移除一个视角的所有侧支约束后重算，在被移除侧原有的候选点上评分。两次合并为“留出”列。该测试与下方重新标定相机的主干留出有区别。</p><div class="scroll" id="motion"></div></details>
+</section>
+<section id="held"><div class="bar"><h2><span class="num">03</span>换到未参加拟合的视角，能否复现主干</h2><small>对侧主干与分叉迁移</small></div>
+<div class="scroll" id="folds"></div>
+<p>连续两对人工复核帧用于从名义机位重做标定，另两对只输入单侧 XA 来预测对侧。互换前后时间块与预测方向。分叉迁移先用源侧点击选取主干位置，再计算该处投到对侧与对侧点击的距离。</p>
+<p class="summary" id="decision"></p>
+<details><summary>展开双向预测明细</summary><div class="scroll" id="pred"></div></details>
+</section>
+<section id="mesh"><div class="bar"><h2><span class="num">04</span>从共享分叉到固定拓扑网格</h2><small id="meshsize"></small></div>
+<div class="scroll" id="quality"></div>
+<p id="check"></p><p class="note">边长变化按每帧各边相对参考的绝对变化计算，再取跨帧最差值。管径为显示假设，主干、D1、侧支半径分别为 1.25、0.90、0.65 mm。质检仅覆盖播放采样位置。碰撞检测排除有共同顶点的三角形。器官用于静态空间参考。</p></section>
+<section><div class="bar"><h2><span class="num">05</span>已知三维真值的合成实验</h2><small>B2 · 12 个时刻 · 另设第三视角检验</small></div><div class="scroll" id="sim"></div>
+<p class="note">合成主干初值已准确，侧支按等长弦弯曲。用相同的图像选峰和整树优化求解，第三视角始终不参与求解。降权限制了弱证据的影响，在时间错开时也可能损失有用信息。合成毫米误差不能外推至真实 G 组。</p><p id="synthetic"></p></section>
+<section><h2><span class="num">06</span>这条链路怎样区分时间和形状</h2>
+<div class="method" style="margin-top:15px"><div><h3>先从 XA 估计相对时间</h3><p>对每路合格主干的相邻帧位移做稳健匹配，先估时间平移与伸缩，再以原配对为中心允许局部调整 ±0.45 步。固定四个人工锚点，重复帧共享同一曝光时间。<a href="../rca_g_decomp_01/clock.html">查看原时相分析 ↗</a></p></div>
+<div><h3>分开整体、CTA 形态和局部残差</h3><p>先拟合整体平移和旋转、45% / 57% / 69% 三期主干形态及正交局部运动。再固定时钟，用树形样条拟合局部投影，分叉共享位移。邻近另一视角未支持同一点时，残差权重降至四分之一。</p></div>
+<div><h3>拟合共享表面</h3><p>按示意半径融合参考管段，所有姿态沿用同一组三角面。中心线带动网格后，使用近似刚性形变优化顶点。XA 约束来自分割与中心线投影，尚未直接拟合管壁或逐帧 CT 体密度。</p></div></div></section>
+<footer>本地统计<a href="summary.json">全帧与分支</a><a href="clock.json">独立时相</a><a href="validation.json">留出验证</a><a href="display.json">播放质检</a><a href="synthetic.json">合成实验</a><a href="cine.html">返回三维复核 ↗</a></footer>
+</main>
+<script>
+const {summary:r,clock:c,validation:v,synthetic:s,display:d}=__REPORT__;
+const $=id=>document.getElementById(id), f=(x,n=2)=>x==null?'—':x.toFixed(n), join=q=>q.map(x=>f(x)).join(' / ');
+const table=(id,header,rows,active=-1)=>{$(id).innerHTML='<table><thead><tr>'+header.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((a,i)=>'<tr class="'+(i===active?'current':'')+'">'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'};
+const model={old:'原版动态主干',uniform:'原时钟微调',mid:'快段放宽 · 固定时钟',seed:'快段放宽 · 时钟微调',unguarded:'整树 · 常规权重',tree:'整树 · 降权与间距约束'};
+const vm=v.models,tm=r.trunk;
+$('metrics').innerHTML='<div><small>主干拟合均距 · px</small><strong>'+f(tm.tree.mean)+'</strong><small>原版 '+f(tm.old.mean)+'</small></div><div><small>主干留出均距 · px</small><strong>'+f(vm.tree.target_mean_px)+'</strong><small>主干初值 '+f(vm.seed.target_mean_px)+'</small></div>';
+const ymax=5*Math.ceil(Math.max(...r.steps.flatMap(a=>a.px.tree.concat(a.px.old)))/5);
+const bars=(p,i)=>p.tree[i]==null?'<span class="empty"></span>':'<span>'+[p.old[i],p.tree[i]].map(x=>'<i style="height:'+x*100/ymax+'%"></i>').join('')+'</span>';
+r.steps.forEach((a,i)=>{const b=document.createElement('button');b.className=c.fast_s3.includes(i+1)?'fast':'';b.innerHTML=bars(a.px,0)+bars(a.px,1)+'<em>'+(i+1)+'</em>';b.title='第 '+(i+1)+' 步　S2 / S3　'+join(a.px.tree)+' px';b.setAttribute('aria-label',b.title);b.onclick=()=>select(i);$('plot').append(b)});
+function select(i){
+ const a=r.steps[i],q=c.s2[a.pair[0]-1];
+ [...$('plot').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ $('step').innerHTML='<h3>第 '+(i+1)+' 步　·　S2 第 '+a.pair[0]+' 帧　/　S3 第 '+a.pair[1]+' 帧</h3><p>以 S3 为时间轴，S2 独立候选为 <b>'+f(q.s3)+'</b>，联合拟合后为 <b>'+f(a.times[0])+'</b>。'+q.reason+'。<br>整体平移 '+f(r.clock.global_mm[i])+' mm，主干 CTA 形态参数 '+f(r.clock.shape_pct[i],1)+'%。该参数只描述形状相似性。</p><a id="go" href="cine.html?step='+(i+1)+'&branch=M">进入这个位置的三维复核 ↗</a>';
+ table('pair',['主干双向均距','S2 · px','S3 · px'],Object.entries(model).map(([k,name])=>[name,...a.px[k].map(x=>f(x))]),5);
+}
+select(14);
+$('clock').textContent='纵轴 0–'+ymax+' px。'+c.conflict.note+' 独立时间候选与四对人工配对平均相差 '+f(c.manual.mae_frames)+' 步。没有 ECG 真值。';
+table('models',['模型','S2','S3','去重均距','P95'],Object.entries(model).map(([k,name])=>[name,...['s2','s3','mean','p95'].map(j=>f(tm[k][j]))]),5);
+const list=Object.entries(r.segments),branch=(k)=>{const b=r.steps.reduce((best,a,i)=>Math.min(...a.direct[k])>Math.min(...r.steps[best].direct[k])?i:best,14);return '<a href="cine.html?branch='+k+'&step='+(b+1)+'">'+k+' ↗</a>'};
+table('branches',['管段','S2 / S3','共同采样点','原版','共享初值','整树','留出','长度变化'],list.slice(1).map(([k,x])=>[branch(k),x.n.join(' / '),'<span class="rail"><i style="width:'+100*x.n_paired_nodes/x.nodes+'%"></i></span>'+x.n_paired_nodes+' / '+x.nodes,f(x.old.px),f(x.seed.px),'<b>'+f(x.fit.px)+'</b>',x.withheld.px>x.seed.px?'<span class="warn">'+f(x.withheld.px)+'</span>':f(x.withheld.px),f(x.qc.length_change_pct)+'%']));
+table('motion',['管段','参考长 mm','相邻步位移 P95 mm','二阶差分 P95 mm','管段应变 P95','局部修正 P95 mm'],list.map(([k,x])=>[branch(k),f(x.length_mm),f(x.step_mm_p95),f(x.second_diff_mm_p95),f(x.qc.strain_p95_pct)+'%',f(x.residual_mm_p95)]));
+table('folds',['留出方案','目标均距 px','目标 P95 px','分叉均距 px','分叉 P95 px'],Object.entries({fixed:'固定参考',seed:'主干运动初值',unguarded:'整树 · 常规权重',tree:'整树 · 降权与间距约束'}).map(([k,title])=>[title,...['target_mean_px','target_p95_px','fork_mean_px','fork_p95_px'].map(q=>f(vm[k][q]))]),3);
+$('decision').textContent='加入受约束整树后，留出主干均距比主干初值增加 '+f(vm.tree.target_mean_px-vm.seed.target_mean_px,3)+' px，分叉迁移增加 '+f(vm.tree.fork_mean_px-vm.seed.fork_mean_px,3)+' px。四个时刻中只有 '+vm.tree.vs_seed.pairs_better_both+' 个同时改善。两种方向相关，且未覆盖难帧 10 / 15。该小样本用于方法比较，保留原模型。';
+table('pred',['配对 S2 / S3','源 → 目标','主干初值 px','整树 px','分叉 A / B px'],vm.tree.rows.map((a,i)=>[a.pair.join(' / '),'S'+a.source+' → S'+a.target,f(vm.seed.rows[i].target_px),f(a.target_px),join(a.fork_px)]));
+const surf=r.surface;
+$('meshsize').textContent=surf.reference.vertices.toLocaleString()+' 个顶点　/　'+surf.reference.faces.toLocaleString()+' 个三角面';
+table('quality',['几何状态','边长变化 P95','单边最大变化','翻面','退化','非邻面相交'],[["中心线带动后 · 36 步",surf.before],["近似刚性优化后 · 36 步",surf.after],["网页量化与插值后 · 281 个位置",d.summary]].map(([label,q])=>[label,f(q.max_strain_p95_pct)+'%',f(q.max_strain_pct)+'%',q.max_reversed_faces,q.max_degenerate_faces,q.max_intersection_pairs??'未计']),2);
+$('check').textContent='参考表面闭合、连通。六处分叉中心线最大间隙 '+f(surf.root_gap_max_mm,3)+' mm。远隔管段按中心距减示意半径之和，最小余量 '+f(surf.clearance_min_mm,3)+' mm。281 个位置包括 36 个估计姿态和 245 个线性插值位置。';
+table('sim',['B2 观测条件','初始 RMS mm','常规 RMS mm','降权 RMS mm','第三视角初始 → 降权 px'],Object.entries({both:'双视角',occluded:'单视角',interrupted:'第二路缺 4 帧',disjoint:'两路时间错开',absent:'全缺失'}).map(([k,name])=>{let x=s.guarded[k].branches.B2;return [name,f(x.initial_rms_mm,3),f(s.cases[k].branches.B2.final_rms_mm,3),f(x.final_rms_mm,3),f(x.initial_held_rms_px)+' → '+f(x.final_held_rms_px)]}));
+$('synthetic').textContent='双视角下，B1 的三维 RMS 从 '+f(s.guarded.both.branches.B1.initial_rms_mm,3)+' 降至 '+f(s.guarded.both.branches.B1.final_rms_mm,3)+' mm。原本准确的合成主干因联动产生 '+f(s.guarded.both.branches.M.final_rms_mm,3)+' mm 偏差。';
+</script></html>

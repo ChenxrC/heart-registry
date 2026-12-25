@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' file: about:; img-src 'self' file: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>右冠 CTA 与双视角 XA 配准 · 技术路线</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1018;--tone:#68e5cf;--ink:#edf4fa;--dim:#a6b9ca;--line:#283948;--ct:#61e3c9;--xa:#97bafe;--geo:#ffc17b;--bone:#ffac97;--join:#7ce3e5}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+h1,h2,h3,p,figure{margin:0}a{color:inherit;text-decoration:none}button,.action{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font:inherit;font-size:14px;color:#dce8f4;background:#142132;border:1px solid #304155;border-radius:8px;padding:8px 13px;white-space:nowrap}
+button:hover,.action:hover{background:#20364a;border-color:#59778a}button:focus-visible,a:focus-visible{outline:2px solid #8ce5d2;outline-offset:3px}button:disabled{opacity:.45;pointer-events:none}.accent{background:#83e6d5;color:#092227;font-weight:650;border-color:transparent}.accent:hover{background:#acf2e4}
+main{width:min(96.5%,1630px);margin:0 auto;padding:clamp(12px,2vh,28px) 0 10px}header,footer,.flex,.actions,.bar,.bottom,.label{display:flex;align-items:center;gap:10px}header,footer,.bar,.bottom,.label{justify-content:space-between}
+.kicker{color:#82ddcc;letter-spacing:2px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:9px}.kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ct);box-shadow:0 0 12px #61e3c971}
+h1{font-size:clamp(23px,2vw,35px);font-weight:650;line-height:1.4;letter-spacing:.015em;margin-top:2px}
+header{margin:0 5px clamp(10px,1.6vh,21px)}.actions{gap:8px}.actions svg,.action svg,button svg{width:18px;height:18px}
+.board{border:1px solid #253443;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 64%,#14233688,transparent 64%),#0d1621}
+#graph{display:block;width:100%;height:clamp(530px,calc(100svh - 146px),860px);max-height:51.5vw}#graph text{user-select:none;pointer-events:none}
+.flow{fill:none;stroke:#8095a6;stroke-width:1.85;marker-end:url(#arrow);stroke-linejoin:round}
+.warm{stroke:#d58e78;stroke-dasharray:6 5;marker-end:url(#warm)}
+.node{cursor:pointer;outline:none}.node .surface{fill:#12202d;stroke:#36495c;stroke-width:1.35}.node .caption{fill:#b4c6d8;font-size:15.5px}.node .name{fill:#f8fafc;font-size:21px;font-weight:600}.node .num{font-size:14px;fill:currentColor;letter-spacing:1px;font-weight:600}
+.node.join .surface{fill:#132934;stroke:#39606a}.node.end .surface{stroke:#69dac7;stroke-width:1.8;fill:#113137}.node.bone .surface{stroke:#956555;stroke-dasharray:7 5;fill:#271e21}.node.bone .caption{fill:#ffb7a4}
+.node:hover .surface,.node:focus-visible .surface,.cardLink:hover rect.edge,.cardLink:focus-visible rect.edge{fill:#203749;stroke:currentColor;stroke-width:2.1;stroke-dasharray:none}
+.jump{color:#9fb4c9;outline:none}.jump:hover,.jump:focus-visible{color:#fff}.jump:hover rect,.jump:focus-visible rect{fill:#38516a;stroke:#89a3b9}
+.panelTitle{fill:#edf6fc;font-size:20px;font-weight:650}.small{fill:#aabfd2;font-size:15px}.smallnum{font:600 16px 'Segoe UI',sans-serif}
+.hit{fill:transparent}.score:hover .hit,.score:focus-visible .hit{fill:#203749;stroke:#68e5cf;stroke-width:1.6}
+.cardLink{color:var(--ct);outline:none}.edge{stroke:#2b4256;fill:#0f1d2a;stroke-width:1.4}
+footer{margin:10px 5px 0;color:var(--dim);font-size:13px}footer a{color:var(--ct)}.footerhint{display:flex;align-items:center;gap:15px}.desktop{display:block}#mobile{display:none}
+#viewer{background:#0c1520;color:var(--ink);border:1px solid #354a5d;border-radius:15px;width:min(1470px,96vw);max-width:none;height:min(940px,94svh);max-height:none;padding:0;overflow:hidden;box-shadow:0 24px 80px #01060d99}
+#viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#viewer::backdrop{background:#050a13db;backdrop-filter:blur(6px)}
+.bar,.bottom{padding:13px 19px;border-bottom:1px solid var(--line)}.bottom{border-bottom:none;border-top:1px solid var(--line);padding:10px 19px}.bar h2{font-size:20px;font-weight:600}.bar .code{color:var(--tone);font-weight:650;margin-right:10px}.bar button{padding:6px 11px}#close{font-size:23px;line-height:1;background:none;border:none;padding:6px 8px}
+.bottom small{color:var(--dim);font-size:13px}#stepcount{white-space:nowrap}#inside{overflow:auto;min-height:0}.frame{display:block;border:0;width:100%;height:100%;background:#0b131c}
+.explain{display:grid;grid-template-columns:minmax(300px,.9fr) minmax(410px,1.1fr);align-items:center;min-height:100%;gap:clamp(25px,4vw,74px);padding:clamp(23px,4.3vw,74px)}
+.explain h2{font-size:clamp(24px,2.15vw,37px);font-weight:620;line-height:1.38;letter-spacing:.012em}.explain h3{font-size:14px;letter-spacing:.04em;color:var(--shade);margin:20px 0 3px}.explain p{font-size:clamp(16px,1.22vw,21px);line-height:1.75;color:#d4e2ee}.explain .lim{font-size:clamp(14px,1.06vw,17px);color:#b7c8d7;border-left:2px solid #546a7e;padding-left:14px;margin:20px 0}
+.right{min-width:0}.gallery{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.gallery.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gallery img{display:block;width:100%;height:auto;border-radius:9px;background:#080c11}.gallery figcaption,.figlabel{font-size:14px;margin:7px 0;color:#b6c8d8;text-align:center}
+.statbox{background:#122232;border:1px solid #32465a;border-radius:12px;padding:19px 22px;margin:14px 0}.statbox h3{margin:0 0 8px;color:#e1edf7;font-size:16px}.brow{display:grid;grid-template-columns:104px auto 50px;align-items:center;gap:10px;margin:13px 0;color:#dae6f4}.brow span:last-child{text-align:right}.rail{height:9px;border-radius:5px;background:#26394b}.rail i{display:block;background:var(--shade);height:100%;border-radius:inherit}
+.numbers{display:flex;justify-content:space-around;text-align:center;align-items:center;gap:8px}.numbers strong{font-weight:600;color:var(--shade);font-size:clamp(22px,2.6vw,38px);display:block}.numbers small{color:#b2c3d2;font-size:14px}.phaseGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.phaseGrid span{background:#1a3145;padding:9px 5px;text-align:center;border-radius:5px;color:#cbdeee}.phaseGrid .chosen{background:#21534f;box-shadow:inset 0 0 0 1px var(--tone);color:#abfff0}.tip{font-size:13px;line-height:1.6;color:var(--dim);margin:10px 0 0}.compareTable{width:100%;text-align:right;border-collapse:collapse}.compareTable td,.compareTable th{border-bottom:1px solid #36495b;padding:9px 0;font-size:15px}.compareTable td:first-child,.compareTable th:first-child{text-align:left}
+@media(min-width:801px){
+.explain{padding-block:clamp(14px,2.55svh,45px)}.right>.statbox:last-child{margin-bottom:0}
+.gallery img{object-fit:contain;max-height:42svh}.gallery:has(+.statbox:not(.numbers)) img{max-height:36svh}
+.gallery+.statbox{margin-top:9px;padding-block:14px}.gallery+.statbox .brow{margin:8px 0}
+}
+@media(min-width:801px) and (max-height:730px){
+.explain h3{margin-top:13px}.explain p{line-height:1.6}.explain .lim{margin:14px 0}
+.bar,.bottom{padding-block:7px}
+}
+@media(max-width:970px){main{width:96%}header{gap:6px}.actions button{padding:7px 9px;font-size:13px}footer{flex-wrap:wrap}.explain{grid-template-columns:1fr 1fr;gap:22px;padding:24px}.bar .flex,.actions{gap:5px}}
+@media(max-width:800px){#graph,.desktop{display:none}main{max-width:620px;width:94%}#mobile{display:block;padding:0 12px 14px}.mrow{display:flex;align-items:center;gap:12px;margin:8px 0;color:var(--shade)}.mrow>a:first-child{display:flex;align-items:center;gap:13px;flex:1;padding:11px 13px;border:1px solid #374d63;border-radius:9px;background:#142333}
+.mrow small{display:block;color:#aec2d5}.mrow b{font-weight:600;color:#edf6ff}.mrow i{font-style:normal;font-size:13px}.mrow .out{font-size:22px;padding:6px}.mhead{margin:20px 0 5px;color:#9eb5cb;font-size:13px}
+header{align-items:start;flex-direction:column}h1{font-size:22px;margin:3px 0}.actions{flex-wrap:wrap}.kicker{font-size:11px}.bar{align-items:start;gap:6px;flex-wrap:wrap;position:relative;padding:10px}.bar h2{font-size:17px;padding-right:32px}.bar .flex{flex-wrap:wrap}.bar button,.action{font-size:13px;padding:6px 9px}#close{position:absolute;top:6px;right:6px}.bottom{padding:8px;gap:4px}.bottom button{padding:6px 10px}.explain{grid-template-columns:1fr;padding:19px;gap:15px}.explain h2{font-size:22px}.explain h3{margin-top:15px}.explain p{font-size:15px}.gallery figcaption{font-size:12px}.statbox{padding:11px}.brow{grid-template-columns:84px auto 42px;font-size:13px}.numbers small{font-size:12px}#viewer{width:98vw;height:97svh}.footerhint{flex-wrap:wrap;gap:4px 10px}}
+@media(max-width:400px){.bottom button,.bar button,.bar .action{padding:6px 7px;font-size:13px}.bar h2{padding-right:29px}.bottom{gap:3px;padding:8px 5px}}
+.archiveChoice{display:grid;border:1px solid var(--line);background:#0e1926;padding:12px 15px;border-radius:10px;gap:3px;margin:10px 0}.archiveChoice small{color:#b9ccdc}.archiveChoice.selected,.archiveChoice:hover{border-color:var(--shade);color:var(--shade)}
+.trace{--shade:var(--ct);grid-template-columns:1fr 1fr;gap:clamp(22px,3.5vw,58px);padding-inline:clamp(24px,3.5vw,58px)}
+.trace h3{margin-top:clamp(12px,1.9vh,22px);font-size:clamp(15px,1.1vw,18px)}
+.trace p{font-size:clamp(15px,1.17vw,20px);line-height:1.62}
+.trace .lim{margin:14px 0}.trace .field{font-family:Consolas,monospace;color:#a8c6e9;overflow-wrap:anywhere;font-size:clamp(13px,1.02vw,16px);margin-top:4px}
+.trace .sources{display:flex;flex-wrap:wrap;gap:7px 18px;font-size:14px;color:#92dece}.trace .sources a:hover{text-decoration:underline}
+.trace-switch{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.trace-switch button[aria-pressed=true]{background:#15423f;color:#a5f7e9;border-color:#438c81}
+#ecgPanel{text-align:center}.ecg-image{display:block;border-radius:9px;max-width:100%;height:auto;margin:auto;width:min(100%,51svh)}
+#ecgPanel figcaption{font-size:13px;color:var(--dim);margin:7px 0}
+.rr{height:75px;position:relative;margin:0 5%;font-size:clamp(14px,1.12vw,18px);color:#cddcec;font-variant-numeric:tabular-nums}
+.rr:before,.rr:after{content:"";position:absolute;top:34px;left:0;width:100%;background:#475f73;height:3px}
+.rr:after{background:var(--ct);width:57%}
+.rr span{position:absolute;top:0;left:var(--at);width:0;display:flex;flex-direction:column;align-items:center;white-space:nowrap}
+.rr span:after{content:"";background:#91abca;position:absolute;top:29px;width:2px;height:13px;z-index:1}
+.rr .ref{color:var(--ct);font-weight:650}.rr .ref:after{width:12px;height:12px;top:29px;border-radius:50%;background:var(--ct);box-shadow:0 0 0 4px #61e3c921}
+.rr .ref b{position:absolute;top:45px}.rr small{position:absolute;top:45px;color:var(--dim);font-size:13px}
+#ecgPanel .example{font-size:clamp(13px,1.04vw,17px);color:#bbccdf}#ecgPanel strong{color:var(--ct)}
+#traceComparison .gallery img{max-height:26svh}
+#traceComparison .statbox{padding:9px 13px;margin:10px 0}
+@media(max-width:800px){#traceComparison .compareTable :is(th,td){font-size:12px}#traceComparison .statbox{padding:5px}.trace .right{grid-row:1}}
+@media(max-width:800px){.trace{grid-template-columns:minmax(0,1fr);padding:18px;gap:18px}.trace h2{font-size:21px}.trace-switch button{font-size:13px;padding:7px 9px}.trace .field{font-size:12px}.rr{margin:0 9%;font-size:13px}.rr small{font-size:12px}.trace .sources{font-size:13px;gap:6px 12px}}
+@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}header .actions,.footerhint,#mobile{display:none}#graph{display:block;width:100%;height:auto}main{width:100%}@page{size:landscape;margin:7mm}}
+#dynamicG{color:#85ead6;border-color:#34716e;background:#123035}
+@media(max-width:1050px){#dynamicG{font-size:13px;padding:7px 9px}header .actions{flex-wrap:wrap}}
+</style></head>
+<body>
+<main>
+<header><div><div class="kicker">G 组　/　多视角冠脉重建与配准　·　<a href="../rca_workflow_01/index.html" style="color:inherit;text-decoration:underline">新病例工作流 ↗</a></div><h1>右冠 CTA 与双视角 XA 配准</h1></div>
+<div class="actions"><button id="sceneBtn"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.65"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>三维投影原理</button><button id="go" class="accent">▶　按序讲解</button><button id="full" aria-label="切换全屏"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg><span>全屏</span></button></div></header>
+<div class="board">
+<svg id="graph" viewBox="0 0 1360 692" role="group" aria-label="CTA、XA、投影几何三路汇合为联合拟合、运动估计和对侧验证">
+<defs><pattern id="dot" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r=".9" fill="#5a7999" opacity=".18"/></pattern>
+<marker id="arrow" refX="8" refY="5" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 8 5 1 9" stroke="#91acbf" stroke-width="1.4" fill="none"/></marker>
+<marker id="warm" refX="8" refY="5" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 8 5 1 9" stroke="#dd957a" stroke-width="1.4" fill="none"/></marker>
+<linearGradient id="beam"><stop stop-color="#5ae3ce" stop-opacity=".35"/><stop offset="1" stop-color="#80afff" stop-opacity=".02"/></linearGradient></defs>
+<rect width="1360" height="692" fill="url(#dot)"/>
+<g id="paths">
+<path class="flow" d="M227 94V124"/><path class="flow" d="M227 201V231"/>
+<path class="flow" d="M680 94V124"/><path class="flow" d="M680 201V231"/>
+<path class="flow" d="M878 270H932"/><path class="flow warm" d="M1133 94V124"/>
+<path class="flow" d="M1331 57H1337Q1348 57 1348 68V259Q1348 270 1337 270H1334"/>
+<path class="flow" d="M227 308V326Q227 341 242 341H552Q567 341 567 355V372"/>
+<path class="flow" d="M680 308V372"/>
+<path class="flow" d="M1133 308V326Q1133 341 1118 341H808Q793 341 793 355V372"/>
+<path class="flow" d="M680 449V483"/><path class="flow" d="M680 560V594"/>
+</g>
+<g text-anchor="middle" font-size="15.5" font-weight="500">
+<text x="905" y="258" fill="#c6d9ff" font-size="14">训练点</text>
+<rect x="338" y="326" rx="6" width="118" height="29" fill="#0f1a26"/><text x="397" y="346" fill="#92dfd1">CTA 三维主干</text>
+<text x="737" y="346" fill="#b0caff">XA 二维主干</text>
+<rect x="896" y="326" rx="6" width="134" height="29" fill="#0f1a26"/><text x="963" y="346" fill="#ffd19f">修正后投影几何</text>
+</g><g id="boxes"></g>
+
+<symbol id="projectionDiagram" viewBox="0 0 396 296">
+<rect class="edge" width="396" height="296" rx="16"/>
+<text class="panelTitle" x="22" y="36">双视角投影原理</text><text x="373" y="35" text-anchor="end" font-size="15" fill="#8ce4d8">合成示意 ↗</text>
+<g id="projectionArt" transform="translate(25,46)">
+<path d="M8 141 174 71 337 141 174 202Z" fill="#152d3a" fill-opacity=".56" stroke="#274259"/><path d="M21 49 220 27 281 49 281 148 220 126Z" fill="#f6b463" opacity=".10"/>
+<path d="M323 43 130 21 73 47 73 145 130 120Z" fill="#7bb9ff" opacity=".11"/>
+<g stroke="#f6b463" fill="none"><path opacity=".68" d="M21 49 220 27M21 49 281 49M21 49 281 148M21 49 220 126"/>
+<path d="M220 27 281 49 281 148 220 126Z" fill="#eba345" fill-opacity=".22"/>
+<path d="M261 70C235 47 226 78 238 103Q244 116 267 107M236 86l22 11" stroke-width="2.6"/></g>
+<g stroke="#7bb9ff" fill="none"><path opacity=".7" d="M323 43 130 21M323 43 73 47M323 43 73 145M323 43 130 120"/>
+<path d="M130 21 73 47 73 145 130 120Z" fill="#5285bd" fill-opacity=".15"/>
+<path d="M118 52C83 56 90 96 95 102Q103 115 119 96M92 92l18 6" stroke-width="2.6"/></g>
+<g fill="none" stroke="#63e6ce" stroke-linecap="round"><path d="M198 61C159 36 145 80 154 116S194 157 216 127" stroke-width="7"/><path d="M154 116C153 134 140 134 145 155M154 78Q181 80 183 104T206 115M203 140q20 7 29-3" stroke-width="3.7"/></g>
+<circle cx="21" cy="49" r="7" fill="#ffc176"/><circle cx="323" cy="43" r="7" fill="#80baff"/><text x="7" y="31" font-size="16" fill="#ffc176">S2</text><text x="311" y="24" font-size="16" fill="#80baff">S3</text>
+</g><text x="22" y="272" class="small">旋转场景，沿射线观察深度歧义</text><circle cx="354" cy="265" r="16" fill="#21413f"/><path d="m351 258 10 7-10 7Z" fill="#70e6cc"/>
+</symbol>
+<g transform="translate(29 375)">
+<rect class="edge" width="396" height="296" rx="16"/>
+<text x="17" y="31" class="panelTitle">右冠主干 · 同例复核</text>
+<text x="379" y="30" text-anchor="end" font-size="15" fill="#83e6d5">G 组 · 57% 参考期</text>
+<g id="earlierScenes"></g>
+<path d="M16 205H380" stroke="#304658"/>
+<a href="#scene" class="cardLink score" aria-label="合成示意，打开双视角三维投影原理">
+ <rect class="hit" x="12" y="214" width="372" height="70" rx="10"/>
+ <svg x="14" y="218" width="83" height="62" viewBox="19 43 362 212" aria-hidden="true"><use href="#projectionArt"/></svg>
+ <text x="109" y="240" fill="#edf4fa" font-size="17.5" font-weight="600">投影原理 · 合成示意</text>
+ <text x="109" y="265" fill="#b9ccdc" font-size="14.5">调节血管深度，比较两侧投影</text>
+ <circle cx="357" cy="246" r="15" fill="#21413f"/><path d="m354 240 9 6-9 6Z" fill="#70e6cc"/>
+</a>
+</g>
+<g transform="translate(935 375)">
+<rect class="edge" width="396" height="296" rx="16"/>
+<a href="#test" class="cardLink score" aria-label="主试验，留出视角误差验证">
+<rect width="396" height="212" rx="16" class="hit"/><text x="22" y="36" class="panelTitle">主干对侧误差</text><text x="372" y="35" class="small" text-anchor="end">均值 · px ↗</text>
+<g id="scorebars"></g></a>
+<a href="#order" class="cardLink score" aria-label="补充试验，先平移再选期">
+<rect width="396" y="212" height="84" rx="16" class="hit"/>
+<path stroke="#304658" d="M22 212 H374"/>
+<text x="22" y="242" fill="#ffc58b" font-size="16">补充试验 · 先平移再选期</text><text x="373" y="244" fill="#ffc58b" font-weight="600" font-size="21" text-anchor="end">9.69 ↗</text><text class="small" x="22" y="274">单例探索，尚未验证三维定位精度</text>
+</a></g>
+</svg>
+<div id="mobile"></div></div>
+<footer><span>G 组 · 1 例　/　原图坐标 512 × 512　/　无心电同步验证</span><span class="footerhint"><span>点击节点看讲解　↗ 打开复核原页</span><a href="#sam">E 组 SAM 3.1 探索 →</a></span></footer></main>
+<dialog id="viewer" aria-labelledby="heading"><div class="bar"><h2 id="heading"></h2><div class="flex"><button id="embed">内嵌原页</button><a id="ref" class="action" target="_blank" rel="noopener">打开复核页 ↗</a><button id="close" aria-label="关闭">×</button></div></div>
+<div id="inside"></div>
+<div class="bottom"><button id="prev">← 上一步</button><button id="home">流程总览</button><small id="stepcount"></small><button id="next" class="accent">下一步 →</button></div>
+</dialog>
+<script>
+const steps=__STEPS__;
+const earlier=__EARLY__.map(s=>({...s,archive:true,group:'G 组',code:s.key==='vessel'?'CTA':'3D',evidence:s.title,media:[]}));
+const nodes=[...steps,...earlier];
+const ecg=__ECG__;
+const scene=__SCENE__;
+const lookup=Object.fromEntries(nodes.map(x=>[x.key,x])),$=id=>document.getElementById(id);
+const symbols={
+stack:'M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17',
+track:'M4 3h5M4 3v5M20 3h-5M20 3v5M4 21h5M4 21v-5M20 21h-5M20 21v-5M7 16C7 8 17 16 17 8M7 8v.1M17 16v.1',
+tree:'M5 2C9 7 2 15 10 19Q15 22 21 16M6 9Q13 8 16 13M6 14Q11 13 12 16M16 19l5 2M7 6q4-1 5-4',
+film:'M2 4H22V20H2Z M6 4v16M18 4v16M2 9h4M2 15h4M18 9h4M18 15h4M10 9l5 3-5 3Z',
+wave:'M1 12h5l3-9 5 18 3-9h6',
+point:'M2 12h5M17 12h5M12 2v5M12 17v5M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+camera:'M2 12 18 3V21Z M22 4v16M2 12h12M7 10v4',
+bone:'M7 5A3 3 0 1 0 3 9Q5 10 7 10L14 17Q13 22 17 22Q20 22 20 19Q24 15 18 13L11 6Q11 1 8 2Q6 2 7 5Z',
+epipolar:'M2 5l20 7L2 19Z M6 3v18M16 6v12M9 12h5M16 12h5',
+merge:'M3 3v4q0 5 5 5h8q5 0 5-5V3M12 3v18m-4-4 4 4 4-4',
+curve:'M2 19Q5-5 12 12T22 5M2 12h3M9 12h5M18 12h4',
+check:'M5 12l5 5L22 4M21 12A9 9 0 1 1 14 3'};
+const coords=[[29,20],[29,127],[29,234],[482,20],[482,127],[482,234],[935,20],[935,127],[935,234],[459,375],[459,486],[459,597]];
+function box(s,i){
+ const [x,y]=coords[i],w=i<9?396:442,col='var(--'+s.color+')';
+ return `<g transform="translate(${x} ${y})" style="color:${col}">
+ <a class="node ${s.color} ${i===11?'end':''}" href="#${s.key}" aria-label="${s.code} ${s.title}">
+ <rect class="surface" width="${w}" height="74" rx="14"/>
+ <g transform="translate(18 15)"><rect width="44" height="44" rx="12" fill="currentColor" opacity=".09"/>
+ <path transform="translate(9 9) scale(1.08)" d="${symbols[s.icon]}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <text class="name" x="78" y="32">${s.title}</text><text class="caption" x="78" y="56">${s.sub}</text>
+ <text class="num" x="${w-45}" y="29" text-anchor="end">${s.code}</text></a>
+ <a class="jump" target="_blank" rel="noopener" href="${s.url}" aria-label="打开${s.evidence}"><title>打开${s.evidence}</title><rect x="${w-41}" y="5" width="36" height="36" fill="transparent" rx="9"/><path d="m${w-29} 28 12-12m-11 0h11v11" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/></a></g>`
+}
+$('boxes').innerHTML=steps.slice(0,12).map(box).join('');
+$('earlierScenes').innerHTML=earlier.map((s,i)=>`<g transform="translate(12 ${46+i*78})" style="color:var(--${s.color})">
+
+ <a href="#${s.key}" class="node caseView" aria-label="查看${s.group} · ${s.title}">
+  <rect class="surface" width="372" height="69" rx="10"/>
+  <circle cx="28" cy="34" r="17" fill="currentColor" opacity=".1"/>
+  <path transform="translate(17 23) scale(.94)" d="${symbols[s.icon]}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="55" y="29" font-weight="600" fill="#edf4fa" font-size="18.5">${s.title}</text>
+  <text x="55" y="53" fill="#b9ccdc" font-size="14.5">${s.sub}</text>
+  <text x="322" y="28" fill="currentColor" font-size="14" text-anchor="end">${s.code}</text>
+ </a>
+ <a class="jump" href="${s.url}" target="_blank" rel="noopener" aria-label="另开${s.title}原页">
+  <rect x="330" y="6" width="39" height="57" fill="transparent" rx="8"/>
+  <path d="M343 40l13-13m-12 0h12v12" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"/>
+ </a>
+</g>`).join('');
+const metrics=__LOCAL_METRICS__;
+const values=[['仅选期',metrics.distances[0],'#859bb0'],['整体平移',metrics.distances[1],'#68e5c9'],['平移加旋转',metrics.distances[2],'#8eb3ec'],['局部形变',metrics.distances[3],'#8eb3ec']];
+$('scorebars').innerHTML=values.map(([name,v,col],i)=>`<g transform="translate(22 ${75+37*i})"><text class="small" style="fill:${i===1?col:'#d1deea'}">${name}</text><rect x="99" y="-10" width="185" height="8" rx="4" fill="#22394c"/><rect x="99" y="-10" width="${185*v/13}" height="8" rx="4" fill="${col}"/><text x="350" text-anchor="end" fill="${i===1?col:'#dce7f3'}" class="smallnum">${v.toFixed(2)}</text></g>`).join('');
+const heads={0:'一　CTA · 三维血管',3:'二　XA · 双视角造影',6:'三　投影几何与校验',9:'三路汇合　/　拟合与验证',12:'补充试验与历史对照',14:'右冠主干 · G 组同例复核'};
+$('mobile').innerHTML='<p class="mhead">选择节点看讲解，↗ 打开复核原页</p>'+nodes.map((s,i)=>(heads[i]?'<p class="mhead">'+heads[i]+'</p>':'')+`<div class="mrow" style="--shade:var(--${s.color})"><a href="#${s.key}"><i>${s.code}</i><div><b>${s.title}</b><small>${s.group?s.group+' · ':''}${s.sub}</small></div></a><a class="out" aria-label="打开${s.evidence}" href="${s.url}" target="_blank" rel="noopener">↗</a></div>`).join('');
+
+$('mobile').insertAdjacentHTML('beforeend','<div class="mrow" style="--shade:var(--ct)"><a href="#scene"><i>▶</i><div><b>双视角投影原理 · 合成示意</b><small>调节血管深度，比较两侧投影</small></div></a></div>');
+const path=[...steps.slice(0,7).map(n=>n.key),'scene',...steps.slice(7,13).map(n=>n.key),...earlier.map(n=>n.key)];
+let current='',index=-1,embedded=false;
+const numbers=arr=>'<div class="statbox numbers">'+arr.map(([v,n])=>'<div><strong>'+v+'</strong><small>'+n+'</small></div>').join('')+'</div>';
+const bar=(title,arr,scale)=>'<div class="statbox"><h3>'+title+'</h3>'+arr.map(([n,v])=>'<div class="brow"><span>'+n+'</span><div class="rail"><i style="width:'+v/scale*100+'%"></i></div><span>'+v.toFixed(2)+'</span></div>').join('')+'</div>';
+const note=s=>'<div class="tip">'+s+'</div>';
+const extras={
+ cta:note('G 组主干展开图。每幅图的上下两条带取自两个正交方向。'),
+ trace:note('同一份 69% CTA 沿两条候选中心线展开。每幅图上下两条带从互相垂直的方向观察血管。')+
+ '<div class="statbox"><table class="compareTable"><tr><th>固定 69% · 早期对照</th><th>形变传递</th><th>法向修正</th></tr><tr><td>中心信号 ≥ 150 HU</td>'+metrics.counts.map(n=>'<td>'+n+' / '+metrics.samples+'</td>').join('')+'</tr><tr><td>对侧 XA 误差</td>'+metrics.comparison.map(d=>'<td>'+d.toFixed(2)+' px</td>').join('')+'</tr></table></div>'+note('首行是达标截面数，第二行越小越好。此处固定时相的检验与第 11 步的运动试验分开统计。'),
+ tree:note('局部斜位最大密度投影。青色圆圈为候选根部，虚线沿侧支近段。'),
+xa:note('各视角的帧数、角度和像素间距见本机造影复核页。'),
+dtw:numbers([[metrics.timing+' 对','默认配对'],[metrics.usable+' 对','双侧均可跟踪']]),
+manual:numbers([[metrics.manual+' 组','已确认同名分叉']]),
+ geometry:'<a href="#scene" class="cardLink" aria-label="打开双视角三维投影演示"><svg viewBox="0 0 396 296" style="width:100%;max-height:46svh"><use href="#projectionDiagram"/></svg></a>'+note('主次角决定射线方向，源到探测器距离和像素间距决定投影尺度。'),
+bone:note('比较校正前后的留出区域归一化互相关，越高越好。检查过程和分视角结果见原页。'),
+offset:note('逐对留一，比较原机位与偏移校正后的平均极线距离。'),
+joint:note('对每一折枚举训练帧与实测期的组合。训练目标确定共享位姿与各自选期，留出误差仅用于评价。'),
+ motion:bar('主试验 · 对侧主干距离 / px',values,13),
+ test:bar('主试验 · 对侧主干距离 / px',values,13)+numbers([[metrics.unique+' 次','局部形变分支唯一通过']])+note('分支按两个标志 × 两个方向 × 四对帧计算。两侧根部距离均需 ≤15 px，方向偏差均需 ≤45°，且单侧选择唯一。'),
+order:note('先平移再选期的对侧主干距离为 '+metrics.shiftAfter.toFixed(2)+' px。与固定期相及交换邻帧的对照见原页。'),
+ sam:note('请与 G 组的三期 CTA 引导寻径区分。')};
+function tracePage(s,pic){
+ return `<article class="explain trace">
+ <div id="traceContext">
+  <h2>${s.question}</h2>
+  <h3>从 R 峰开始计时</h3>
+  <p>R 波是心电图 QRS 波群中第一个向上的波。相邻两个 R 峰之间的时间称为 R–R 间期。57% 表示从前一个 R 峰起，经过了标称 R–R 间期的 57%。</p>
+  <h3>57% 来自哪里？</h3><p>${s.method}</p>
+  <p class="field">(0020,9241) NominalPercentageOfCardiacPhase</p>
+  <h3>“厚层”指空间上的多张切片</h3><p>${s.result}</p>
+  <p class="lim">${s.caution}</p>
+  <nav class="sources" aria-label="追踪依据">
+   <a href="${s.url}" target="_blank" rel="noopener">G 组追踪原页 ↗</a>
+   <a href="https://dicom.nema.org/medical/dicom/2025d/output/chtml/part03/sect_C.7.6.16.2.html#table_C.7.6.16-8" target="_blank" rel="noreferrer">DICOM 字段定义 ↗</a>
+   <a href="https://ncbi.nlm.nih.gov/books/NBK354/?report=reader" target="_blank" rel="noreferrer">R 波定义 ↗</a>
+  </nav>
+ </div>
+ <div id="compareContext" hidden>
+  <h2>同一时相，为什么有两条路径？</h2>
+  <h3>左图 · 形变传递后再居中</h3>
+  <p>先比较 57% 和 69% 的三维 CTA，估计周围组织怎样移动。让 57% 的中心线随组织移到 69%，再用局部管腔信号把中心线移回管腔中央。</p>
+  <h3>右图 · 法向修正对照</h3>
+  <p>沿 57% 的主干，在每个点取垂直于血管走向的截面。参考左图结果，在截面内找更亮、对比更强的位置，要求相邻点平滑，限制沿血管前后滑动。</p>
+  <p class="lim">右图有更多采样点落在高信号区，但对侧 XA 误差更大。后续联合配准沿用左图方案。</p>
+  <nav class="sources"><a href="${s.url}" target="_blank" rel="noopener">三时相主干展开图 ↗</a></nav>
+ </div>
+ <div class="right">
+  <div class="trace-switch" role="group" aria-label="主干追踪配图">
+   <button aria-pressed="true" aria-controls="ecgPanel" data-explain="traceContext">R 波与时相</button>
+   <button aria-pressed="false" aria-controls="traceComparison" data-explain="compareContext">主干追踪对照</button>
+  </div>
+  <section id="ecgPanel">
+   <figure><img class="ecg-image" alt="心电图波形示意，Q 与 S 之间的正向尖峰标为 R" src="${ecg}">
+    <figcaption>心电图教学示意 · 未使用 G 组心电记录</figcaption>
+   </figure>
+   <div class="rr" role="img" aria-label="以相邻 R 峰为 0% 和 100%，G 组在 45%、57%、69% 三个时相重建，57% 为参考">
+    <span style="--at:0%">R 峰<small>0%</small></span>
+    <span style="--at:45%">45%</span>
+    <span style="--at:57%" class="ref"><b>57% 参考期</b></span>
+    <span style="--at:69%">69%</span>
+    <span style="--at:100%">下一 R 峰<small>100%</small></span>
+   </div>
+   <p class="example">举例　若标称 R–R 间期为 1,000 ms，<strong>57% 对应 R 峰后 570 ms</strong>。</p>
+  </section>
+  <section id="traceComparison" hidden>${pic}${extras.trace}</section>
+ </div></article>`
+}
+function page(s){
+ const pic=s.media.length?'<div class="gallery '+(s.media.length===3?'three':'')+'">'+s.media.map(([src,cap])=>'<figure><img src="'+src+'" alt="'+cap+'"><figcaption>'+cap+'</figcaption></figure>').join('')+'</div>':'';
+ if(s.key==='trace')return tracePage(s,pic);
+ const cine=s.key==='cta';
+ if(s.archive)return `<article class="explain" style="--shade:var(--${s.color})"><div>
+ <h2>${s.question}</h2><h3>数据与方法</h3><p>${s.method}</p>
+ <h3>现场演示</h3><p>${s.result}</p><p class="lim">${s.caution}</p>
+ <a class="action" href="${s.url}" target="_blank" rel="noopener">另开${s.key==='vessel'?'血管页':'三维页'} ↗</a></div>
+ <div class="right"><div class="statbox"><h3>G 组 · 同例复核</h3>${earlier.map((item,i)=>'<a href="#'+item.key+'" class="archiveChoice '+(item.key===s.key?'selected':'')+'"><b>0'+(i+1)+'　'+item.title+'</b><small>'+item.group+' · '+item.sub+'</small></a>').join('')}</div>${note('先看 57% CTA 中右冠与心腔的位置关系，再用三期展开图和双视角回投复核主干。开启右冠透视会忽略遮挡，管径只用于显示。')}</div></article>`;
+ return '<article class="explain" style="--shade:var(--'+s.color+')"><div><h2>'+s.question+'</h2><h3>'+(cine?'三个时间点':'做法')+'</h3><p>'+s.method+'</p><h3>'+(cine?'演示与配准分别用哪组数据':'本步结果')+'</h3><p>'+s.result+'</p><p class="lim">'+s.caution+'</p><a class="action" target="_blank" rel="noopener" href="'+(s.study_url||s.url)+'">'+(cine?'G 组 CTA 展开图':s.evidence)+' ↗</a></div><div class="right">'+pic+(extras[s.key]||'')+'</div></article>'
+}
+function view(){
+ const s=lookup[current],isScene=current==='scene';
+ $('inside').replaceChildren();
+ if(isScene||embedded){
+  const f=document.createElement('iframe');f.className='frame';f.title=isScene?'三维投影原理':s.evidence;
+  if(isScene){f.setAttribute('sandbox','allow-scripts');f.srcdoc=scene}else{f.allowFullscreen=true;f.src=s.url}
+  $('inside').append(f)
+ }else{
+  $('inside').innerHTML=page(s);
+  $('inside').querySelectorAll('.gallery img').forEach(i=>i.onerror=()=>{i.closest('.gallery').innerHTML=note('请在原研究目录中打开，查看已有的本机复核图。')})
+  const active=$('inside').querySelector('.archiveChoice.selected');
+  if(active)active.onclick=e=>{e.preventDefault();embedded=true;view()};
+  const controls=$('inside').querySelectorAll('.trace-switch button');
+  controls.forEach(button=>button.onclick=()=>controls.forEach(control=>{
+   control.setAttribute('aria-pressed',String(button===control));
+   $(control.getAttribute('aria-controls')).hidden=button!==control;
+   $(control.dataset.explain).hidden=button!==control
+  }))
+ }
+ $('inside').scrollTop=0;$('embed').textContent=embedded?'节点讲解':'内嵌原页';
+ $('ref').textContent='打开复核页 ↗';
+ if(s?.archive){
+  $('ref').textContent=s.key==='vessel'?'另开血管页 ↗':'另开三维页 ↗';
+  $('embed').textContent=embedded?'演示说明':(s.key==='vessel'?'返回血管页':'返回三维页');
+  $('heading').lastChild.textContent=s.group+' · '+s.title;
+ }
+ if(current==='cta'){
+  $('heading').lastChild.textContent=embedded?'E 组演示 · 3 个心动时相':'时相说明与 G 组数据';
+  $('embed').textContent=embedded?'时相与 G 组说明':'返回 E 组演示';
+  $('ref').textContent='E 组原页 ↗';
+ }
+}
+function follow(){
+ const id=location.hash.slice(1),s=lookup[id],isScene=id==='scene';
+ if(!isScene&&!s){$('inside').replaceChildren();if($('viewer').open)$('viewer').close();current='';return}
+ current=id;index=path.indexOf(id);embedded=id==='cta'||!!s?.archive;
+ $('heading').innerHTML='<span class="code">'+(isScene?'3D':s.code)+'</span>'+(isScene?'双视角投影原理':s.title);
+ for(const el of [$('embed'),$('ref')])el.style.display=isScene?'none':'inline-flex';
+ if(!isScene)$('ref').href=s.url;
+ $('prev').disabled=index<=0;$('next').textContent=index<0||index===path.length-1?'返回总览':'下一步 →';
+ if(id==='cta')$('next').textContent='进入 G 组 →';
+ if(id==='order')$('next').textContent='同例三维 →';
+ if(id==='organs')$('next').textContent='展开与回投 →';
+ $('stepcount').textContent=index<0?'历史对照':(index+1)+' / '+path.length;
+ if(!$('viewer').open)$('viewer').showModal();view()
+}
+function go(id){if(id)location.hash=id;else{history.replaceState(null,'',location.pathname?location.href.split('#')[0]:'#');follow()}}
+function advance(by){const n=index+by;if(n>=0||by>0)go(index<0?'':path[n])}
+$('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('home').onclick=$('close').onclick=()=>go('');
+$('go').onclick=()=>go('cta');$('sceneBtn').onclick=()=>go('scene');
+$('viewer').oncancel=e=>{e.preventDefault();go('')};
+$('embed').onclick=()=>{embedded=!embedded;view()};
+window.addEventListener('keydown',e=>{if($('viewer').open&&e.key==='ArrowRight')advance(1);else if($('viewer').open&&e.key==='ArrowLeft')advance(-1)});
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('full').querySelector('span').textContent='请按 F11'}};
+document.onfullscreenchange=()=>$('full').querySelector('span').textContent=document.fullscreenElement?'退出全屏':'全屏';
+window.addEventListener('hashchange',follow);follow()
+</script></body></html>
+<!-- Adapted diagram template license
+MIT License
+
+Copyright (c) 2025 Cocoon AI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

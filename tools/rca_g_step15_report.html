@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 14.750 步 · 主干偏差复核</title>
+<style>
+:root{color-scheme:dark;--text:#e1edf7;--fade:#a1b8cb;--line:#2a4254;--card:#101f2c;--green:#76e6cf;--gold:#ffda66;--cyan:#58e7ff;--red:#ff9285}
+*{box-sizing:border-box}body{margin:0;background:#08131d;color:var(--text);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{width:min(1200px,95%);margin:auto;padding:20px 0 54px}
+nav,.row,.toolbar,figure header,.numbers,.dual,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav,.row,figure header,.numbers{justify-content:space-between}nav,small,.sub,summary,p,footer{color:var(--fade)}nav{font-size:14px}a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(23px,3vw,32px);margin:14px 0 4px;line-height:1.25;letter-spacing:.01em}h2{font-size:19px}h3{font-size:16px}
+button,select,.jump{border:1px solid #36576e;color:var(--text);background:#162b3c;font:inherit;cursor:pointer;padding:6px 11px;border-radius:7px}
+button[aria-pressed=true],button:hover,.jump:hover,tr.active{background:#173d45;color:var(--green);border-color:#4b9c97}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.panel,article,details{border:1px solid var(--line);border-radius:13px;background:var(--card);padding:16px}
+.panel{margin:16px 0 14px}.toolbar{justify-content:space-between;margin-bottom:12px}.controls{gap:6px}.controls button{font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr .88fr;gap:17px}
+figure header{font-weight:650;margin-bottom:7px}
+figure header small{font-weight:400}.image{aspect-ratio:1;background:#071019;border-radius:8px;overflow:hidden;position:relative}
+.image img,.image svg{position:absolute;inset:0;width:100%;height:100%}
+svg polyline{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.numbers{font-size:13px;color:var(--fade);margin-top:8px}.numbers b{color:var(--text);font-size:20px}.numbers b.hot{color:var(--red)}
+aside{border-left:1px solid var(--line);padding-left:18px}
+aside h3{color:var(--green);font-size:18px;margin-bottom:5px}aside p{margin:0 0 12px}aside hr{border:none;border-top:1px solid var(--line);margin:14px 0}aside a{display:block;margin-top:12px}
+select{width:100%;margin:8px 0 12px;font-size:14px}label{cursor:pointer}input{accent-color:var(--green)}.yellow{color:var(--gold)}.cyan{color:var(--cyan)}.red{color:var(--red)}
+section+section{margin-top:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{min-width:0}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:14px}td,th{padding:7px 6px}th{font-size:13px;color:var(--fade);font-weight:500}td{border-top:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}.overflow{overflow-x:auto;margin:9px 0 12px}
+td button{background:none;border:0;padding:0;color:var(--green);text-align:left;font-size:14px}
+.chart{margin:10px 0 16px}.bar{display:grid;grid-template-columns:63px 1fr 48px;align-items:center;gap:11px;padding:4px 0;font-size:13px}
+.track{display:grid;row-gap:3px}.track i{height:8px;background:var(--gold);border-radius:2px}.track i:first-child{background:var(--cyan)}
+.bar div:last-child{font-size:13px;line-height:1.2;text-align:right}
+details{margin:14px 0}summary{cursor:pointer;color:var(--green)}details p{margin-top:10px}
+footer{font-size:13px}strong{color:var(--text)}.hint{font-size:14px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}aside{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:12px 0 0}.pair{grid-template-columns:1fr}aside hr{display:none}}
+@media(max-width:600px){.panel,article,details{padding:10px}.grid{gap:9px}.grid figure{grid-column:1/-1}main{padding:10px 0}.controls button{padding:4px 9px}.toolbar{gap:10px}.dual{font-size:13px}h1{margin-top:10px}.numbers{justify-content:space-around}nav{font-size:13px}td,th{padding:6px 3px}.hint{font-size:13px}}
+</style>
+<main>
+<nav><span>G 组　/　双视角 XA　/　主干偏差复核</span><span><a href="../rca_g_arms_01/cine.html?step=14.75">回看三维原步 ↗</a>　 <a href="../rca_g_coupled_01/all.html">全部配对 ↗</a></span></nav>
+<h1>黄线为什么没有跟上血管？</h1>
+<p>第 14.750 步显示的是 S2 第 10 帧和 S3 第 15 帧。切到同一底图的整数步，偏差仍然存在。</p>
+<section class="panel" id="panel">
+<div class="toolbar"><div class="controls" id="steps"></div>
+<div class="dual"><label class="yellow"><input type="checkbox" checked id="model">三维回投</label>
+<label class="cyan"><input type="checkbox" checked id="trace">XA 提取</label>
+<label class="red"><input type="checkbox" checked id="arrow">局部间距</label>
+<button id="raw" aria-pressed="false">仅底图</button></div></div>
+<div class="grid">
+<figure id="s2"></figure><figure id="s3"></figure>
+<aside>
+<h3 id="heading"></h3><p id="sub"></p>
+<label for="exp">切换拟合条件</label>
+<select id="exp"></select><p id="explain"></p>
+<hr><p class="hint">红线连接原箭头附近的一个模型点与最近的 XA 提取点。下方“局部”取同一小段距离的中位数。</p>
+<small>单位为原片像素。每次只改变模型或所选的配对组合，底图来自同一组已采集帧。</small>
+</aside></div></section>
+<section class="pair">
+<article><h2>S3 的快速变化有多大？</h2>
+<p class="hint">相邻两帧的主干线距　<span class="cyan">■ XA 提取</span>　<span class="yellow">■ 三维回投</span></p>
+<div class="chart" id="motion"></div>
+<p id="control"></p>
+<div class="overflow"><table><thead><tr><th>配对步</th><th>S2 / S3</th><th>S2 均距</th><th>S3 均距</th></tr></thead><tbody id="pairs"></tbody></table></div>
+<p class="hint">第 15、16 步复用同一张 S2 底图。S3 变化很大，模型仍要兼顾 S2。相邻线距描述轮廓变化，不能代替同一组织点的位移。</p>
+</article>
+<article><h2>两路能否同时贴合？</h2><p class="hint">点条件查看投影。除“局部改配”外，均使用 10 / 15 同一对底图。</p>
+<div class="overflow"><table><thead><tr><th>第 15 步复算</th><th>S2 均距</th><th>S3 均距</th></tr></thead><tbody id="checks"></tbody></table></div>
+<p>边缘主干降权，重复使用的图像分摊权重。两路都参与了拟合。</p>
+<p class="hint" style="margin-top:10px">所有复算只用于定位原因，原三维播放结果保持不变。单路拟合会将同一个三维结果回投到另一视角。</p>
+</article>
+</section>
+<details open><summary>为什么 DTW 仍选择了这一步？</summary>
+<p id="dtw"></p><p id="bank"></p>
+</details>
+<details open><summary>只换一个 S2 帧，能让两路在空间中对上吗？</summary>
+<p id="geoText"></p>
+<div class="overflow"><table><thead><tr><th>组合</th><th>从 S2 出发</th><th>从 S3 出发</th></tr></thead><tbody id="geoRows"></tbody></table></div>
+<p>表中为极线交点到 57% CTA 参考主干的中位距离，括号内是可解点数 / 总点数。<strong>不能把它当作三维配准误差或真实运动量。</strong></p>
+<p>固定当前投影几何，逐点将一侧提取线的极线与另一侧提取线求交。剔除负深度，若有多个交点，取离参考主干最近的一个。此试验要求投影精确相交，未强制同名或顺序，结果对标定、分割和时相很敏感。自身投影用于检查计算是否自洽。</p>
+</details>
+<details><summary>误差口径与局限</summary>
+<p>从同一组主干参数、相机和 36 个配对步重放 281 个位置，与原投影逐点核对。配对步 14.750 对应时间索引 9.75 / 14.75，三维用连续样条，二维显示最近实拍帧。此处单独测量画面偏差，原报告只对整数步评分。</p>
+<p>整线均距为原片坐标中可见三维投影与 XA 提取主干之间的双向平均最近距离。局部带首次在 240 像素预览图按截图箭头定位，沿模型线向两边各取 10 个预览像素，同一组模型采样点贯穿所有复算。红色连线只标一个示例点。测量结果受分割和裁边影响。</p>
+<p>双路反事实重算固定原始相机与核心刚体位姿，保留其他项。单侧拟合采用此前的单侧全段模型，时钟和深度约束与联合拟合不同。背景估算以两帧分割并集向外排除 7 个预览像素，再做局部特征光流及往返检查。背景同样可能运动。</p>
+<p>该段没有独立的同名分叉或同步心电真值。DTW 是路径匹配，配对步长不能当作心动周期百分比。二维距离不足以得出三维定位误差。本次仅核对黄色主干。</p></details>
+<footer>本地研究复核　·　全程复用去标识预览　·　未替换原轨迹</footer>
+</main>
+<script id="data" type="application/json">__PAYLOAD__</script>
+<script>
+const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent),runs=data.experiments,steps=data.steps;
+const cases={
+ original:['原联合拟合','同一姿态同时解释 S2 和 S3。优先对比截图与整数第 15 步。'],
+ single2:['只拟合 S2','S2 自己可以贴近，但回到 S3 偏差很大。单视角不能确定深度。'],
+ single3:['只拟合 S3','S3 独立驱动后自己的偏差下降，S2 明显变差。'],
+ timing:['局部改配 9 / 15','把第 13–15 步的 S2 索引改为 8、9、9。保持原锚点、全帧覆盖和重复限制。S3 仍有明显偏差。'],
+ free_time:['去掉时间平滑','去掉相邻步速度和加速度惩罚，保留位移与弹性约束。S3 仍然偏离。'],
+ solid:['去掉附加弹性项','只移除心脏邻近表面的附加弹性代价，原血管长度和位移先验仍生效。影响很小。'],
+ s3_full:['S3 第 15 帧恢复满权','将 S3 第 15 帧的权重由 0.7 调至 1。S3 回投改善，同时 S2 偏离。'],
+ s2_full:['S2 第 10 帧不分摊','两次出现的 S2 第 10 帧都按权重 1 计，观察优先贴合 S2 的代价。'],
+displacement:['去掉位移惩罚','保留弧长与参数边界，检查位移增大与参数触界情况。'],
+ boost:['两路图像项同时 ×4','只在第 15 步放大图像权重。仍然无法同时贴合两路。'],
+ favor_s3:['仅放大 S3 图像项 ×5','只在第 15 步偏重 S3，观察 S2 的代价。'],
+ favor_s2:['仅放大 S2 图像项 ×5','只在第 15 步偏重 S2，观察 S3 的代价。']
+};
+const fmt=(x,d=2)=>x.toFixed(d);
+let t='14.75',which='original',raw=false;
+function action(el,key,cb,label){
+ const btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>cb(key);el.append(btn);return btn
+}
+const jump=(k)=>{t=k;which='original';draw()};
+const choose=(k)=>{which=k;t='15';draw()};
+for(const k of ['12','13','14','14.75','15','16','17','18','19','20']){
+ const a=steps[k];let b=action($('steps'),k,jump,k==='14.75'?'截图 14.750':k);b.dataset.step=k;
+ const tr=$('pairs').insertRow();action(tr.insertCell(),k,x=>{jump(x);$('panel').scrollIntoView()},k==='14.75'?'14.750':k);
+ tr.insertCell().textContent=a.pair.join(' / ');for(const r of a.views)tr.insertCell().textContent=fmt(r.mean);
+}
+for(const [k,[label]] of Object.entries(cases)){
+ $('exp').add(new Option(label,k));const tr=$('checks').insertRow();tr.id='c-'+k;
+ action(tr.insertCell(),k,x=>{choose(x);$('panel').scrollIntoView()},label);
+ for(const r of runs[k].views)tr.insertCell().textContent=fmt(r.mean)
+}
+function points(arr){return arr.map(p=>p.join(',')).join(' ')}
+function draw(){
+ const a=which==='original'?steps[t]:runs[which];
+ $('exp').value=which;
+ document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.step===t));
+ for(const key of Object.keys(cases))$('c-'+key).classList.toggle('active',t==='15'&&key===which);
+ $('heading').textContent=t==='14.75'?'截图位置 · 插值 14.750':'配对步 '+t+' · '+a.pair.join(' / ');
+ $('sub').textContent=t==='14.75'?'模型在 9.75 / 14.75，底图取整到 10 / 15。点 15 可用相同底图检查取整影响。':'黄色为当前模型投影，青色虚线为对应底图的主干提取结果。';
+ $('explain').textContent=cases[which][1];
+ a.views.forEach((q,i)=>{
+  const id='s'+(2+i),path='../rca_g_coupled_01/images/'+id+'_'+a.pair[i]+'.png';
+  const stroke=(line,color,w,dash='')=>'<polyline points="'+points(line)+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+  const svg=raw?'':($('model').checked?stroke(q.line,'#31220e',2)+stroke(q.line,'#ffda66',1.18):'')+
+    ($('trace').checked?stroke(q.xa,'#001724',2.1,'3 1.4')+stroke(q.xa,'#58e7ff',1.2,'3 1.4'):'')+
+    ($('arrow').checked?stroke(q.vector,'#240709',3)+stroke(q.vector,'#ff7765',1.6)+q.vector.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2.2" stroke="#35161b" stroke-width=".65" fill="#ff9285"/>').join(''):'');
+  $(id).innerHTML='<header><span>S'+(i+2)+' · 第 '+a.pair[i]+' 帧</span><small>主干通过质检</small></header><div class="image"><img src="'+path+'" alt="'+id+' XA"><svg viewBox="-.5 -.5 240 240">'+svg+'</svg></div><div class="numbers"><span>整线均距 <b>'+fmt(q.mean)+'</b> px</span><span>箭头段 <b class="hot">'+fmt(q.local,1)+'</b> px</span></div>';
+ })
+}
+$('exp').onchange=e=>choose(e.target.value);
+$('raw').onclick=()=>{raw=!raw;$('raw').setAttribute('aria-pressed',raw);draw()};
+for(const id of ['model','trace','arrow'])$(id).onchange=()=>{raw=false;$('raw').setAttribute('aria-pressed',false);draw()};
+for(const r of data.motion){
+ const bar=document.createElement('div');bar.className='bar';
+ bar.innerHTML='<span>'+r.frame+' → '+(r.frame+1)+'</span><div class="track"><i style="width:'+r.xa/26*100+'%"></i><i style="width:'+r.model/26*100+'%"></i></div><div><span class="cyan">'+fmt(r.xa,1)+'</span><br><span class="yellow">'+fmt(r.model,1)+'</span></div>';$('motion').append(bar)
+}
+$('control').textContent='比较主干跟踪与模型运动的偏差。同期 '+data.motion[2].background.n+' 个背景特征的位移中位数约 '+fmt(data.motion[2].background.median,1)+' px，整幅图一起平移很难解释这个差距。';
+$('dtw').textContent='全帧路径必须经过 S3 第 15 帧。配给 S2 第 9、10、11 帧的局部相似度依次是 '+data.options.map(x=>fmt(x,3)).join('、')+'。路径还受邻帧、重复步和人工锚点影响。去掉强制锚点时会选 S2 第 '+data.unforced.join('/')+' 帧。';
+$('bank').textContent='原 10 / 15 配对选出的共同候选在 S2 和 S3 分别为 '+data.score.map(x=>fmt(x,3)).join('、')+'，平均值掩盖了一侧偏弱。单看 S3，在 '+data.library_size+' 个既有候选中，第 13–16 帧各自的最小主干线距为 '+data.best_by_s3.map(x=>fmt(x,1)).join('、')+' px。第 14、15 帧在现有候选中都较难解释。';
+const g=data.geometry, directions=['from_s2','from_s3'];
+const sweep=g.s2_sweep.flatMap(row=>directions.map(k=>row[k].median_mm));
+$('geoText').textContent='当前模型两路光轴夹角约 '+fmt(g.angle_deg,1)+'°。固定 S3 第 15 帧，遍历全部 '+g.s2_sweep.length+' 张主干质检通过的 S2 帧，按两个方向分别计算，中位偏离在 '+fmt(Math.min(...sweep),1)+'–'+fmt(Math.max(...sweep),1)+' mm。当前几何下，所有尝试都与参考主干有较大偏离。';
+for(const row of [...g.pairs,g.self_projection]){
+ const tr=$('geoRows').insertRow();tr.insertCell().textContent=row===g.self_projection?'模型自身 10 / 15':row.s2+' / '+row.s3;
+ for(const k of directions){const d=row[k];tr.insertCell().textContent=fmt(d.median_mm,1)+' mm ('+d.valid+'/'+d.n+')'}
+}
+draw()
+</script></html>

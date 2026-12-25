@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self' file: blob:; style-src 'unsafe-inline'; img-src 'self' file:">
+<title>G 组 · 右冠运动与局部投影对照</title>
+<style>
+__CORE_STYLE__
+#versions{display:flex;gap:4px;padding:3px;border:1px solid #29475a;border-radius:9px;background:#081621}
+#versions button{font-size:14px;min-height:32px;padding:5px 16px;background:none;border:1px solid transparent;color:#a5bed0}
+#versions [aria-pressed=true]{background:#194341;color:#8bf1d9;border-color:#3f7774}
+#versions #showOld[aria-pressed=true]{background:#2a3d54;color:white;border-color:#6e879c}
+#versions small{align-self:center;padding:0 7px}
+#ribbon button .partial{background:#ffc677}
+#ribbon button .regular{background:#6bdecb}
+#coverage .partial{color:#ffc677}
+#placement{font-size:var(--small);color:#9ab8d4}
+#player .ctrl:last-child{gap:4px}
+#jump button{padding:4px 8px}
+#jump button[data-now=true]{background:#134043}
+#xaTime{color:#abd2eb;font-size:.86em;font-weight:500}
+#risk[data-support=weak]{color:#ffca89;background:#4c3729}
+.readout{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 4px;min-height:40px}
+.readout .source{font-size:var(--small);color:#afc1d2}
+.readout .source[data-kind=partial]{color:#ffcd83}
+.readout .source[data-kind=regular]{color:var(--teal)}
+.metrics{display:flex;gap:3px 12px;grid-column:1/-1;justify-content:space-between;align-items:center;font-size:var(--small);flex-wrap:wrap;min-height:1.5em}
+.metrics b{font-weight:500;color:#9ab0c2}
+.metrics b[data-active=true]{color:white;font-weight:650}
+.metrics strong{font-weight:600}
+.metrics strong[data-sign=down]{color:#6ee9d4}
+.metrics strong[data-sign=up]{color:#ffad9e}
+#projectionInfo{line-height:1.45}
+#study h2 span{letter-spacing:0}
+@media(max-width:1100px){#player{grid-template-columns:auto 1fr}#jump{grid-column:1/-1}#placement{display:none}}
+@media(max-width:650px){#player{grid-template-columns:minmax(0,1fr)}#versions button{padding-inline:10px}#player .ctrl{gap:5px}.readout{display:flex;align-items:start}.readout .metrics{gap:2px 7px}.readout output{width:auto}.readout .source{width:100%}.metrics{width:100%}.metrics strong{width:100%}#coverage{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><p>G 组　/　57% CTA　×　双视角 XA</p><h1>右冠运动与局部投影对照</h1></div>
+<div id="versions" role="group" aria-label="同步切换三维与回投版本"><small>显示版本</small><button id="showOld" aria-pressed="false">上版</button><button id="showNew" aria-pressed="true">新版</button></div>
+<nav><span class="caution">研究模型 · 不可用于导航</span><a id="archive" href="../rca_g_forest_01/cine.html">上版原页</a><a href="synthesis.html">合成对照</a><a href="index.html">实验报告 ↗</a></nav>
+</header>
+<div class="layout">
+<article>
+<div class="row">
+<h2>三维网格</h2>
+<div class="tools">
+<button id="wire" aria-pressed="false">线框</button>
+<button id="ref" aria-pressed="false" title="仅将三维窗口切换到 57% CTA 的静态形态">固定 57%</button>
+<button id="focus" aria-pressed="false">聚焦选段</button>
+<button id="full" aria-pressed="false">全心</button>
+<button id="home">复位</button>
+</div></div>
+<div id="stage" tabindex="0" aria-label="三维心脏与右冠，拖动旋转，滚轮缩放">
+<div class="layer" id="organs"></div><div class="layer" id="vessel"></div>
+<svg id="leaders" aria-hidden="true"></svg><div id="overlay"></div>
+<svg viewBox="0 0 90 90" id="axis" aria-hidden="true"></svg>
+<div id="mode" class="badge"></div><div id="strain" class="badge" hidden></div>
+<div class="scale"><button id="minus" aria-label="缩小">−</button><output id="scale"></output><button id="plus" aria-label="放大">+</button></div>
+<div id="loading" role="status">载入三维模型…</div>
+</div>
+<div class="cam"><div class="label"><button id="heart" aria-pressed="true">静态心脏</button>
+<label class="label dim" for="opacity">不透明度 <input type="range" id="opacity" min="0" max="100" value="32"></label>
+<button id="showLabels" aria-pressed="true">标号</button>
+</div><small>拖动旋转 · 滚轮缩放</small></div>
+</article>
+<article id="xaPanel">
+<div class="row"><h2>中心线回投 <span id="xaTime"></span></h2><div class="tools">
+<button id="right" hidden aria-pressed="false" title="将同一帧的预览区向右平移 54 个原图像素，查看右冠远端">右移视野</button>
+<button id="trunk" aria-pressed="true"><i style="--color:var(--gold)"></i>主干</button>
+<button id="arms" aria-pressed="true">分支</button>
+<button id="prior" aria-pressed="false" title="叠加同一次曝光的上版选段投影"><i class="dash" style="--color:white"></i>上版线</button>
+<button id="detected" aria-pressed="true" title="青色为用来比较两个版本的 XA 自动提取主干段"><i style="--color:#46e8f5"></i>XA 局部</button>
+<button id="raw" aria-pressed="false">仅底图</button></div></div>
+<div id="pair" class="pair"></div>
+<div class="legend"><span><i style="--color:var(--gold)"></i><b id="currentLabel"></b>主干</span><span><i style="--color:#46e8f5"></i>XA 可见段</span><span id="distalLegend"><i class="dash" style="--color:#5bf1b2"></i>远端</span><span id="sideLegend"><i class="dash" style="--color:#9bb4ff"></i>侧支</span><span id="selectedLegend"></span><span id="risk"></span></div>
+<small id="projectionInfo"></small>
+</article>
+</div>
+<section id="player">
+<div class="ctrl"><button id="play" aria-pressed="false"><svg viewBox="0 0 20 20"><path class="go" d="M5 2 18 10 5 18Z"/><path class="pause" d="M4 3H8V17H4ZM12 3H16V17H12Z"/></svg><span id="playText">播放</span></button>
+<button id="prev" title="上一配对步" aria-label="上一配对步"><svg viewBox="0 0 20 20"><path d="M3 3H5V17H3ZM17 3 6 10 17 17Z"/></svg></button>
+<button id="next" title="下一配对步" aria-label="下一配对步"><svg viewBox="0 0 20 20"><path d="M15 3H17V17H15ZM3 3 14 10 3 17Z"/></svg></button>
+<select id="speed" aria-label="回放速度"><option value="7.5">慢速</option><option value="15" selected>标准</option><option value="30">快速</option><option value="60">极快</option></select></div>
+<div class="scrub"><div class="row"><output id="counter"></output><small>橙色为检查步</small></div>
+<div class="track"><input type="range" id="time" min="0" max="280" value="152" aria-label="配对步与插值位置"><div id="ticks"></div></div></div>
+<div class="ctrl" id="jump"><span id="placement">检查步</span></div>
+</section>
+<section id="study">
+<div class="candidates">
+<div class="row"><h2>区段选择<span id="counts"></span></h2><div class="tools"><button id="isolate" aria-pressed="false">仅选中段</button><button id="showAll">全部显示</button></div></div>
+<div id="list"></div>
+</div>
+<div class="evidence">
+<button id="evidenceImage" title="放大查看这段血管的 CTA 重建"><img alt=""><span>放大 ↗</span></button>
+<div class="notes"><h3 id="selection"></h3><p id="quality"></p><p id="detail"></p>
+<div id="coverage"><div id="ribbon" role="group" aria-label="按直接约束情况跳转到对应展示步"></div>
+<small>主干 上 S2 · 下 S3　<span>常规</span> / <span class="partial">补充</span> / 缺失</small></div></div>
+</div>
+</section>
+<footer><span>上版使用已保存的血管树形变结果。新版补充主干约束，远端与侧支随整树联动。</span><span>两路 XA 分次采集，t 为映射至 S3 的步号。管径为示意。</span></footer>
+<details><summary>查看对照方法与误差定义</summary>
+<p>切换版本会同时更换三维网格和双视角投影。上版来自 forest_01，白色虚线可在新版视图中叠加上版选段。青色点划线显示此次对照用的 XA 自动提取段。新版只对主干增加约束，其余分支没有本轮独立校正。</p>
+<p>主干对照使用同一次曝光、同一批自动提取的可见段。对每个采样点，在对应弧段内沿局部法线查找方向一致的投影线交点。没有合格交点时改用该弧段的最近点欧氏距离。显示的是这些距离的均值，以 512 × 512 原图像素计。不能和原页的双向均距直接比较。</p>
+<p>补充段只覆盖局部，仍可能误入邻近分支。缺失表示无可用证据，不能按零误差计。可见段误差只反映局部拟合程度，不能代表整条血管误差、三维定位精度或独立验证结果。</p>
+<p>三维使用 S3 的 36 个整步，步间按网格顶点线性插值。两路 XA 按最近整数步的组合并排显示，各自使用实拍时刻的投影。重复出现的 S2 帧保留同一投影。9.875 步仅三维插值，底图、投影和读数均取第 10 步。检查步按固定间隔抽取，不假设心脏按此周期运动。</p>
+<p>器官仅作静态参照。“固定 57%”只改变三维窗口。右移视野仅改变裁剪位置，竖虚线表示原右界，框内比例按投影线长计算。网格边长 P95 表示相对 57% 参考网格的绝对变化率的第 95 百分位，不能解读为血管壁应变。</p>
+</details>
+</main>
+<template id="tile"><figure>
+<div class="sample"><b></b><span></span></div>
+<div class="viewport"><img alt=""><svg viewBox="-.5 -.5 240 240" fill="none"></svg><div class="missing" hidden>XA 预览不可用</div></div>
+<figcaption class="readout"><span class="source"></span><output></output><div class="metrics" title="差值使用未舍入的原始均值计算"><b class="before"></b><b class="after"></b><strong></strong></div></figcaption>
+</figure></template>
+<dialog id="evidence" aria-labelledby="caption"><div class="row"><h2 id="caption"></h2><button id="close">关闭</button></div><img alt=""><p id="info"></p><small>原始 57% CTA 的局部曲面重建，放大仅用于复核。</small></dialog>
+<script src="__THREE__"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),stage=$('stage');
+const parts=__PARTS__,data=__DATA__;
+const {frames,branches,mesh}=data,organs=parts,main=branches.find(b=>b.id==="M");
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+function svg(name,attrs,parent,text=''){
+ const e=document.createElementNS('http://www.w3.org/2000/svg',name);
+ for(const k in attrs)e.setAttribute(k,attrs[k]);if(text)e.textContent=text;
+ parent.append(e);return e
+}
+function from64(s){
+ const str=atob(s),buf=new Uint8Array(str.length);
+ for(let k=0;k<buf.length;k++)buf[k]=str.charCodeAt(k);
+ return buf
+}
+const floatArray=s=>new Float32Array(from64(s).buffer);
+const fmt=x=>Number.isInteger(x)?String(x):x.toFixed(3);
+const pressed=(el,on)=>el.setAttribute('aria-pressed',String(Boolean(on)));
+const active=id=>$(id).getAttribute('aria-pressed')==='true';
+const url=new URLSearchParams(location.search);
+let archive=url.get('version')==='old';
+const selectedId=url.get('branch')||data.default;
+let selected=branches.find(b=>b.id===selectedId)||branches[0];
+let index=Math.round(8*(clamp(Number(url.get('step'))||6,1,36)-1));
+let playing=false,direction=1;
+const tau=2*Math.PI;
+const sidePalette=['#aab7ff','#f4a2da','#73c4ff','#d9abff','#ff9c81','#68e2f0','#d2a0e1','#accaf0'];
+const endPalette=['#61f6b9','#9ced79','#6ee4c0'];
+const version=()=>archive?'上版':'新版';
+const projected=(b,v)=>sample(b,(archive?'old':'p')+v);
+let ie=0,is=0;
+for(const b of branches){
+ b.color=b===main?'#ffda63':b.kind==='distal'?endPalette[ie++%endPalette.length]:sidePalette[is++%sidePalette.length];
+ for(const key of ['reference','xyz','p2','p3','old2','old3','oldXYZ'])b[key]=floatArray(b[key]);
+ b.on=true;
+}
+const visible=b=>b.on&&(!active('isolate')||b===selected);
+const displayStep=()=>Math.round(index/8);
+function sample(b,key){
+ const n=2*b.n,at=displayStep()*n;
+ return b[key].subarray(at,at+n)
+}
+const point=(a,k)=>[a[3*k],a[3*k+1],a[3*k+2]];
+const subtract=(a,b)=>a.map((x,j)=>x-b[j]);
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+// Topology and vertex IDs are fixed over time. The render groups only
+// partition faces for visibility and color. Border vertices and lighting
+// come from the SAME position/normal arrays, with no extra caps.
+const surface={
+ base:floatArray(mesh.reference),
+ f:new Uint32Array(from64(mesh.faces).buffer),
+ labels:from64(mesh.labels),
+ delta:new Int16Array(from64(mesh.delta).buffer),
+ oldDelta:new Int16Array(from64(data.prior.delta).buffer)
+};
+delete data.prior.delta;delete mesh.delta;delete mesh.faces;delete mesh.labels;delete mesh.reference;
+surface.v=surface.base.slice();surface.normals=new Float32Array(surface.v.length);
+if(surface.delta.length!==36*surface.v.length||surface.oldDelta.length!==surface.delta.length)throw Error('网格帧数不符');
+const tubes=branches.map((b,k)=>({b,id:8+k,color:b.color,f:[],map:new Map()}));
+for(let i=0;i<surface.f.length;i+=3){
+ const f=surface.f,l=surface.labels,a=l[f[i]],b=l[f[i+1]],c=l[f[i+2]];
+ const p=tubes[b===c?b:a];
+ for(let j=i;j<i+3;j++){
+  const key=f[j];
+  if(!p.map.has(key))p.map.set(key,p.map.size);
+  p.f.push(p.map.get(key))
+ }
+}
+for(const p of tubes){
+ p.source=Uint32Array.from(p.map.keys());delete p.map;
+ p.v=new Float32Array(p.source.length*3);
+ p.normals=new Float32Array(p.v.length)
+}
+for(const p of organs){p.base=new Float32Array(p.v);p.v=p.base}
+for(const b of branches)b.line=new Float32Array(3*b.n);
+const home={yaw:.25,pitch:.37};
+let yaw=home.yaw,pitch=home.pitch,zoom=1,size=1,center=[0,0,0],lastShape=-2,rendering=0,engine;
+function basis(){
+ const c=Math.cos(yaw),s=Math.sin(yaw),b=Math.cos(pitch),a=Math.sin(pitch);
+ return [[c,0,-s],[-s*a,b,-c*a],[s*b,a,c*b]]
+}
+// The static anatomical layer is never moved to simulate a heart beat.
+// All groups of the single tree share a depth buffer and one camera.
+function renderer(stage,parts,shown){
+ const trace=null,xray=false,opacity=1,emphasize=()=>0;
+__RENDERER__
+ return {hardware,software,library}
+}
+
+function normals(p){
+ const {v,f,normals:n}=p;n.fill(0);
+ for(let i=0;i<f.length;i+=3){
+  const a=3*f[i],b=3*f[i+1],c=3*f[i+2];
+  const x=v[b]-v[a],y=v[b+1]-v[a+1],z=v[b+2]-v[a+2];
+  const u=v[c]-v[a],w=v[c+1]-v[a+1],t=v[c+2]-v[a+2];
+  for(const k of [a,b,c]){n[k]+=y*t-z*w;n[k+1]+=z*u-x*t;n[k+2]+=x*w-y*u}
+ }
+ for(let i=0;i<n.length;i+=3){
+  const r=Math.hypot(n[i],n[i+1],n[i+2])||1;
+  n[i]/=r;n[i+1]/=r;n[i+2]/=r
+ }
+}
+function deform(){
+ const which=active('ref')?-1:index;
+ if(which===lastShape)return;
+ lastShape=which;
+ const k=Math.floor(index/8),q=Math.min(k+1,35),t=(index%8)/8;
+ const {v,base}=surface,n=v.length,delta=archive?surface.oldDelta:surface.delta,unit=archive?data.prior.unit:mesh.unit;
+ if(which<0)v.set(base);
+ else for(let i=0;i<n;i++)v[i]=base[i]+unit*((1-t)*delta[k*n+i]+t*delta[q*n+i]);
+ normals(surface);
+ for(const p of tubes){
+  const {line,reference}=p.b,m=line.length,xyz=archive?p.b.oldXYZ:p.b.xyz;
+  if(which<0)line.set(reference);
+  else for(let j=0;j<m;j++)line[j]=(1-t)*xyz[k*m+j]+t*xyz[q*m+j];
+  for(let j=0;j<p.source.length;j++){
+   const a=3*p.source[j],b=3*j;
+   for(let z=0;z<3;z++){
+    p.v[b+z]=v[a+z];p.normals[b+z]=surface.normals[a+z]
+   }
+  }
+  if(p.mesh){
+   const geo=p.mesh.geometry;
+   geo.attributes.position.array.set(p.v);geo.attributes.position.needsUpdate=true;
+   geo.attributes.normal.array.set(p.normals);geo.attributes.normal.needsUpdate=true;
+   geo.computeBoundingSphere();p.mesh.material.shininess=24
+  }
+ }
+}
+function framing(){
+ const [u,v,d]=basis(),aspect=stage.clientWidth/Math.max(1,stage.clientHeight);
+ const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];
+ function add(x,y,z){
+  const coords=[x*u[0]+z*u[2],x*v[0]+y*v[1]+z*v[2],x*d[0]+y*d[1]+z*d[2]];
+  for(let j=0;j<3;j++){low[j]=Math.min(low[j],coords[j]);high[j]=Math.max(high[j],coords[j])}
+ }
+ function extend(a){for(let j=0;j<a.length;j+=3)add(a[j],a[j+1],a[j+2])}
+ // A single envelope for the complete trajectory, never re-center as a function of phase.
+ if(active('full'))for(const p of organs)extend(p.base);
+ for(const b of branches)if(!active('focus')||b===selected){extend(b.reference);extend(b.xyz);extend(b.oldXYZ)}
+ center=[0,1,2].map(j=>.5*((low[0]+high[0])*u[j]+(low[1]+high[1])*v[j]+(low[2]+high[2])*d[j]));
+ size=Math.max(active('focus')?.17:.32, (high[0]-low[0])/(2*aspect), (high[1]-low[1])/2);
+ size*=(active('full')?1.10:active('focus')?1.42:1.22);
+ zoom=1;
+ $('scale').value='100%';
+ refresh()
+}
+function tags(w,h,B){
+ const [u,v,d]=B,scale=h*zoom/(2*size);
+ const project=p=>[w/2+scale*dot(subtract(p,center),u),h/2-scale*dot(subtract(p,center),v)];
+ const layer=$('leaders');layer.replaceChildren();
+ const ordered=[selected,...branches.filter(b=>b!==selected)];
+ const boxes=[[0,0,Math.min(168,w*.5),43],[w-124,h-50,w,h],[0,h-78,76,h],[w-182,0,w,43]];
+ let avoid=[];
+ for(const b of ordered)if(visible(b))for(let i=0;i<b.n;i+=4)avoid.push(project(point(b.line,i)));
+ for(const b of ordered){
+  const end=project(point(b.line,b===main?0:b.n-1)),root=project(point(b.line,0));
+  const [x,y]=end,highlight=b===selected;
+  b.tag.hidden=true;
+  if(!visible(b))continue;
+  if(highlight&&b!==main){
+   svg('circle',{cx:root[0],cy:root[1],r:6,fill:'none',stroke:'#041422','stroke-width':3},layer);
+   svg('circle',{cx:root[0],cy:root[1],r:6,fill:'none',stroke:b.color,'stroke-width':1.6},layer);
+  }
+  if(!active('showLabels')||x<0||y<0||x>w||y>h)continue;
+  const width=24+7*b.id.length,height=24;
+  let best=Infinity,xx,yy;
+  const angle=Math.atan2(y-root[1],x-root[0]);
+  for(let ring=0;ring<5;ring++)for(let i=0;i<18;i++){
+   const phase=angle+tau*i/18,R=34+ring*18;
+   const X=clamp(x+Math.cos(phase)*R,width/2+6,w-width/2-6),Y=clamp(y+Math.sin(phase)*R,height/2+6,h-height/2-6);
+   const a=X-width/2-4,c=X+width/2+4,t=Y-height/2-4,o=Y+height/2+4;
+   let cost=ring*8+Math.min(i,18-i);
+   for(const box of boxes)if(box[2]>=a&&box[0]<=c&&box[3]>=t&&box[1]<=o)cost+=300;
+   for(const p of avoid)if(p[0]>=a&&p[0]<=c&&p[1]>=t&&p[1]<=o)cost+=12;
+   if(Math.hypot(X-x,Y-y)<26)cost+=400;
+   if(cost<best){best=cost;xx=X;yy=Y}
+  }
+  if(best>=300&&!highlight)continue;
+  boxes.push([xx-width/2,yy-height/2,xx+width/2,yy+height/2]);
+  svg('line',{x1:x,y1:y,x2:xx,y2:yy,stroke:'#071423','stroke-width':3},layer);
+  svg('line',{x1:x,y1:y,x2:xx,y2:yy,stroke:b.color,'stroke-width':1.3},layer);
+  svg('circle',{cx:x,cy:y,r:highlight?3.8:2.9,stroke:'#081321',fill:b.color,'stroke-width':1.1},layer);
+  b.tag.style.cssText='--color:'+b.color+';width:'+width+'px;left:'+(xx-width/2)+'px;top:'+(yy-height/2)+'px;';
+  b.tag.hidden=false;
+ }
+ const axis=$('axis');axis.replaceChildren();
+ ['左','上','前'].forEach((s,i)=>{
+  if(Math.abs(d[i])>.96)return;
+  const color=['#ffa696','#82edcf','#9bbdff'][i];
+  svg('line',{x1:45,y1:45,x2:45+u[i]*28,y2:45-v[i]*28,stroke:color,'stroke-width':2},axis);
+  svg('text',{x:45+u[i]*37,y:49-v[i]*37,fill:color,'text-anchor':'middle','font-size':13},axis,s)
+ });
+ svg('circle',{cx:45,cy:45,r:3,fill:'#eff8ff'},axis)
+}
+function draw(){
+ rendering=0;
+ const w=stage.clientWidth,h=stage.clientHeight;
+ if(!engine||!w||!h)return;
+ const B=basis();
+ deform();
+ for(const p of tubes)if(p.mesh)p.mesh.material.wireframe=active('wire');
+ if(active('heart'))engine[0](w,h,B);
+ engine[1](w,h,B);tags(w,h,B);
+ stage.dataset.ready='true';stage.dataset.index=index;
+ stage.dataset.selected=selected.id;stage.dataset.fixed=active('ref');
+}
+function refresh(){if(!rendering)rendering=requestAnimationFrame(draw)}
+function zoomBy(k){zoom=clamp(zoom*k,.36,6);$('scale').value=Math.round(zoom*100)+'%';refresh()}
+$('minus').onclick=()=>zoomBy(1/1.2);$('plus').onclick=()=>zoomBy(1.2);
+function changeOpacity(v){
+ $('opacity').value=v;pressed($('heart'),v>0);$('organs').style.opacity=v/100;
+ refresh()
+}
+let prevOpacity=32;
+$('heart').onclick=()=>{const v=Number($('opacity').value);if(v)prevOpacity=v;changeOpacity(v?0:prevOpacity)};
+$('opacity').oninput=e=>changeOpacity(Number(e.target.value));
+$('wire').onclick=()=>{pressed($('wire'),!active('wire'));refresh()};
+$('ref').onclick=()=>{pressed($('ref'),!active('ref'));updateMode();refresh()};
+$('showLabels').onclick=()=>{pressed($('showLabels'),!active('showLabels'));refresh()};
+$('focus').onclick=()=>{pressed($('focus'),!active('focus'));pressed($('full'),false);framing()};
+$('full').onclick=()=>{
+ pressed($('full'),!active('full'));pressed($('focus'),false);
+ if(active('full'))changeOpacity(76);else changeOpacity(32);
+ framing()
+};
+$('home').onclick=()=>{
+ pressed($('focus'),false);pressed($('full'),false);pressed($('ref'),false);
+ pressed($('wire'),false);pressed($('showLabels'),true);changeOpacity(32);yaw=home.yaw;pitch=home.pitch;updateMode();framing()
+};
+function updateMode(){
+ $('mode').textContent=active('ref')?'57% CTA · 仅三维固定':(version()+' · S3 第 '+fmt(index/8+1)+' 步'+(index%8?' · 网格插值':' · 网格估计'));
+ $('mode').dataset.fixed=active('ref');
+ const strain=(archive?data.prior:mesh).strain?.[index/8];
+ $('strain').hidden=active('ref')||strain==null;
+ if(!$('strain').hidden)$('strain').textContent='边长变化 P95　'+strain.toFixed(2)+'%'
+}
+const pointers=new Map();
+function gap(){const [a,b]=[...pointers.values()];return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+stage.addEventListener('wheel',e=>{
+ e.preventDefault();zoomBy(Math.exp(-clamp(e.deltaY,-170,170)*.0016))
+},{passive:false});
+stage.onpointerdown=e=>{
+ if(e.target.closest('button'))return;
+ stage.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+};
+stage.onpointermove=e=>{
+ const old=pointers.get(e.pointerId);if(!old)return;
+ const before=pointers.size===2?gap():0;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(before){zoomBy(gap()/before);return}
+ yaw-=(e.clientX-old.x)*.009;pitch=clamp(pitch+(e.clientY-old.y)*.009,-1.54,1.54);refresh()
+};
+stage.onlostpointercapture=e=>pointers.delete(e.pointerId);
+stage.onkeydown=e=>{
+ if(e.target!==stage)return;
+ if(e.key==='ArrowRight')yaw+=.12;
+ else if(e.key==='ArrowLeft')yaw-=.12;
+ else if(e.key==='ArrowUp')pitch=clamp(pitch+.12,-1.54,1.54);
+ else if(e.key==='ArrowDown')pitch=clamp(pitch-.12,-1.54,1.54);
+ else if(e.key==='+'||e.key==='=')zoomBy(1.2);
+ else if(e.key==='-')zoomBy(1/1.2);
+ else return;
+ e.preventDefault();refresh()
+};
+new ResizeObserver(framing).observe(stage);
+
+const canShift=['2','3'].every(v=>Object.keys(data.images[v]).every(f=>data.shifted?.[v]?.[f]));
+$('right').hidden=!canShift;
+pressed($('right'),canShift&&url.get('right')==='1');
+const shift=54*240/388,edge=334*240/388-.5,cutTop=98*240/388-.5,cutBottom=358*240/388-.5;
+const visiblePolygon=[[-.5,-.5],[edge,-.5],[edge,cutTop],[239.5,cutTop],
+ [239.5,cutBottom],[edge,cutBottom],[edge,239.5],[-.5,239.5]].join(' ');
+// Integrate each projected line segment over the unmasked detector area.
+// The left rectangle and the revealed strip have disjoint x intervals.
+function visibleRatio(xy,right=false){
+ let span=0,inside=0;
+ for(let i=2;i<xy.length;i+=2){
+  const x=xy[i-2]-(right?shift:0),y=xy[i-1],dx=xy[i]-xy[i-2],dy=xy[i+1]-y,len=Math.hypot(dx,dy);
+  function fraction(x0,y0,x1,y1){
+   let lo=0,hi=1;
+   for(const [a,b,l,r] of [[x,dx,x0,x1],[y,dy,y0,y1]]){
+    if(Math.abs(b)<1e-9){if(a<l||a>=r)return 0}
+    else{
+     const h=(l-a)/b,k=(r-a)/b;
+     lo=Math.max(lo,Math.min(h,k));hi=Math.min(hi,Math.max(h,k))
+    }
+   }
+   return Math.max(0,hi-lo)
+  }
+  span+=len;
+  inside+=len*(right?fraction(-.5,-.5,edge,239.5)+fraction(edge,cutTop,239.5,cutBottom):fraction(-.5,-.5,239.5,239.5))
+ }
+ return span?clamp(inside/span,0,1):0
+}
+function line(points){return points.length?'M'+points.map(p=>p[0]+','+p[1]).join('L'):''}
+function flatLine(points){
+ let d='';for(let i=0;i<points.length;i+=2)d+=(i?'L':'M')+points[i]+','+points[i+1];
+ return d
+}
+let compare=url.get('compare')==='1';
+pressed($('prior'),compare);
+function versionSwitch(showOld){
+ if(!archive)compare=active('prior');
+ archive=showOld;
+ pressed($('showOld'),showOld);pressed($('showNew'),!showOld);
+ $('prior').disabled=showOld;pressed($('prior'),!showOld&&compare);
+ $('currentLabel').textContent=version();
+ lastShape=-2;updateMode();refreshXA();refresh()
+}
+$('showOld').onclick=()=>versionSwitch(true);
+$('showNew').onclick=()=>versionSwitch(false);
+function caption(tile,score){
+ const val=score.px,old=score.old_px;
+ const before=tile.querySelector('.before'),after=tile.querySelector('.after'),change=tile.querySelector('.metrics strong');
+ before.dataset.active=archive;after.dataset.active=!archive;
+ before.textContent='上版 '+(old==null?'—':old.toFixed(2));
+ after.textContent='新版 '+(val==null?'—':val.toFixed(2));
+ if(val==null||old==null){
+  change.dataset.sign='na';change.textContent=selected===main?'未计分':'仅联动';return
+ }
+ const d=Number((val-old).toFixed(2));
+ change.dataset.sign=d<0?'down':d>0?'up':'equal';
+ change.textContent=(d<0?'减少 ':d>0?'增加 ':'不变 ')+Math.abs(d).toFixed(2)+' px'
+}
+function view(v){
+ const tile=$('tile').content.firstElementChild.cloneNode(true);
+ $('pair').append(tile);tile.id='s'+v;
+ const el=k=>tile.querySelector(k);
+ const pic=el('img'),overlay=el('svg'),error=el('.missing');
+ const src=data.images[v],preload=new Map();
+ for(const set of canShift?[src,data.shifted[v]]:[src]){
+  for(const href of Object.values(set)){
+   const im=new Image();im.src=href;preload.set(href,im)
+  }
+ }
+ pic.onload=()=>error.hidden=true;pic.onerror=()=>error.hidden=false;
+ let paths,previous='';
+ const drawStroke=(d,color,width,halo=0,alpha=1,dash='none')=>{
+  if(halo)svg('path',{d,stroke:'#001425','stroke-width':width+halo,opacity:alpha*.8,'stroke-dasharray':dash},paths);
+  return svg('path',{d,stroke:color,'stroke-width':width,opacity:alpha,'stroke-dasharray':dash},paths)
+ };
+ return function(row){
+  const f=row['s'+v],step=displayStep(),score=selected.evidence[step][Number(v)-2];
+  const right=active('right'),href=right?data.shifted[v][f]:src[f];
+  if(previous!==href){
+   pic.src=preload.get(href).src;pic.alt='S'+v+' 第 '+f+' 帧'+(right?'右移视野':'');
+   el('.sample b').textContent='S'+v+(right?' · 右移 ':' · 底图 ')+f+' / '+Object.keys(src).length;
+   previous=href
+  }
+  el('.sample span').textContent='t = '+row[(archive?'oldT':'t')+v].toFixed(2);
+  const info=el('.source'),fraction=visibleRatio(projected(selected,v),right);
+  info.dataset.kind=score.kind||'none';
+  info.textContent=selected!==main?'分支未单独拟合':(
+   score.kind==='partial'?'补充局部 · 弱证据':score.kind==='regular'?'常规可见段':'缺少可见段');
+  if(selected===main&&score.line.length){
+   const total=score.line.reduce((sum,line)=>sum+line.length,0);
+   info.textContent+=' · '+total+' 点'
+  }
+  caption(tile,score);
+  const percent=fraction===0?'视野外':fraction<.01?'框内 <1%':fraction>.99&&fraction<.999999?'框内 >99%':'框内 '+Math.round(fraction*100)+'%';
+  el('output').textContent=selected.id+' '+percent;
+  el('output').dataset.empty=fraction===0;
+  overlay.replaceChildren();
+  if(active('raw'))return;
+  paths=overlay;
+  if(right){
+   const id='window'+v,clip=svg('clipPath',{id,clipPathUnits:'userSpaceOnUse'},overlay);
+   svg('polygon',{points:visiblePolygon,fill:'white'},clip);
+   const crop=svg('g',{'clip-path':'url(#'+id+')'},overlay);
+   svg('line',{x1:edge,y1:cutTop,x2:edge,y2:cutBottom,stroke:'#f7fbff',
+    'stroke-width':.9,'stroke-dasharray':'3 3',opacity:.86},crop);
+   paths=svg('g',{transform:'translate('+(-shift)+' 0)'},crop)
+  }
+  if(active('detected'))for(const l of main.evidence[step][Number(v)-2].line)
+   drawStroke(line(l),'#46e8f5',1.35,.85,1,'3.35 1.4');
+  if(!archive&&active('prior'))drawStroke(flatLine(sample(selected,'old'+v)),'#fff',1.48,1.16,1,'4 2');
+  for(const b of [...branches.filter(q=>q!==selected),selected]){
+   if(!visible(b)||!active(b===main?'trunk':'arms'))continue;
+   const xy=projected(b,v),on=b===selected,d=flatLine(xy);
+   drawStroke(d,b.color,on?1.48:1.06,on?1.12:.86,on?1:(b===main?.96:.75),b===main?'none':'3.25 2.2');
+   svg('path',{d,stroke:'transparent','stroke-width':4.8,class:'overlayHit'},paths).onclick=()=>select(b);
+   if(on&&b!==main){
+    svg('circle',{cx:xy[0],cy:xy[1],r:2.65,stroke:'#061220','stroke-width':2},paths);
+    svg('circle',{cx:xy[0],cy:xy[1],r:2.65,stroke:b.color,'stroke-width':1.24},paths);
+    svg('circle',{cx:xy.at(-2),cy:xy.at(-1),r:1.9,fill:b.color,stroke:'#051624','stroke-width':.8},paths)
+   }
+  }
+ }
+}
+const cameras=[view('2'),view('3')];
+function refreshXA(){
+ const step=displayStep(),pair=main.evidence[step],n=pair.filter(x=>x.px!=null).length;
+ $('xaTime').textContent='· 第 '+fmt(1+index/8)+' 步';
+ const weak=pair.some(e=>e.kind==='partial');
+ const risk=$('risk');
+ risk.dataset.support=selected!==main||!n?'none':n===1?'one':weak?'weak':'both';
+ risk.textContent=selected!==main?'本轮无独立约束':n===0?'缺少局部证据':n===1?'仅单路可评':weak?'仅局部可评':'双路局部可评';
+ $('projectionInfo').textContent=(selected===main?'主干局部法向均距 · 原片 px。':'该段随主干联动。')+
+ (index%8?'仅网格插值，底图与读数取第 '+(step+1)+' 步。':selected===main?'上版与新版沿同一批可见段复算。':'未计算本轮独立误差。');
+ if(selected===main){
+  const had=pair.map((e,i)=>e.previous?'S'+(i+2):'').filter(Boolean);
+  const extra=pair.map((e,i)=>e.kind==='partial'?'S'+(i+2):'').filter(Boolean);
+  $('detail').textContent='第 '+(step+1)+' 步，上版'+(had.length===2?'两路均有直接约束':had.length?'仅 '+had[0]+' 有直接约束':'两路均无直接约束')+
+   (extra.length?'。新版补充 '+extra.join('、')+' 的局部可见段。':n?'。只在自动提取段上比较。':'。当前无可比读数。')
+ }
+ $('archive').href='../rca_g_forest_01/cine.html?step='+(1+index/8)+'&branch='+selected.id+(active('right')?'&right=1':'');
+ for(const f of cameras)f(frames[displayStep()])
+}
+$('right').onclick=()=>{
+ if(canShift){pressed($('right'),!active('right'));refreshXA()}
+};
+for(const key of ['trunk','arms','prior','detected','raw'])$(key).onclick=()=>{
+ if(key!=='raw')pressed($('raw'),false);
+ pressed($(key),!active(key));refreshXA()
+};
+function updateChips(){
+ for(const b of branches){
+  b.box.checked=visible(b);
+  b.chip.classList.toggle('off',!visible(b));b.chip.classList.toggle('chosen',b===selected);
+  pressed(b.select,b===selected);pressed(b.tag,b===selected);
+ }
+ $('selectedLegend').textContent=selected.id+(!visible(selected)?' · 已隐藏':selected===main?'':' · 圈为根部');
+ $('selectedLegend').style.color=selected.color;
+ refreshXA();refresh()
+}
+function showSupport(){
+ const layer=$('ribbon');layer.replaceChildren();
+ main.evidence.forEach((pair,i)=>{
+  const btn=document.createElement('button');
+  const key=pair.map((item,j)=>{
+   const bar=document.createElement('span');
+   bar.className=item.kind;
+   btn.append(bar);
+   return 'S'+(j+2)+' 第 '+frames[i]['s'+(j+2)]+' 帧'+({partial:'补充局部',regular:'常规',none:'无可用证据'})[item.kind]
+  });
+  btn.title='第 '+(i+1)+' 步 · '+key.join('，');
+  btn.setAttribute('aria-label',btn.title);btn.dataset.now=i===displayStep();
+  btn.onclick=()=>jump(i*8);layer.append(btn)
+ })
+}
+function select(b){
+ selected=b;b.on=true;
+ document.documentElement.style.setProperty('--selected',b.color);
+ $('selection').textContent=b.id+' · '+b.label+'　'+b.length.toFixed(1)+' mm';
+ b.detail=b===main?'在上版基础上补充局部观测。青线来自自动提取，弱证据需要人工复核。':'本轮仅根据主干传递运动，没有独立的分支误差。';
+ if(b.id==='B4')b.detail+='另有路径汇入，起点有歧义。';
+ if(['B5','D1'].includes(b.id))b.detail+='可右移视野复核远端。';
+ $('quality').textContent=b.confidence;
+ $('detail').textContent=b.detail;
+ const img=$('evidenceImage').querySelector('img');img.src=b.image;img.alt=b.id+' CTA 曲面重建';
+ lastShape=-2;
+ pressed($(b===main?'trunk':'arms'),true);pressed($('raw'),false);
+ if(active('focus'))framing();
+ updateChips()
+}
+for(const b of branches){
+ const chip=b.chip=document.createElement('div');
+ chip.className='chip';chip.style.setProperty('--color',b.color);
+ const box=b.box=document.createElement('input');box.type='checkbox';
+ box.setAttribute('aria-label','显示 '+b.id+' '+b.label);
+ box.onchange=()=>{
+  if(active('isolate')){
+   pressed($('isolate'),false);
+   for(const arm of branches)arm.on=arm===selected
+  }
+  b.on=box.checked;updateChips()
+ };
+ const btn=b.select=document.createElement('button');
+ btn.dataset.id=b.id;btn.title=b.id+' · '+b.label+' · '+b.confidence;
+ const id=document.createElement('strong');id.textContent=b.id;
+ const span=document.createElement('small');span.textContent=b.length.toFixed(1)+' mm';
+ btn.append(id,span);btn.onclick=()=>select(b);
+ chip.append(box,btn);$('list').append(chip);
+ const tag=b.tag=document.createElement('button');
+ tag.textContent=b.id;tag.title=btn.title;tag.onclick=()=>select(b);$('overlay').append(tag)
+}
+$('distalLegend').hidden=!ie;$('sideLegend').hidden=!is;
+$('counts').textContent='远端 '+ie+' · 侧支 '+is;
+$('isolate').onclick=()=>{pressed($('isolate'),!active('isolate'));selected.on=true;updateChips()};
+$('showAll').onclick=()=>{
+ pressed($('isolate'),false);pressed($('trunk'),true);pressed($('arms'),true);pressed($('raw'),false);
+ for(const b of branches)b.on=true;
+ updateChips()
+};
+$('evidenceImage').onclick=()=>{
+ pause();$('caption').textContent=selected.id+' · '+selected.label+'　57% CTA';
+ const image=$('evidence').querySelector('img');image.src=selected.image;image.alt=selected.id+' CTA 曲面重建';
+ $('info').textContent=selected.confidence+'。'+selected.detail;
+ $('evidence').showModal()
+};
+$('close').onclick=()=>$('evidence').close();
+for(let k=0;k<36;k++){
+ const tick=document.createElement('span');
+ tick.style.left=(k/35*100)+'%';tick.className=data.highlight.includes(k+1)?'mark':'';
+ $('ticks').append(tick)
+}
+for(const k of [...new Set([6,9.875,10,...data.highlight])].sort((a,b)=>a-b)){
+ const button=document.createElement('button');button.dataset.step=k;
+ button.textContent=k;button.id=k===9.875?'core':'step'+k;
+ button.title=k===9.875?'第 9.875 步 · 三维插值，底图与误差取第 10 步':'复核第 '+k+' 步';
+ button.onclick=()=>jump((k-1)*8);$('jump').append(button)
+}
+function seek(i){
+ index=clamp(Math.round(i),0,280);updateMode();
+ $('time').value=index;
+ $('counter').dataset.interp=Boolean(index%8);
+ $('counter').textContent='S3 步 '+fmt(1+index/8)+' / 36'+(index%8?' · 插值，底图第 '+(displayStep()+1)+' 步':' · 实拍底图');
+ for(const el of $('jump').querySelectorAll('button'))el.dataset.now=Number(el.dataset.step)===1+index/8;
+ for(let k=0;k<36;k++){
+  $('ticks').children[k].classList.toggle('here',k*8===index);
+  $('ribbon').children[k].dataset.now=k===displayStep()
+ }
+ refreshXA();refresh()
+}
+let last=0,acc=0;
+function tick(time){
+ if(!playing)return;
+ if(last)acc+=Math.min(time-last,300)*Number($('speed').value)/1000;
+ last=time;
+ const n=Math.floor(acc);
+ if(n){
+  acc-=n;
+  const end=280,k=((direction>0?index:2*end-index)+n)%(2*end);
+  direction=k<end?1:-1;seek(k<=end?k:2*end-k)
+ }
+ requestAnimationFrame(tick)
+}
+function pause(){
+ pressed($('play'),false);$('playText').textContent='播放';playing=false;last=acc=0
+}
+function play(){
+ if(playing){pause();return}
+ playing=true;pressed($('play'),true);$('playText').textContent='暂停';
+ requestAnimationFrame(tick)
+}
+function jump(i){pause();direction=1;seek(i)}
+$('play').onclick=play;
+$('prev').onclick=()=>jump(8*(Math.ceil(index/8)-1));
+$('next').onclick=()=>jump(8*(Math.floor(index/8)+1));
+$('time').oninput=e=>jump(Number(e.target.value));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||$('evidence').open||e.target.matches('input,select'))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();$(e.key==='ArrowLeft'?'prev':'next').click()}
+ if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,a')){e.preventDefault();play()}
+});
+async function start(){
+ changeOpacity(32);showSupport();versionSwitch(archive);select(selected);framing();seek(index);
+ const layers=[renderer($('organs'),organs,()=>true),renderer($('vessel'),tubes,p=>visible(p.b))];
+ try{
+  if(!window.LOCAL_3D||!document.createElement('canvas').getContext('webgl2'))throw Error('software');
+  const THREE=await layers[0].library();
+  engine=layers.map(layer=>layer.hardware(THREE));stage.dataset.engine='webgl'
+ }catch{
+  stage.querySelectorAll('canvas').forEach(e=>e.remove());
+  for(const p of [...organs,...tubes])delete p.mesh;
+  engine=layers.map(layer=>layer.software());stage.dataset.engine='canvas'
+ }
+ $('wire').hidden=!tubes[0].mesh;
+ draw();$('loading').hidden=true
+}
+start().catch(e=>{$('loading').textContent='模型载入失败，请检查离线文件';console.error(e)});
+</script>
+</body>
+</html>

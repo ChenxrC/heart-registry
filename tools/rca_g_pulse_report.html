@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>G 组右冠 · 重点帧对齐与局部运动节律</title>
+<style>
+:root{color-scheme:dark;--bg:#08121c;--panel:#101f2e;--rule:#294054;--text:#eef6ff;--muted:#adc1d2;--teal:#72e5cf;--warm:#ffc08d;--blue:#88bcff}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.56 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--text)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,2vw,29px);line-height:1.4}h2{font-size:19px}h3{font-size:16px}
+main{margin:auto;width:min(1400px,97%);padding:19px 0 30px;display:grid;gap:14px}
+header,.row,nav,.tabs,.event,.pair{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.row{justify-content:space-between}header{padding:0 3px 5px}
+header small{color:var(--teal);letter-spacing:1.5px;font-weight:600}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:start}
+.col{display:grid;gap:14px;min-width:0}
+article,details{border:1px solid var(--rule);border-radius:15px;padding:17px 21px;background:var(--panel);min-width:0}
+article{display:grid;gap:11px}
+.num{color:var(--teal);font-weight:600;font-size:15px;letter-spacing:.6px;padding-right:10px}
+a,button{font:inherit;color:var(--text);text-decoration:none;cursor:pointer}
+a{color:var(--teal)}a:hover{text-decoration:underline}
+nav a,button,.pair a{padding:7px 14px;border-radius:8px;border:1px solid #385268;background:#162c3e;font-weight:600}
+nav a,.pair a{color:#e6f4ff}
+nav a:hover,.pair a:hover,button:hover{border-color:var(--teal);text-decoration:none}
+a.primary{background:var(--teal);color:#061f24;border-color:var(--teal)}a.primary:hover{background:#abf8e9}
+:is(a,button,summary):focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+button{font-size:14px;padding:5px 11px;color:var(--muted)}
+button[aria-pressed=true]{color:#94f0db;border-color:#43796f;background:#153b3e}
+.tabs{gap:5px}.tabs button{white-space:nowrap}
+.hero{font-size:clamp(26px,2.3vw,35px);line-height:1.2;letter-spacing:-.6px;font-weight:650}
+.hero span{color:var(--muted);font-weight:500;padding:0 8px}
+.hero small{font-size:15px;color:var(--muted);letter-spacing:0;padding-left:5px}
+.muted,small,.hint{color:var(--muted);font-size:13px}
+.teal{color:var(--teal)}.warn{color:var(--warm)}.blue{color:var(--blue)}
+.headline{display:flex;align-items:center;gap:9px 18px;flex-wrap:wrap;justify-content:space-between}
+.note{font-size:14px;color:#c9dbea;background:#0a1926;border-radius:8px;padding:10px 12px}
+.note b{font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{text-align:right;padding:5px 8px;border-bottom:1px solid #263f51}
+th{font-size:13px;color:var(--muted);font-weight:500}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#172e40}
+.scroll{overflow-x:auto;min-width:0}
+article>*{min-width:0}
+.event{justify-content:space-around;align-items:stretch;flex-wrap:nowrap;gap:0;background:#0b1926;border:1px solid #20384c;padding:8px 4px;border-radius:10px}
+.ev{display:grid;justify-items:center;flex:1 1 1px;gap:3px;font-size:13px}
+.ev+.ev{border-left:1px solid #1f3444}
+.barBottom{height:53px;display:flex;gap:4px;align-items:flex-end}
+.barBottom i{display:block;border-radius:4px 4px 0 0;min-height:1px;width:17px;background:var(--teal)}
+.barBottom i+i{background:var(--blue)}
+.legend{display:flex;gap:16px;font-size:13px;flex-wrap:wrap;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+#versions{display:grid;gap:10px}
+.entry{display:grid;grid-template-columns:118px 1fr 61px;align-items:center;gap:10px}
+.entry .track{height:9px;background:#20384b;border-radius:8px;overflow:hidden}
+.track i{display:block;background:#729ac1;height:100%;border-radius:8px}
+.entry strong{text-align:right}
+.choice .track i{background:var(--teal)}.copy .track i{background:var(--warm)}
+.choice{color:var(--teal)}.copy{color:var(--warm)}
+.pivot{height:1px;background:var(--rule);margin:1px 0}
+.pair a{font-size:14px;padding:5px 11px}
+.caption{font-size:14px;color:#c6d8e7}
+details{font-size:14px;padding:13px 18px}
+details[open]{display:grid;gap:11px}
+details details{padding:0;border:0}
+article details{padding:0;border:0}
+summary{cursor:pointer;color:#cde2f5;font-weight:600}
+summary:hover{color:var(--teal)}
+details p,details .scroll{margin-top:8px}
+.audit{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px}
+.audit>*{min-width:0}
+.compact{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.compact>div{display:grid;gap:3px}
+.compact b{font-size:18px}
+footer{padding:0 4px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;color:var(--muted);font-size:13px}
+@media(max-width:1100px){article{padding:15px}body{font-size:14px}.grid{grid-template-columns:1fr 1fr}.entry{grid-template-columns:109px 1fr 52px}.hero{font-size:27px}}
+@media(max-width:910px){.grid,.audit{grid-template-columns:1fr}main{width:min(96%,760px)}.col{display:contents}#alignment{order:1}#period{order:2}#compare{order:3}#replay{order:4}table{font-size:14px}nav a{font-size:14px}}
+@media(max-width:550px){main{gap:10px;padding-top:12px}article{padding:12px;gap:10px}h2{font-size:17px}header small{font-size:12px}nav a,button,.pair a{padding:5px 9px;font-size:13px}.grid{gap:10px}.ev,.ev small{font-size:11px}.ev small{letter-spacing:-.2px}.entry{grid-template-columns:104px 1fr 48px;gap:6px}th,td{font-size:12px;padding:5px 4px}.compact{gap:6px 10px}.compact b{font-size:16px}.note,.caption{font-size:13px}details{padding:11px}.hero{font-size:25px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><small>G 组右冠　/　动态 XA × CTA</small><h1>重点帧对齐与局部运动节律</h1></div>
+ <nav aria-label="演示入口">
+  <a href="cine.html?step=6">第 6 步 · 三维复核 ↗</a>
+  <a href="cine.html?step=9.875">第 9.875 步 ↗</a>
+  <a class="primary" href="synthesis.html">多角度动态投影与扩散学习 ↗</a>
+ </nav>
+</header>
+<div class="grid">
+ <div class="col">
+  <article id="alignment">
+   <h2><span class="num">01</span>加大重点帧权重，主干投影能贴近多少？</h2>
+   <div class="headline"><div><p class="hint">两组重点画面 · 4 次曝光等权均值</p><div class="hero" id="gain"></div></div>
+   <div><p class="hint">逐张留出本轮新增约束</p><div class="hero warn" id="held"></div></div></div>
+   <div class="scroll"><table aria-label="重点帧配准与留出误差，单位为原图像素"><thead><tr>
+   <th>打开对照</th><th>XA 底图</th><th>有效点</th><th>上版</th><th>本轮</th><th>留出</th>
+   </tr></thead><tbody id="focus"></tbody></table></div>
+   <p class="caption">S3 第 6、10 帧权重乘 6，S2 第 4、7 帧乘 3。两路按各自曝光时刻投影。9.875 步只插值三维网格，底图与评分沿用第 10 步。</p>
+   <p class="note"><b class="warn">贴合依赖当前观测。</b>每次撤去其中一张的新增约束再拟合，误差明显回升。旧模型已用过同例信号，这项测试仅衡量对新增约束的依赖，无法证明三维定位准确。</p>
+  </article>
+  <article id="compare">
+   <div class="row"><h2><span class="num">03</span>同一批曝光，六种版本</h2><small>主干误差 · px 越低越好</small></div>
+   <div class="tabs" id="groups" role="group" aria-label="切换比较范围"></div>
+   <div id="versions" aria-live="polite"></div>
+   <p class="caption" id="definition"></p>
+   <p class="note" id="impact"></p>
+   <details><summary>各版本的区别与误差口径</summary>
+    <p>纯平移保留重点权重和周期项，所有主干点共享一个位移。无重点增强保留周期项，取消四张图的特殊权重。仅加权则保留特殊权重，取消周期相关项。本轮同时加入两项。机械复制只替换后续指定步的增量。</p>
+    <p>前四种范围按可见主干采样点与投影曲线在相近弧段的法向交点计距，找不到交点时用最近点。先在每张图内取均值，再对曝光等权平均。另列旧口径，沿原合格主干轮廓双向测距。像素均换算至原探测器尺度。</p>
+   </details>
+  </article>
+ </div>
+ <div class="col">
+  <article id="period">
+   <div class="row"><h2><span class="num">02</span>局部运动是否重复？</h2><div class="tabs" id="views" role="group" aria-label="切换原生曝光序列"><button data-v="3" aria-pressed="true">S3</button><button data-v="2" aria-pressed="false">S2</button></div></div>
+   <div class="headline"><div id="peak" aria-live="polite"></div><div class="legend"><span><i style="background:var(--teal)"></i>灰度暗带</span><span><i style="background:var(--blue)"></i>分割响应</span></div></div>
+   <div><div class="event" id="events"></div><p class="hint" id="eventNote"></p></div>
+   <p class="caption" id="cycle"></p>
+   <p class="note" id="risk"></p>
+   <details><summary>对照更长周期、裁边与去平移形态</summary>
+    <p id="method"></p>
+    <div class="scroll"><table aria-label="周期对照"><thead><tr><th>候选步数</th><th>拟合降幅</th><th>留出降幅</th><th>剔除边缘后留出</th></tr></thead><tbody id="periods"></tbody></table></div>
+    <p id="counter"></p>
+   </details>
+  </article>
+  <article id="replay">
+   <h2><span class="num">04</span>把前两次修正照搬到后面，会怎样？</h2>
+   <div><p class="hint">S3 第 14、18、22 帧均值 · 本轮软约束 → 机械复制</p><div class="hero" id="damage"></div></div>
+   <div class="scroll"><table aria-label="机械复制反例"><thead><tr><th>打开本轮</th><th>上版</th><th>纯平移</th><th>本轮</th><th>机械复制</th></tr></thead><tbody id="fail"></tbody></table></div>
+   <p class="caption">反例将第 6、10 步三维修正量取平均，每隔 4 步覆盖一次，直至第 34 步。只有表中三张后续 S3 曝光能按同一口径评分。链接打开本轮三维结果。</p>
+   <p class="note"><b class="teal">保留运动节律，逐步求解形状。</b>本轮在候选时刻放宽速度和加速度限制，鼓励相邻几次事件相对各自前后帧的变化接近。仅在第 4–23 步求解增量。侧支随分叉根部移动，本轮未独立估计新的远端弯曲。</p>
+  </article>
+ </div>
+</div>
+<article>
+ <div class="row"><h2>原图复查与网格代价</h2><small>灰度检查使用同一批重点曝光，不能代替独立验证</small></div>
+ <div class="compact" id="checks"></div>
+ <p class="caption" id="mesh"></p>
+</article>
+<div class="audit">
+ <details><summary>灰度截面、表面变形与运动连续性</summary><p id="grayInfo"></p>
+ <div class="scroll"><table><thead><tr><th>位置</th><th>可见 / 总计</th><th>改善</th><th>上版 px</th><th>本轮 px</th></tr></thead><tbody id="gray"></tbody></table></div>
+ <p id="geometry"></p></details>
+ <details><summary>逐张核对所有可评分曝光</summary><p>时间列为映射至 S3 时间轴的曝光位置。局部指原全主干质控不通过，仅补回有灰度和分割支持的连续片段。</p>
+ <div class="scroll"><table><thead><tr><th>底图</th><th>时间</th><th>证据</th><th>上版</th><th>本轮</th><th>变化 px</th></tr></thead><tbody id="allRows"></tbody></table></div></details>
+</div>
+<footer><span>单例离线研究 · 未取得 ECG 周期真值 · 不用于临床导航</span><span>本地摘要　<a href="period.json">时序</a>　<a href="results.json">拟合</a>　<a href="display.json">表面</a></span></footer>
+</main>
+<script>
+'use strict';
+const D=__PULSE_DATA__;
+const $=id=>document.getElementById(id), put=(id,s)=>$(id).innerHTML=s;
+const f=(n,k=2)=>n==null?'—':n.toFixed(k),pct=n=>n==null?'—':f(n*100,1)+'%';
+const mark=(a,b,c='teal')=>f(a)+'<span>→</span><b class="'+c+'">'+f(b)+'</b><small>px</small>';
+const cells=arr=>'<tr>'+arr.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+const hi=(v,c='teal')=>'<b class="'+c+'">'+v+'</b>';
+const jump=(t,txt)=>'<a href="cine.html?step='+t+'">'+txt+' ↗</a>';
+const F=D.groups.focus,R=D.groups.repeat;
+put('gain',mark(F.previous,F.pulse));put('held',f(D.hold)+'<small>px</small>');
+put('focus',D.focus.map((r,i)=>cells([i%2?'配对视角':jump(i?9.875:6,'第 '+(i?9.875:6)+' 步'),'S'+r.view+' / '+r.frame,r.n,f(r.px.previous),hi(f(r.px.pulse)),hi(f(r.leave_increment_out),'warn')])).join(''));
+put('damage',mark(R.pulse,R.replay,'warn'));
+put('fail',D.repeat.map(r=>cells([jump(r.frame,'第 '+r.frame+' 帧'),f(r.px.previous),f(r.px.shift),hi(f(r.px.pulse)),hi(f(r.px.replay),'warn')])).join(''));
+const groups={all:'全部',focus:'重点',other:'其余',repeat:'后续三帧',original:'旧口径'};
+const labels={previous:'上版',shift:'纯平移',normal:'无重点增强',flat:'仅加权 · 无周期',pulse:'本轮 · 软约束',replay:'机械复制'};
+put('groups',Object.entries(groups).map(([key,name])=>'<button data-g="'+key+'">'+name+' · '+D.groups[key].n+'</button>').join(''));
+function compare(group){
+ const m=D.groups[group],scale=Math.max(...Object.keys(labels).map(k=>m[k]),.1);
+ document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===group)));
+ put('versions',Object.entries(labels).map(([k,name])=>'<div class="entry '+(k==='pulse'?'choice':k==='replay'?'copy':'')+'"><span>'+name+'</span><div class="track"><i style="width:'+100*m[k]/scale+'%"></i></div><strong>'+f(m[k])+'</strong></div>').join(''));
+ const scope={all:'可评分曝光，含补回的局部主干段',focus:'加权曝光，均参与本轮拟合',other:'未特别加权的曝光，其中也有参与拟合的数据',repeat:'S3 第 14、18、22 帧，用于检验复制的影响',original:'原合格曝光的整段双向误差，不能与局部指标混算'};
+ put('definition',m.n+' 张'+scope[group]+'。每张图等权。');
+ const x=D.groups.other, o=D.groups.original;
+ put('impact',group==='original'?'原口径下，帧均误差的 P95 从 '+f(D.old.previous.p95)+' 降至 '+f(D.old.pulse.p95)+' px。':'重点加权的收益主要来自四张指定图。其余 '+x.n+' 张的均值从无重点增强的 '+f(x.normal)+' 变为 '+f(x.pulse)+' px。原口径另算为 '+f(o.previous)+' → '+f(o.pulse)+' px。');
+}
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>compare(b.dataset.g));compare('all');
+function period(v){
+ const a=D.views[v],s3=v==='3',cand=a.gray.candidates,interior=a.interior.candidates,p=s3?'4':'3';
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
+ put('peak','<p class="hint">S'+v+' 第 '+a.window.join('–')+' 帧 · 灰度横移拟合峰值</p><div class="hero">'+f(a.gray.position.peak_steps)+'<small>步　分割估计 '+f(a.score.position.peak_steps,3)+' 步</small></div>');
+ put('events',a.drops.map(r=>'<div class="ev"><span>'+f(r.gray_drop_px,1)+' / '+f(r.score_drop_px,1)+'</span><div class="barBottom"><i style="height:'+r.gray_drop_px*1.3+'px"></i><i style="height:'+r.score_drop_px*1.3+'px"></i></div><b>'+r.start+' → '+r.end+'</b><small class="'+(!r.agrees||r.edge||!r.full_ok?'warn':'')+'">'+(!r.agrees?'幅值分歧':r.edge?'贴边':!r.full_ok?'仅局部':'两者一致')+'</small></div>').join(''));
+ put('eventNote','局部向左移动 ≥ 12 px 的区间，数值依次为灰度与分割位移。');
+ put('cycle',s3?'检查局部左移的重复性。固定 4 步时，成组留出的预测误差下降 '+pct(cand[4].blocked_gain)+'，改为 8 步反而上升 '+pct(-cand[8].blocked_gain)+'。':'S2 的回落需单独评估。固定 3 步的留出误差下降 '+pct(cand[3].blocked_gain)+'，套用 4 步反而上升 '+pct(-cand[4].blocked_gain)+'。');
+ put('risk',s3?hi('局部回落有重复，整树形状仍待验证。','warn')+'复核帧共同有效主干占比为 '+pct(D.overlap)+'。注意主干质控和裁边效应。':hi('两视角应分别估计时序。','warn')+'S2 和 S3 的原始曝光间隔均为 '+f(D.interval,1)+' ms。两次采集的节律、视野及投影方向可能不同。');
+ put('method','取预览左侧固定区域的暗带横坐标，去二次趋势后加入正余弦项。每次留出相邻两条有效观测重新拟合。降幅为相对仅含趋势模型的残差平方和降幅，负数代表变差。少于两个周期不计算留出降幅。4+8 为同时使用两个周期项。');
+ put('periods',['3','3.875','4','5','6','7','8','9','10','12','4+8'].map(k=>cells([k===p?hi(k):k,pct(cand[k].gain),pct(cand[k].blocked_gain),pct(interior[k].blocked_gain)])).join(''));
+ put('counter','剔除贴边及灰度与分割不一致的帧后，位置峰值为 '+f(a.interior.position.peak_steps)+' 步，速度峰值为 '+f(a.interior.velocity.peak_steps,3)+' 步。全图暗带按 '+p+' 步拟合的降幅为 '+pct(a.field_gray[p])+'。'+(s3?'合格主干去平移后，相邻、隔 4 步和隔 8 步的中位距离分别为 '+[1,4,8].map(k=>f(a.shape[k].centered_px)).join('、')+' px，4 步并不突出。':'')+'第 '+a.pan[0].start+'–'+a.pan[0].end+' 帧视野明显移动，未跨段拟合。造影充盈和短窗口也会影响结果。');
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>period(b.dataset.v));period('3');
+const g=D.gray.summary,s=D.display.summary,t=D.surface;
+put('checks','<div><small>灰度可见截面 · '+g.visible+' / '+g.total+' 处</small><b>'+f(g.before_px)+' → '+hi(f(g.after_px))+' px</b></div><div><small>显示网格 · 最差时刻边长变化 P95 / 单边最大值</small><b>'+f(s.max_strain_p95_pct)+'% / '+hi(f(s.max_strain_pct)+'%','warn')+'</b></div>');
+put('mesh',g.improved+' 处灰度截面改善。'+D.display.actual_steps+' 个整步和 '+D.display.interpolations+' 个插值位置中，最多 '+s.max_reversed_faces+' 个翻面、'+s.max_degenerate_faces+' 个退化面、'+s.max_intersection_pairs+' 对无共顶点面相交。单边变化最大出现在第 '+D.display.worst_step+' 步。半径为显示假设，局部伸缩仍需复核。');
+put('grayInfo','用同四张灰度图上的固定引导线检查暗带中点到投影主干的距离。低对比和裁边截面排除，附近侧支或导丝可能干扰读数。');
+put('gray',Object.entries({...D.gray.frames,...D.gray.segments}).map(([k,q])=>cells([{left:'左段',bend:'弯段',oblique:'斜段'}[k]||k,q.visible+' / '+q.total,q.improved,f(q.before_px),f(q.after_px)])).join(''));
+put('geometry','36 个原始网格姿态经局部刚性约束修正，最差边长变化由 '+f(t.before.max_strain_pct)+'% 降至 '+f(t.after.max_strain_pct)+'%。离线页解码后另查 '+D.display.count+' 个离散位置。主干中心线最大单步位移从 '+f(D.old.previous.motion.max_step_mm)+' 增至 '+f(D.old.pulse.motion.max_step_mm)+' mm，投影改善伴随更快运动。');
+put('allRows',D.rows.map(r=>{const delta=r.px.pulse-r.px.previous;return cells(['S'+r.view+' / '+r.frame,f(r.t,3),r.kind==='partial'?'局部':'常规',f(r.px.previous),f(r.px.pulse),hi((delta>.005?'+':'')+f(delta),delta>.005?'warn':'teal')])}).join(''));
+</script>
+</body>
+</html>

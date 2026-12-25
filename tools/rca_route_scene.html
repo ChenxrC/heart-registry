@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>双视角锥束投影 · 合成几何演示</title>
+<style>
+:root{color-scheme:dark;--bg:#0b131c;--ink:#eff7ff;--muted:#afc2d2;--line:#263d50;--panel:#0f1f2d;--mint:#62e7cf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1520px;margin:auto;min-height:510px;height:100dvh;padding:12px 16px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+main,section,figure{min-width:0;min-height:0}
+h1,p,figure{margin:0}h1{font-size:18px;font-weight:650;letter-spacing:.02em}
+header,.group,.actions,.legend,figcaption,.note{display:flex;align-items:center;gap:8px}
+header,.actions,figcaption,.note{justify-content:space-between}
+.sub{font-weight:500;font-size:12px;color:var(--muted)}
+.tag{font-size:12px;color:#91ccda;letter-spacing:.02em;border:1px solid #244855;border-radius:20px;padding:2px 10px}
+button{border:1px solid var(--line);border-radius:6px;color:#cfdfed;background:#132534;font:inherit;font-size:13px;line-height:1.4;padding:6px 11px;white-space:nowrap;cursor:pointer}
+button:hover{border-color:#65889f}button[aria-pressed=true]{color:#081c23;background:var(--mint);border-color:var(--mint);font-weight:600}button:focus-visible,canvas:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:1px}
+#panels{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(235px,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+figure{display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#scope{grid-row:1/3;display:block;background:radial-gradient(ellipse at center,#152f3f 0,#0c1925 62%,#0c1823 100%)}
+canvas{display:block;width:100%;height:100%;min-height:0}#scene{touch-action:none;cursor:grab}#scene.drag{cursor:grabbing}
+.legend{position:absolute;left:12px;bottom:11px;pointer-events:none;gap:12px;flex-wrap:wrap;font-size:12px;color:#d1e1ef}
+.swatch{display:inline-block;width:18px;border-top:3px solid var(--mint);margin-right:5px;vertical-align:middle;border-radius:1px}.swatch.ref{border-top:2px dashed #eff7ff}
+#hint{position:absolute;left:12px;top:9px;pointer-events:none;color:#9ab3c5;font-size:12px}
+#angle{position:absolute;right:10px;top:6px;pointer-events:none;color:#d3e2ee;font-size:12px;background:#0c1925e8;border-radius:4px;padding:3px 7px}
+#angle b{color:#ffcb8e;font-weight:600}
+.zoom{position:absolute;display:flex;gap:4px;bottom:8px;right:9px}
+.zoom button{font:16px/1.1 "Segoe UI",sans-serif;padding:4px;width:28px;background:#0b1722aa}
+figcaption{padding:7px 12px;font-size:13px;border-bottom:1px solid #293d4c}
+.cam{font-size:14px;margin-right:7px;color:var(--accent)}.result{font-size:12px;color:#a9c2d7}.result b{font-size:14px;font-weight:600;color:#e5f0fa}
+.dual{background:linear-gradient(145deg,#122432,#0c1824)}.dual canvas{flex:1 1 auto}
+.actions{gap:14px;flex-wrap:wrap}#mode{gap:4px}
+.depth{display:flex;align-items:center;gap:8px;min-width:245px;max-width:470px;flex:1 1 auto;font-size:13px}
+input[type=range]{width:100%;min-width:80px;max-width:320px;flex:1;margin:0;accent-color:var(--mint);height:28px;cursor:pointer}
+#offset{font-size:12px;color:var(--mint);min-width:56px;text-align:right}
+.note{margin-top:7px;font-size:13px;color:#c7d9e5;gap:12px}.note strong{color:var(--mint);font-weight:600}
+.note .sub{white-space:nowrap}
+details{font-size:12px;color:var(--muted);margin-top:4px}
+summary{cursor:pointer;color:#a8bfd3;padding:1px 0}
+details[open]{padding-bottom:8px}
+@media(min-width:720px){main{min-height:505px}details[open]{max-height:72px;overflow:auto}}
+@media(max-width:890px){main{padding:10px;gap:8px}h1{font-size:16px}button{padding:6px 9px}.tag{font-size:11px}#panels{gap:8px}.note{font-size:12px}.note .sub{font-size:11px}.legend{font-size:11px}}
+@media(max-width:890px){#hint,#angle{font-size:11px}#angle{right:6px;padding:3px 4px}}
+@media(max-width:719px){
+main{padding:8px;height:auto;min-height:0;gap:8px}
+#panels{grid-template-columns:1fr 1fr;grid-template-rows:clamp(262px,68vw,360px) clamp(159px,38vw,210px);gap:6px}
+#scope{grid-row:1;grid-column:1/3}.tag{padding:1px 6px}header>.group:first-child{display:block}h1{font-size:15px;margin-bottom:2px}
+button{padding:6px 8px;font-size:12px}header .group{gap:4px}.legend{gap:7px;bottom:10px;left:9px}.zoom button{width:23px;padding:2px}.zoom{right:7px;bottom:7px}#hint{font-size:11px;top:6px;left:8px}
+figcaption{font-size:12px;flex-wrap:wrap;gap:1px 7px;padding:4px 8px}.cam{font-size:13px}.result{font-size:11px}.result b{font-size:12px}
+.actions{gap:6px}.depth{max-width:none;flex-basis:100%}.depth input[type=range]{max-width:none}
+.note{align-items:start;flex-direction:column;gap:4px;margin-top:4px}.note .sub{font-size:12px}
+}
+@media(max-width:390px){button{padding:5px 6px}.swatch{width:12px}.group{gap:3px}.tag{font-size:10px}header .group:last-child{flex-wrap:wrap;justify-content:end;max-width:54%}.actions{justify-content:space-between}}
+@media(max-width:465px){#hint{display:none}#angle{left:5px;right:5px;text-align:center;top:4px}}
+@media(min-width:466px) and (max-width:719px){#panels{grid-template-rows:clamp(285px,53vw,320px) clamp(160px,30vw,182px)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="group"><h1>双视角锥束投影</h1><span class="tag">合成血管 · 教学演示</span></div>
+<div class="group"><button id="swap">⇄ 互换视角</button><button id="beat" aria-pressed="false">▶ 播放心动</button><button id="reset">复位</button></div>
+</header>
+<section id="panels">
+<figure id="scope">
+<canvas id="scene" tabindex="0" aria-label="三维右冠示意和两组投影装置，可拖动或按方向键旋转，用加减键缩放。"></canvas>
+<div id="hint">拖动旋转 · 滚轮缩放</div>
+<div id="angle"><b>演示夹角放大至 <span id="separation">92.62</span>°</b>　G 组标称 23.81°</div>
+<div class="legend"><span><i class="swatch"></i>三维估计及投影</span><span><i class="swatch ref"></i>模拟观测</span></div>
+<div class="zoom"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">+</button></div>
+</figure>
+<figure class="dual" style="--accent:#ffbd6b">
+<figcaption><span><b class="cam">S2</b><span id="role0">拟合侧</span></span><span class="result">分叉偏差 <b id="err0">—</b></span></figcaption>
+<canvas id="view0" aria-label="模拟 S2 观测与重投影对比"></canvas>
+</figure>
+<figure class="dual" style="--accent:#83b8ff">
+<figcaption><span><b class="cam">S3</b><span id="role1">留出侧</span></span><span class="result">分叉偏差 <b id="err1">—</b></span></figcaption>
+<canvas id="view1" aria-label="模拟 S3 观测与重投影对比"></canvas>
+</figure>
+</section>
+<section>
+<div class="actions">
+<div class="group" id="mode" aria-label="对齐方式"><button data-mode="0">初始位置</button><button data-mode="1">整体平移</button><button data-mode="2">逐点对齐（理想情形）</button></div>
+<label class="depth" for="depth">沿拟合射线调深度<input type="range" id="depth" value="0" min="-6" max="6" step=".25"><output id="offset" for="depth">0%</output></label>
+</div>
+<div class="note"><p id="lesson"></p><span class="sub">演示看分叉点距占板宽的比例，实测看主干线距（px）</span></div>
+<details><summary>演示原理与实测方法的区别</summary>
+<p>合成观测来自一条随心动变化的血管树。整体平移只利用拟合侧的主干，在平行于探测板的平面内估计统一位移。理想的逐点对齐假设同名点已知，将每个点移到对应射线上，保留原深度。调节深度时，主干和侧支上各点沿各自的射线移动，到射线源的距离按同一比例变化。圆圈只标出一个用于计算偏差的分叉。</p>
+<p>图中放大了两条中心射线的夹角，便于看清投影差异。演示机位和偏差均为合成参数，互换视角只改变拟合与留出角色。真实研究使用两侧分别追踪的中心线，通过平滑样条和应变约束估计局部运动。</p></details>
+</section>
+</main>
+<script>
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id), TAU=2*Math.PI;
+const add=(a,b)=>a.map((x,i)=>x+b[i]), sub=(a,b)=>a.map((x,i)=>x-b[i]), mul=(a,k)=>a.map(x=>x*k);
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0), len=a=>Math.hypot(...a), unit=a=>mul(a,1/len(a));
+const cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d];
+const clamp=(a,l,h)=>Math.max(l,Math.min(h,a)), lerp=(a,b,u)=>add(mul(a,1-u),mul(b,u));
+const colors=['#ffbe6e','#86bbff'],mint='#57ebcf',ink='#edf6ff';
+const sourceDistance=3.24, panelDistance=2.50, half=1.68, detector=sourceDistance+panelDistance;
+function camera(ray,i){
+ const n=unit(ray),u=unit(cross([0,1,0],n)),v=cross(n,u);
+ const source=mul(n,sourceDistance),center=mul(n,-panelDistance);
+ const magnification=p=>detector/(sourceDistance-dot(n,p));
+ const toPanel=([x,y])=>add(center,add(mul(u,x),mul(v,y)));
+ const forward=p=>mul([dot(u,p),dot(v,p)],magnification(p));
+ const inverse=(xy,z)=>add(mul(n,z),mul(add(mul(u,xy[0]),mul(v,xy[1])),(sourceDistance-z)/detector));
+ const plate=[[-half,-half],[half,-half],[half,half],[-half,half]].map(toPanel);
+ return {n,u,v,source,center,plate,forward,inverse,toPanel,magnification,i};
+}
+const cams=[camera([-.98,.10,.94],0),camera([.98,-.08,.94],1)];
+$('separation').textContent=(Math.acos(clamp(dot(cams[0].n,cams[1].n),-1,1))*360/TAU).toFixed(2);
+// Catmull-Rom samples. Each side branch begins at an existing sample of the
+// master curve so origin, motion, reprojection and focal tracking all agree.
+const spline=(controls,steps)=>{
+ const out=[];
+ for(let j=0;j<controls.length-1;j++){
+  let a=controls[Math.max(0,j-1)],b=controls[j],c=controls[j+1],d=controls[Math.min(j+2,controls.length-1)];
+  for(let k=0;k<steps;k++){
+   let t=k/steps;
+   out.push(b.map((x,i)=>x+.5*t*((c[i]-a[i])+t*((2*a[i]-5*x+4*c[i]-d[i])+t*(3*x-a[i]-3*c[i]+d[i])))));
+  }
+ }
+ return [...out,controls.at(-1)];
+};
+const master=spline([[.14,.46,.19],[-.12,.53,.34],[-.44,.46,.36],[-.60,.24,.24],[-.65,-.02,.10],[-.60,-.24,-.08],[-.40,-.42,-.24],[-.12,-.43,-.36],[.16,-.35,-.38],[.42,-.32,-.30],[.58,-.41,-.16]],12);
+const fork=72;
+const reference=[master,
+ spline([master[24],[-.44,.58,.24],[-.39,.66,.12],[-.40,.69,-.03]],9),
+ spline([master[37],[-.40,.15,.44],[-.23,.02,.53],[-.13,-.18,.56]],10),
+ spline([master[fork],[-.26,-.51,-.05],[-.08,-.58,.13],[.13,-.69,.19]],10),
+ spline([master[94],[.07,-.48,-.37],[.12,-.61,-.25],[.21,-.67,-.16]],9)];
+const map=(curves,f)=>curves.map(path=>path.map(f));
+let source=0,mode=2,phase=.27,playing=false,depth=0,zoom=1,yaw=-.05,elevation=-.72;
+function model(){
+ const s=Math.sin(TAU*phase),c=Math.cos(TAU*phase);
+ const beat=p=>{
+  const [x,y,z]=p,f=Math.sin(x*4-y*1.3);
+  return add(p,[.055+.032*s-.060*y*c,.084+.052*c+.045*s*f,.125+.070*s+.080*f+.047*x*c]);
+ };
+ const target=map(reference,beat),cam=cams[source],matches=map(target,cam.forward);
+ const shift=mul(master.reduce((a,p,j)=>add(a,sub(cam.inverse(matches[0][j],dot(cam.n,p)),p)),[0,0,0]),1/master.length);
+ const predicted=reference.map((line,i)=>line.map((p,j)=>{
+  const q=mode===0?p:mode===1?add(p,shift):cam.inverse(matches[i][j],dot(cam.n,p));
+  return add(cam.source,mul(sub(q,cam.source),1+depth/100));
+ }));
+ return {target,predicted};
+}
+function canvas(el){
+ const scale=Math.min(window.devicePixelRatio||1,2),W=el.clientWidth,H=el.clientHeight;
+ if(!W||!H)return null;
+ const w=Math.round(W*scale),h=Math.round(H*scale);
+ if(el.width!==w||el.height!==h){el.width=w;el.height=h}
+ const ctx=el.getContext('2d');
+ ctx.setTransform(w/W,0,0,h/H,0,0);
+ ctx.clearRect(0,0,W,H);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ return {ctx,W,H};
+}
+function line(ctx,path,color,width=1,dash=[],fill=''){
+ if(!path.length)return;
+ ctx.beginPath();ctx.moveTo(...path[0]);for(let i=1;i<path.length;i++)ctx.lineTo(...path[i]);
+ ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);
+ if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+ ctx.stroke();ctx.setLineDash([]);
+}
+function circle(ctx,[x,y],r,fill,stroke,width=1){
+ ctx.beginPath();ctx.arc(x,y,r,0,TAU);
+ if(fill){ctx.fillStyle=fill;ctx.fill()}
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+}
+function tag(ctx,[x,y],word,color,W,H,dy=0){
+ const size=W<440?10.5:12;
+ ctx.font='600 '+size+'px "Segoe UI","Microsoft YaHei",sans-serif';
+ const w=ctx.measureText(word).width+14,h=size+9;
+ const cx=clamp(x,w/2+6,W-w/2-6),cy=clamp(y+dy,h/2+5,H-h/2-5);
+ ctx.fillStyle='#091621dd';ctx.beginPath();ctx.roundRect(cx-w/2,cy-h/2,w,h,5);ctx.fill();
+ ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(word,cx,cy+.4);
+}
+function scene(predicted){
+ const box=canvas($('scene'));if(!box)return;
+ const {ctx,W,H}=box,small=W<450;
+ const n=[Math.sin(yaw)*Math.cos(elevation),Math.sin(elevation),Math.cos(yaw)*Math.cos(elevation)];
+ const u=unit(cross([0,1,0],n)),v=cross(n,u);
+ const world=p=>mul([dot(p,u),-dot(p,v)],11/(11-dot(p,n)));
+ const vertices=cams.flatMap(c=>[c.source,...c.plate]).map(world);
+ const low=[0,1].map(i=>Math.min(...vertices.map(p=>p[i]))),high=[0,1].map(i=>Math.max(...vertices.map(p=>p[i])));
+ const ext=sub(high,low),mid=mul(add(high,low),.5);
+ const scale=Math.min((W-60)/ext[0],(H-99)/ext[1],.16*W,.23*H)*zoom;
+ const center=[W*.5,H*.5+1],view=p=>add(center,mul(sub(world(p),mid),scale));
+ const rays=cams.map(cam=>({cam,plate:cam.plate.map(view),src:view(cam.source)}));
+ const labels=[];
+ // Frusta use the same focal distance and panel geometry as the two detector images.
+ for(const {cam,plate,src} of rays){
+  const col=colors[cam.i],active=cam.i===source;
+  for(let j=0;j<4;j++){
+   line(ctx,[src,plate[j],plate[(j+1)%4]],col+'10',.6,[],col+(active?'07':'03'));
+   line(ctx,[src,plate[j]],col+(active?'56':'3b'),.85);
+  }
+  line(ctx,[src,view(cam.center)],col+'63',.9,[4,5]);
+  const root=predicted[0][fork],hit=cam.toPanel(cam.forward(root));
+  line(ctx,[src,view(hit)],col+(active?'ec':'ab'),active?1.65:1.15);
+  labels.push([src,'S'+(cam.i+2)+' 源',col,src[1]<=center[1]?-18:18]);
+ }
+ for(const {cam,plate} of rays){
+  const col=colors[cam.i];
+  line(ctx,plate,col+'a6',1.1,[],col+'16');
+  ctx.save();ctx.clip();
+  const plane=xy=>view(cam.toPanel(xy));
+  for(let i=-3;i<=3;i++){
+   const t=i*half/4;
+   line(ctx,[plane([t,-half]),plane([t,half])],col+'30',.7);
+   line(ctx,[plane([-half,t]),plane([half,t])],col+'30',.7);
+  }
+  const flat=map(predicted,p=>plane(cam.forward(p)));
+  flat.forEach((path,i)=>line(ctx,path,mint,i?1.2:2.4));
+  circle(ctx,flat[0][fork],3,'#071f29',mint,1.7);
+  ctx.restore();
+  const edge=plate.reduce((p,q)=>q[1]>p[1]?q:p);
+  const middle=view(cam.center);
+  labels.push([[middle[0],edge[1]],'S'+(cam.i+2)+' 探测板',col,12]);
+ }
+ // Draw short 3D tubes back to front, with a shaded surface and a fine highlight.
+ const segments=[];
+ predicted.forEach((path,i)=>path.slice(1).forEach((q,j)=>{
+  const a=path[j],b=q,w=(i===0?.125-.043*j/path.length:.057-.026*j/path.length);
+  segments.push([dot(lerp(a,b,.5),n),view(a),view(b),w]);
+ }));
+ segments.sort((a,b)=>a[0]-b[0]);
+ for(const [z,a,b,w] of segments){
+  const radius=clamp(scale*w*11/(11-z),1.2,18);
+  line(ctx,[a,b],'#061a23',radius+1.8);
+ }
+ for(const [z,a,b,w] of segments){
+  const width=clamp(scale*w*11/(11-z),1.2,18);
+  const grad=ctx.createLinearGradient(a[0]-width*.46,a[1]-width*.34,a[0]+width*.39,a[1]+width*.44);
+  grad.addColorStop(0,'#c4fff0');grad.addColorStop(.35,mint);grad.addColorStop(1,'#038e82');
+  line(ctx,[a,b],grad,width);
+ }
+ const root=view(predicted[0][fork]);
+ circle(ctx,root,small?4:5,'#083432',ink,1.8);
+ for(const [p,t,col,dy] of labels)tag(ctx,p,t,col,W,H,dy);
+}
+function plot(cam,truth,estimate){
+ const i=cam.i,box=canvas($('view'+i));if(!box)return;
+ const {ctx,W,H}=box,side=Math.min(W-12,H-10),color=colors[i];
+ const scale=side/(2*half);
+ const convert=xy=>[W/2+xy[0]*scale,H/2-xy[1]*scale];
+ const true2=map(truth,cam.forward),pred2=map(estimate,cam.forward);
+ const a=true2[0][fork],b=pred2[0][fork];
+ const err=100*len(sub(a,b))/(2*half);
+ $('err'+i).textContent=err.toFixed(1)+'%';
+ const left=(W-side)*.5,top=(H-side)*.5;
+ ctx.fillStyle='#0a1721';ctx.fillRect(left,top,side,side);
+ for(let k=0;k<=8;k++){
+  let u=left+k*side/8,v=top+k*side/8;
+  const col=color+(k===4?'52':k%8===0?'66':'1e');
+  line(ctx,[[u,top],[u,H-top]],col,.8);
+  line(ctx,[[left,v],[W-left,v]],col,.8);
+ }
+ ctx.save();ctx.beginPath();ctx.rect(left,top,side,side);ctx.clip();
+ pred2.forEach((arm,j)=>line(ctx,arm.map(convert),j?'#49c6b2':mint,j?1.5:3.7));
+ true2.forEach((arm,j)=>line(ctx,arm.map(convert),ink,j?1:1.45,[4,3]));
+ if(err>.05)line(ctx,[convert(a),convert(b)],color,2);
+ circle(ctx,convert(a),5,null,ink,1.5);
+ circle(ctx,convert(b),3,mint,'#06382e',1.2);
+ ctx.restore();
+}
+function draw(){
+ const {target,predicted}=model();
+ scene(predicted);for(const c of cams)plot(c,target,predicted);
+}
+function controls(){
+ const from='S'+(2+source),to='S'+(3-source);
+ $('role0').textContent=source===0?'拟合侧':'留出侧';
+ $('role1').textContent=source===1?'拟合侧':'留出侧';
+ $('beat').textContent=playing?'Ⅱ 暂停心动':'▶ 播放心动';
+ $('beat').setAttribute('aria-pressed',String(playing));
+ document.querySelectorAll('#mode button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
+ $('offset').value=(depth>0?'+':'')+depth+'%';
+ $('depth').value=String(depth);
+ const tips=['从初始位置开始，比较两侧的青色投影与白色观测。','只用 '+from+' 估计统一平移，查看 '+to+' 能否同步改善。','假设同名点已知。沿 '+from+' 射线移动血管，'+from+' 仍重合，'+to+' 的偏差会改变。'];
+ $('lesson').textContent=tips[mode];
+}
+let tick=0,handle=0;
+function frame(now){
+ if(!playing)return;
+ if(tick)phase=(phase+Math.min(64,now-tick)/2850)%1;
+ tick=now;draw();handle=requestAnimationFrame(frame);
+}
+function redraw(){controls();draw()}
+$('beat').onclick=()=>{playing=!playing;tick=0;cancelAnimationFrame(handle);controls();if(playing)handle=requestAnimationFrame(frame)};
+$('swap').onclick=()=>{source=1-source;redraw()};
+$('reset').onclick=()=>{playing=false;tick=0;cancelAnimationFrame(handle);depth=0;zoom=1;phase=.27;yaw=-.05;elevation=-.72;mode=2;source=0;redraw()};
+$('depth').oninput=e=>{depth=Number(e.target.value);redraw()};
+document.querySelectorAll('#mode button').forEach((b,i)=>b.onclick=()=>{mode=i;depth=0;redraw()});
+const orbit=$('scene');
+let drag=null;
+orbit.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,elevation];orbit.setPointerCapture(e.pointerId);orbit.classList.add('drag')};
+orbit.onpointermove=e=>{if(!drag)return;yaw=drag[2]-.009*(e.clientX-drag[0]);elevation=clamp(drag[3]+.009*(e.clientY-drag[1]),-1.48,1.48);draw()};
+orbit.onlostpointercapture=()=>{drag=null;orbit.classList.remove('drag')};
+function magnify(k){zoom=clamp(zoom*k,.62,2.8);draw()}
+$('plus').onclick=()=>magnify(1.15);$('minus').onclick=()=>magnify(1/1.15);
+orbit.addEventListener('wheel',e=>{e.preventDefault();magnify(Math.exp(-clamp(e.deltaY,-150,150)*.0014))},{passive:false});
+orbit.onkeydown=e=>{
+ if(e.key==='ArrowLeft')yaw-=.10;else if(e.key==='ArrowRight')yaw+=.10;
+ else if(e.key==='ArrowUp')elevation=Math.min(1.48,elevation+.10);else if(e.key==='ArrowDown')elevation=Math.max(-1.48,elevation-.10);
+ else if(e.key==='+'||e.key==='=')magnify(1.15);else if(e.key==='-')magnify(1/1.15);
+ else return;e.preventDefault();draw()
+};
+const watcher=new ResizeObserver(draw);
+['scene','view0','view1'].forEach(k=>watcher.observe($(k)));
+redraw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>E 组 · 时相与相机复核</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1821;--card:#112735;--ink:#eff6f8;--muted:#aabfce;--line:#2c4757;--green:#69ead1;--gold:#ffc177;--blue:#8ebffd;font:15px/1.68 "Microsoft YaHei UI",sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}main{width:min(1060px,94%);margin:auto;padding:28px 0}header,footer,nav,.flex,.key{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header,footer,.tag{color:var(--green);font-size:13px;letter-spacing:.05em}b,strong{color:var(--gold)}h1{font-size:clamp(22px,3vw,32px);margin:10px 0 5px;line-height:1.4}p{color:var(--muted);font-size:14px;margin:6px 0}h2{font-size:19px}h3{font-size:15px}a{color:var(--green);text-underline-offset:4px}
+section,article{padding:19px 21px;border:1px solid var(--line);background:var(--card);border-radius:14px;min-width:0}
+section,.grid{margin:16px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}article{padding:12px 17px}article div{font-size:25px;color:var(--green);font-weight:600}article p{margin:0;font-size:13px}
+.scroll{overflow-x:auto}table{min-width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap;margin:11px 0 8px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 12px;border-bottom:1px solid var(--line)}th{background:#183547;color:#bdd3df;font-weight:500}th:first-child,td:first-child{text-align:left}tbody tr:hover{background:#153b4a}tr.pick{color:var(--green)}
+button,select{cursor:pointer;border-radius:7px;padding:7px 10px;border:1px solid #476271;color:var(--ink);background:#142f40;font:inherit;font-size:13px}button[aria-pressed=true]{color:#082123;background:var(--green);border-color:transparent}
+nav{justify-content:start;gap:7px;margin:12px 0}.charts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.charts>div{min-width:0;background:#0c1f2c;border-radius:10px;padding:12px}svg{display:block;width:100%;height:auto}svg text{fill:var(--muted);font-size:12px}svg .axis{stroke:#2b4658}summary{color:var(--green);cursor:pointer;padding:7px 0}details p{font-size:13px}
+.key{color:var(--muted);font-size:13px}.key label{display:flex;align-items:center;gap:12px;min-width:230px}.key input{accent-color:var(--green);width:145px}
+#now{font-size:14px;color:var(--green);margin:6px 0}footer{color:var(--muted)}.explain{border-left:3px solid var(--gold);padding:0 13px;margin-top:12px}
+@media(max-width:730px){main{padding-top:14px}.grid,.charts{grid-template-columns:1fr;gap:8px}section{padding:14px 12px}article{padding:9px 13px}article div{font-size:21px}article h3{float:right}h2{font-size:17px}th,td{padding:6px 9px}}
+</style></head><body>
+<main>
+<header><span>研究复核　/　E 组　/　CTA × XA</span><strong>未确认心动同步　·　保留原机位</strong></header>
+<h1>插值能逼近中间期，跨帧预测仍不稳定</h1>
+<p>把三期 CTA 的血管中心线扩展到 15 个候选形态。用两段 XA 的运动寻找对应帧，再检验前面选出的机位和期相能否预测后续帧。所有投影误差均以 512 × 512 原图像素计。</p>
+<div class="grid">
+<article><h3>XA 全序列</h3><div>双视角</div><p>双模型分割，主干往返跟踪</p></article>
+<article><h3>时序候选</h3><div id="amount"></div><p>三档 DTW 一致，两个视角均可跟踪</p></article>
+<article><h3>预测 74% 主干</h3><div id="inter"></div><p>CTA 内部平均偏差，未衡量 XA 定位</p></article>
+</div>
+<section>
+<div class="flex"><h2>01　选出的期相能预测后续帧吗？</h2><span class="tag">逐组复测　/　越低越好</span></div>
+<p>每组先用一对帧估计，再把机位和选期原样用于两个视角向后相同间隔的图像。各组独立拟合，部分帧重复使用。重复间隔根据图像运动假设，无法代替心电标记。</p>
+<div class="scroll"><table><thead><tr><th>估计方法</th><th>共同机位均值</th><th>相对固定期改善</th><th>允许 S5 平移</th><th>相对固定期改善</th></tr></thead><tbody id="repeat"></tbody></table></div>
+<p class="explain">比较实测期与插值候选在重复帧对上的误差。若多次选到期相范围的端点，还需排查覆盖区间与机位偏差。</p>
+<details><summary>逐组查看选期、留出误差与三次重复检验</summary>
+<div class="scroll"><table><thead><tr><th>拟合 → 复测（S4 / S5）</th><th>机位</th><th>固定 74%</th><th>联合选期</th><th>拟合均值</th><th>复测均值</th><th>复测变化</th></tr></thead><tbody id="detail"></tbody></table></div>
+<h3>多次采集共用一个机位</h3><p id="chain"></p></details>
+</section>
+<section>
+<div class="flex"><h2>02　同一机位下换期相，误差有多大变化？</h2><select id="model" aria-label="选择固定机位"><option value="bone">骨性背景估计</option><option value="shared">参考帧拟合 · 共同机位</option><option value="adjusted">参考帧拟合 · 允许 S5 平移</option></select></div>
+<nav id="pairs"></nav>
+<div class="charts"><div id="left"></div><div id="right"></div></div>
+<div class="key"><label>查看期相 <input id="phase" aria-label="CTA 期相" type="range" min="67" max="81" value="74"></label><span>实心点为实测期　·　空心点为插值期　·　各图纵轴独立</span></div>
+<div id="now" aria-live="polite"></div>
+<p id="caption"></p>
+<p>按 XA 运动信号配对，并与原始参考帧比较。血管机位只使用参考帧和参考期主干求解，骨性背景机位单独复核。</p>
+</section>
+<section>
+<h2>03　排除两张原参考帧后，时相能在视角之间通用吗？</h2>
+<p>以下帧对排除模板帧。固定机位，双视角一起选期得到的是同帧拟合下限。跨视角检验由 S4 选期后只看 S5，再做反向检验，两个方向等权平均。</p>
+<div class="scroll"><table><thead><tr><th>固定机位来源</th><th>固定 74%</th><th>三期最小</th><th>十五期最小</th><th>跨视角检验</th><th>选到端点</th></tr></thead><tbody id="held"></tbody></table></div>
+<p>候选仅覆盖部分心动周期。范围外的真实形态、机位偏差和跟踪误差都可能把最小值推到端点。任何候选都不等同于心电标记。</p>
+</section>
+<section>
+<h2>04　误差来源和数据覆盖</h2>
+<div class="scroll"><table><thead><tr><th>视角</th><th>直接提取主干</th><th>换阈值仍稳定</th><th>跟踪通过¹</th><th>直接提取与跟踪相符²</th><th>检出分叉候选</th></tr></thead><tbody id="coverage"></tbody></table></div>
+<p>¹ 排除每个视角的模板帧。双向回程检验能发现部分漂移，仍可能跟错血管。² 仅比较同帧都有结果的非模板帧，双向第 95 百分位距离均需在预览网格 6 像素内。S5 两段在裁边处分别处理，保留缺口。</p>
+<p id="limits" class="explain"></p>
+<details><summary>查看匹配帧、周期假设和相邻帧运动对照</summary><p id="matches"></p><p id="period"></p><p id="move"></p></details>
+<details><summary>查看 CTA 中心线重提、插值和误差定义</summary>
+<p id="retrace"></p><p id="mid"></p>
+<p>候选基于三维对应点的分段线性插值，根点始终附着于同一主干采样点。没有对整幅 CT 灰度图做时间混合，也没有生成 67%～81% 之外的形态。74% 是追踪其他两期的起点，故中间期预测只检查内部一致性。</p>
+<p>主干指标是当前裁边范围内两条可见中心线的双向平均最近距离，按两个视角等权汇总。先用可微的软最近点残差拟合机位，再以几何距离检验。相邻帧的运动对照单独用光流计算。所有时序检验共享整段 XA 的 DTW 与两个跟踪模板，均为同一病例的探索性比较。</p></details>
+</section>
+<footer>仅供研究　·　未保存新增影像、轨迹或机位<nav><a href="../rca_e_bone_01/index.html">骨性背景复核</a>　<a href="../rca_e_cine_61/index.html">61 层 CTA</a>　<a href="summary.json">统计摘要</a></nav></footer>
+</main>
+<script id="data" type="application/json">__LOCAL_SUMMARY__</script>
+<script>
+const d=JSON.parse(document.getElementById('data').textContent), $=id=>document.getElementById(id);
+const num=x=>x==null?'—':Number(x).toFixed(2), pair=x=>x.join(' / '), row=(values,tag='')=>'<tr class="'+tag+'">'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+const names={bone:'骨性背景',shared:'参考帧 · 共同机位',adjusted:'参考帧 · 允许 S5 平移'};
+$('amount').textContent=d.dtw.jointly_supported.length+' / '+d.dtw.count+' 对';
+$('inter').textContent=num(d.interpolation.midpoint.trunk.mean_mm)+' mm';
+for(const [k,v] of Object.entries({fixed:'固定 74%',real_only:'固定机位 · 三期选时相',time_only:'固定机位 · 十五期选时相',real:'机位与三期联合选择',joint:'机位与十五期联合选择'})){
+ let a=d.transfer.shared.summary[k],b=d.transfer.adjusted.summary[k];
+ $('repeat').innerHTML+=row([v,num(a.mean),k=='fixed'?'—':a.improved+' / 5',num(b.mean),k=='fixed'?'—':b.improved+' / 5'],k=='joint'?'pick':'')
+}
+for(let i=0;i<5;i++)for(let k of ['shared','adjusted']){
+ let x=d.transfer[k].trials[i],f=x.joint,delta=f.mean-x.fixed.mean;
+ $('detail').innerHTML+=row([pair(x.train)+' → '+pair(x.test),k=='shared'?'共同':'允许平移',num(x.fixed.mean),f.phase+'%',num(f.fit.reduce((a,b)=>a+b)/2),num(f.mean),(delta>0?'+':'')+num(delta)+(f.at_bound?' *':'')])
+}
+let group=d.checks.common_pose[0];
+$('chain').textContent=group.frames.map(pair).join(' → ')+'。用前两对共同拟合，留最后一对检验。共同机位下，固定 74% 与联合选期的误差分别为 '+num(group.shared.fixed.mean)+'、'+num(group.shared.joint.mean)+' px。再允许 S5 整体平移，分别为 '+num(group.adjusted.fixed.mean)+'、'+num(group.adjusted.joint.mean)+' px，后者依赖 '+num(group.adjusted.joint.shift_norm_px)+' px 的平移。仅一组有三次观测。星号标出参数接近边界的试验。';
+let active=0;
+const frames=d.profiles.bone.focus.map(r=>r.frames).sort((a,b)=>(a[0]==17&&a[1]==20)-(b[0]==17&&b[1]==20)||b[0]-a[0]);
+frames.forEach(([a,b],i)=>{let btn=document.createElement('button');btn.textContent=(i==2?'原参考　':'DTW　')+'S4 · '+a+' / S5 · '+b;btn.onclick=()=>{active=i;render()};$('pairs').append(btn)});
+function plot(arr,i,color,j){
+ let v=arr.map(r=>r[i]),lo=Math.max(0,Math.floor(Math.min(...v)-.35)),hi=Math.ceil(Math.max(...v)+.35);
+ let x=k=>42+k*27,y=a=>145-126*(a-lo)/(hi-lo),svg='<svg viewBox="0 0 440 177" role="img" aria-label="S'+(i+4)+' 随期相变化的投影误差">';
+ for(let q=0;q<=2;q++){let z=lo+q*(hi-lo)/2;svg+='<path class="axis" d="M42 '+y(z)+' H420"/><text text-anchor="end" x="35" y="'+(y(z)+4)+'">'+z+'</text>'}
+ svg+='<path d="M'+x(j)+' 13 V150" stroke="#ffc177" stroke-dasharray="3 3"/><polyline fill="none" stroke="'+color+'" stroke-width="2.3" points="'+v.map((u,k)=>x(k)+','+y(u)).join(' ')+'"/>';
+ v.forEach((u,k)=>{let fill=j==k?'#ffc177':k%7?'#0c1f2c':color;
+ svg+='<circle cx="'+x(k)+'" cy="'+y(u)+'" r="'+(j==k?5:3.4)+'" stroke="'+color+'" stroke-width="1.5" fill="'+fill+'"><title>'+(67+k)+'%　'+num(u)+' px</title></circle>';
+ if([0,3,7,11,14].includes(k))svg+='<text x="'+x(k)+'" y="168" text-anchor="middle">'+(k+67)+'%</text>'});
+ return '<div class="flex"><h3>S'+(i+4)+'　·　第 '+frames[active][i]+' 帧</h3><b>'+num(v[j])+' px</b></div>'+svg+'</svg>'
+}
+function render(){
+ let data=d.profiles[$('model').value].focus.find(r=>pair(r.frames)==pair(frames[active])),ph=+$('phase').value,j=ph-67;
+ [...$('pairs').children].forEach((btn,i)=>btn.setAttribute('aria-pressed',i==active));
+ $('left').innerHTML=plot(data.profile,0,'#69ead1',j);$('right').innerHTML=plot(data.profile,1,'#8ebffd',j);
+ $('now').textContent=ph+'%　'+(j%7?'插值期':'实测期')+'　·　双视角均值 '+num((data.profile[j][0]+data.profile[j][1])/2)+' px';
+ $('caption').textContent='在当前机位下，S4 单独选到 '+data.cross[0].selected+'%，S5 单独选到 '+data.cross[1].selected+'%，共同最小值出现在 '+data.best_phase+'%。';
+}
+$('model').onchange=render;$('phase').oninput=render;render();
+for(let [k,v] of Object.entries(names)){let t=d.profiles[k].unseen;$('held').innerHTML+=row([v,num(t.fixed),num(t.real),num(t.best),num(t.cross),t.edges+' / '+t.count])}
+for(let [k,t] of Object.entries(d.tracking))$('coverage').innerHTML+=row([k,t.direct+' / '+t.count,t.stable+' / '+t.count,t.track_ok+' / '+t.track_tested,t.agree+' / '+t.overlapping,t.fork_frames+' / '+t.count]);
+$('limits').textContent='S5 逐帧提取的主干没有一帧通过全部阈值复核。两视角同名分叉未经确认，未把候选点当成真值，也不能报告侧支在 XA 中的真实定位误差。';
+$('matches').textContent='三档 DTW 共识 '+d.dtw.consistent+' 对。跟踪也通过的帧（S4 / S5）为 '+d.dtw.jointly_supported.map(pair).join('，')+'。';
+$('period').textContent=d.checks.lag.map((q,i)=>'S'+(4+i)+' 对同一起始帧尝试向后 6、7、8 帧，共 '+q.paired.n+' 组可比，7 帧距离最小的有 '+q.paired.seven_smallest+' 组。').join('')+'周期假设只用于复测。';
+const m=d.checks.motion[1].metrics;
+$('move').textContent='假定 17 / 25 对应 74%，用相邻帧检查运动。S4 光流预测误差 '+num(m.S4['17'].estimate_mae_px)+' px，假定静止为 '+num(m.S4['17'].static_mae_px)+' px。S5 仅 '+m.S5['17'].supported+' 个跟踪点通过，达不到 8 点要求。';
+let a=d.checks.reconstruction,mid=d.interpolation.midpoint;
+$('retrace').textContent='上次三维种子未保存。先从既有 61 层轮廓提取约 '+num(a.from_outlines_mm)+' mm，再沿 CTA 信号延伸至 '+num(a.length_mm)+' mm。改变延伸阈值，主干间双向距离的 P95 最大为 '+num(a.threshold_max_p95_mm)+' mm。三期在原轮廓内的主干采样比例依次为 '+Object.values(a.raster).map(x=>(x.trunk.supported*100).toFixed(1)+'%').join('、')+'，仅计算 61 层内可见部分。';
+$('mid').textContent='由两端预测 74% 的主干平均偏差为 '+num(mid.trunk.mean_mm)+' mm，直接沿用 67% 或 81% 则为 '+num(mid.trunk.hold_67_mean_mm)+'、'+num(mid.trunk.hold_81_mean_mm)+' mm。插值侧支平均偏差为 '+num(mid.arm.mean_mm)+' mm，分叉根点为 '+num(mid.root_mm)+' mm。';
+</script></body></html>

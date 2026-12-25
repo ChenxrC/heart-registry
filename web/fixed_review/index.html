@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob:; connect-src 'none'; style-src 'self' file: 'unsafe-inline'; script-src 'self' file: blob:">
+<title>右冠与心脏 · 三视角配准复核</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="row"><span class="brand">CT　/　XA</span><h1>右冠与心脏 · 三视角配准复核</h1><span class="badge">研究用　绝对位置未验证</span></div>
+<nav><a href="#xray">01　双视角与三维</a><a href="#bone">02　骨性标定</a><a href="#motion">03　心缘运动</a><a href="#errors">04　误差与证据</a></nav></header>
+<main>
+<section id="xray">
+<div id="summary" class="metrics"></div>
+<div class="row tools"><button id="play" class="primary">▶　播放</button><button id="prev" aria-label="上一对帧">−</button>
+<input aria-label="双视角帧对" type="range" id="frame" min="0" max="6" step="1" value="4"><button id="next" aria-label="下一对帧">+</button>
+<strong id="pair"></strong><select id="model" aria-label="心脏网格模型"><option value="joint">联合形变 · XA + S7</option><option value="xa">仅 XA 形变</option><option value="static">静态心脏 CT</option><option value="contact">平移试验 · 已触界</option></select>
+</div>
+<div class="grid">
+<article><h3>S1 <span id="s1"></span></h3><canvas id="c1" width="1024" height="1024"></canvas></article>
+<article><h3>S2 <span id="s2"></span></h3><canvas id="c2" width="1024" height="1024"></canvas></article>
+<article><h3>CT 坐标系 <span id="ratio"></span></h3><div id="scene"></div></article>
+</div>
+<div class="row legend"><label class="yellow"><input id="obs" type="checkbox" checked>提取主干</label><label class="cyan"><input id="fit" type="checkbox" checked>主干回投</label><label class="white"><input id="side" type="checkbox" checked>候选侧支</label><label class="pink"><input id="mark" type="checkbox" checked>人工分叉圈</label><label class="lilac"><input id="edge" type="checkbox" checked>心脏投影</label>
+<span class="peach">● 网格内主干</span><span class="cyan">● 网格外主干</span><label>心脏透明度<input aria-label="心脏透明度" id="opacity" type="range" min="0" max="95" value="44"></label><button id="home">重置视角</button></div>
+<div class="hint" id="findings"></div>
+<p>二维图仅展示真实帧。拖动三维场景旋转，滚轮缩放。三维往返慢放包含插值，内外颜色取最近实测帧的有符号距离。侧支仅在有提取结果的帧显示。点击帧号可定位分叉。</p>
+<div class="table" id="rootTable"></div>
+</section>
+<section id="bone"><h2>02　骨性标定 <small>稳像背景与 CT 模拟投影</small></h2>
+<div class="row tools">
+<select id="cal" aria-label="配准阶段"><option value="joint">三视角联合</option><option value="separate">各视角独立</option><option value="seed">优化前初值</option></select>
+<label>模拟投影混合比例<input aria-label="DRR 混合比例" type="range" min="0" max="100" value="45" id="mix"></label>
+<label><input id="holds" type="checkbox">留出像素</label>
+<label class="yellow"><input id="arcs" type="checkbox" checked>人工骨缘</label>
+<label class="pink"><input id="orig" type="checkbox">原 T8–T10</label>
+<label class="cyan"><input id="alt" type="checkbox" checked>各视角候选</label></div>
+<div class="grid" id="bones"></div>
+<div class="hint" id="conflict"></div>
+<p>混合比例为 0 时查看增强对比度的真实背景，为 100 时查看 CT 模拟投影。编号叠加仅对应联合相机。原编号与候选均为待核实假设。S1 尚无同级人工骨缘。NCC 衡量局部图像相似性，不能解读为准确率。</p>
+<div class="table" id="levels"></div><p>表内距离均为原图像素。候选编号按 R2 选择，保留两段取 R1、R3 的平均距离。无投影表示至少一段缺少可比较的投影边界。</p>
+</section>
+<section id="motion"><h2>03　心缘运动 <small>S7 用于学习形变模式，时间轴独立</small></h2>
+<div class="grid"><article><h3>S7 · 人工心缘 <span id="clock"></span></h3><canvas id="dr" width="1024" height="1024"></canvas></article>
+<article><h3>S1 · 左缘候选 <span id="s1b"></span></h3><canvas id="edgeview" width="1024" height="1024"></canvas></article>
+<div class="card"><h3>留出帧的运动误差</h3><div class="table" id="motionTable"></div><p id="dynamic"></p>
+<label>S7 原始帧　<input type="range" id="s7" aria-label="S7 帧" min="0" max="6" value="0"></label><br>
+<label>S1 原始帧　<input type="range" id="xa" aria-label="S1 帧" min="0" max="6" value="4"></label>
+</div></div>
+<div class="row legend"><span class="yellow">━ S7 人工心缘 / S1 候选点</span><span class="lilac">┄ 静态网格</span><span class="cyan">━ S7 径向形变 / S1 联合形变</span></div>
+<p>近血管运动误差衡量网格点与造影血管的相对位移差，包含路径对应滑动。S1 候选边缘的解剖身份未确认。两幅图使用不同的采集时间。</p></section>
+<section id="errors"><h2>04　误差与证据 <small>每列按 S1 / S2 排列，单位 px</small></h2>
+<div class="table" id="compare"></div>
+<p>逐帧预测只使用相邻帧的三角化结果。两端缺少双侧邻帧，留空处理。点击首列可跳到原图。</p>
+<div class="table" id="folds"></div>
+<div class="hint" id="conclusion"></div><div id="grades"></div>
+<div class="row links"><a href="report.md">中文报告 ↗</a><a href="frames.csv">逐帧 CSV ↗</a><a href="marks.csv">分叉 CSV ↗</a><a href="metrics.json">完整指标 ↗</a><a href="reproduction.json">运行记录 ↗</a></div>
+</section>
+<footer>本机离线复核　/　无独立患者三维真值　/　不可用于导丝导航或临床定位</footer>
+</main><script src="case.js"></script><script src="three-local.js"></script><script src="app.js"></script></body></html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' file: 'unsafe-inline'">
+<title>右冠 · 分支与骨标志复核</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="bar wrap">
+<div class="brand"><b>RCA</b><h1>分支与骨标志复核</h1><span>04</span></div>
+<div class="tools"><span id="saveState">仅在本页内存中</span>
+<button id="import">导入进度</button><input type="file" id="file" accept=".json,application/json" hidden>
+<button class="primary" id="save">导出标注 JSON ↓</button></div>
+</div></header>
+<main class="wrap">
+<div id="fatal" role="alert" hidden></div>
+<div class="bar head">
+<div class="switch" id="groups"><button data-g="A">A 组</button><button data-g="B">B 组</button></div>
+<nav id="steps" aria-label="标注类型">
+<button data-tab="branches">01　侧支方向</button><button data-tab="pair">02　XA 与 CT 骨点</button><button data-tab="bone">03　跨角度骨点</button><button data-tab="summary">复核清单</button>
+</nav>
+<span id="progress"></span></div>
+<div id="workspace" hidden>
+<section class="guide">
+<div class="bar"><h2 id="title"></h2><div id="series" class="pills"></div><div class="pills" id="slots"></div></div>
+<p id="instructions"></p>
+</section>
+<section class="viewer">
+<div class="bar ctrl"><div id="legend"></div>
+<div class="viewtools"><label><input type="checkbox" id="fixed" checked> 显示 P1 / P2</label>
+<label><input type="checkbox" id="enhance"> 增强 XA 背景</label>
+<label><input type="checkbox" id="lens" checked> 放大镜</label>
+<button id="restore">重置缩放</button></div></div>
+<div id="panels"></div>
+<div class="bar below"><span>单击标点 · 滚轮缩放 · 拖动平移 · 方向键微调选中点</span><div><button id="undo">撤销</button> <button id="clear">清除选中点</button></div></div>
+</section>
+<section class="decide">
+<div class="bar"><div id="status" role="status"></div>
+<div class="actions"><button data-d="unclear">看不清 / 不确定</button><button data-d="different">不对应</button><button data-d="same" class="primary">确认同一处</button><button id="next">下一项 →</button></div></div>
+<p id="advice"></p></section>
+<details><summary>怎样选点，哪些情况可以跳过？</summary>
+<p><b>侧支</b>　先选 P1 和 P2 之间从主干分出的一条侧支。橙点放在根部，蓝点沿着侧支远离主干，尽量选在下一处分叉之前。第二点表示方向，不要求是同一个末端。遇到重叠、疑似导管或看不到根部时选“不确定”。</p>
+<p><b>同角度骨点</b>　先核对同一节椎体的同一侧、同一角。不要把阴影交叉或血管交点当作骨点。CT 图按候选机位计算，和左图可有很大偏差。选 3–4 个分散点后能检验二维平移，仅供对照。</p>
+<p><b>跨角度骨点</b>　三幅 XA 只标同一个实体骨点，不能用随投影角度改变的轮廓切点。每组至少 4 个、建议 6 个分散的同名点。只在两幅图中可见时可跳过。模型仅估计部分相对投影偏移，不能据此确认深度。</p>
+<p>只处理明确选择“确认”的完整记录。点位改变后必须重新确认。导出可以保留未完成的记录。页面不会自动上传、自动保存或修改当前机位。</p></details>
+</div>
+<section id="summary" hidden></section>
+<footer class="bar"><span>离线研究复核 · 仅手动导出点位，离开前请保存</span>
+<div><a target="_blank" rel="noopener" href="../rca_curves_01/index.html">分割与回投 ↗</a>　<a target="_blank" rel="noopener" href="../rca_ct_pose_01/index.html">机位复验 ↗</a></div></footer>
+</main>
+<dialog id="exportConfirm"><h2>还有未确认的标点</h2><p id="draftText"></p><div class="actions"><button id="back">返回复核</button><button class="primary" id="partial">保留草稿并导出</button></div></dialog>
+<script src="../rca_landmark_02/data.js"></script><script src="../rca_second_branch_01/geometry.js"></script>
+<script src="../rca_dual_result_01/result.js"></script><script src="../rca_bone_preview_01.js"></script>
+<script src="review.js"></script><script src="app.js"></script>
+</body></html>

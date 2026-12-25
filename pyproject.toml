@@ -11,6 +11,7 @@ requires-python = "==3.11.*"
 dependencies = [
   "diffdrr",
   "matplotlib>=3.9,<4",
+  "networkx>=3,<4",
   "numpy>=1.26,<3",
   "opencv-python-headless>=4.10,<5",
   "pandas>=2.2,<3",
@@ -22,6 +23,7 @@ dependencies = [
   "scipy>=1.13,<2",
   "scikit-image>=0.25,<1",
   "SimpleITK==2.5.4",
+  "threadpoolctl>=3.5,<4",
   "torch==2.5.1",
   "torchvision==0.20.1",
   "trimesh>=4.11,<5",
@@ -57,6 +59,7 @@ include = ["ctdr_pipeline*", "heart_registry*", "tools*", "experiments*"]
 [tool.setuptools.package-data]
 "ctdr_pipeline.motion_validation" = ["ui/*.html", "ui/*.js"]
 "experiments.heart_mesh_dynamic.probes" = ["*.html"]
+"tools" = ["*.html", "*.js", "*.cjs"]
 
 [tool.setuptools.data-files]
 "share/heart-registry/web/ct_dr_3d_viewer" = ["web/ct_dr_3d_viewer/*"]

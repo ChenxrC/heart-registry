@@ -36,8 +36,8 @@ def detector_jacobian(x, cam):
     ) / z[:, None, None]
 
 
-def arc_support(base, faces, cam, ys):
-    """Leftmost mesh intersection per detector row, as a 3D edge interpolant."""
+def arc_support(base, faces, cam, ys, *, right=False):
+    """Outer mesh intersection per detector row, as a 3D edge interpolant."""
     uv, z = project_lps(base, cam)
     i, j = faces.ravel(), np.roll(faces, 1, axis=1).ravel()
     x, y = uv.T
@@ -49,7 +49,7 @@ def arc_support(base, faces, cam, ys):
         if not len(a):
             raise ValueError("Reference row outside silhouette")
         u = (yy - y[a]) / (y[b] - y[a])
-        k = np.argmin(x[a] + u * (x[b] - x[a]))
+        k = (np.argmax if right else np.argmin)(x[a] + u * (x[b] - x[a]))
         # Perspective-correct barycentric weights.
         w = np.array([(1 - u[k]) / z[a[k]], u[k] / z[b[k]]])
         rows.extend([r, r])
@@ -65,13 +65,13 @@ def smooth_spline(frames):
     return CubicHermiteSpline(t, frames, vel, axis=0), vel
 
 
-def observations(ref, faces, cams, paths, xy, edge, ys, train):
+def observations(ref, faces, cams, paths, xy, edge, ys, train, *, right=False):
     """Only near-surface RCA locations get soft motion links, never a static snap."""
     distance, nearest = cKDTree(ref).query(paths[train].mean(0))
     keep = np.where((distance <= 6.0) & (np.arange(len(distance)) % 8 == 0))[0]
     if len(keep) < 12:
         raise ValueError("Too few local RCA supports")
-    support = arc_support(ref, faces, cams[0], ys)
+    support = arc_support(ref, faces, cams[0], ys, right=right)
     indices = nearest[keep]
     select = sparse.csr_matrix(
         (np.ones(len(keep)), (np.arange(len(keep)), indices)), shape=(len(keep), len(ref))
@@ -156,7 +156,7 @@ def residuals(error, rows):
     )
 
 
-def fit_series(samples, faces, cams, paths, xy, edge, ys):
+def fit_series(samples, faces, cams, paths, xy, edge, ys, *, right=False, fold_paths=None):
     """No S7 time alignment. XA-only control uses the same static template."""
     ref, basis, ratio = motion_prior(samples)
     if (
@@ -179,7 +179,11 @@ def fit_series(samples, faces, cams, paths, xy, edge, ys):
     report["full"] = {}
     for omit in [-1, *range(1, len(paths) - 1)]:
         train = np.arange(len(paths)) != omit
-        M, Y, w, J, Je, keep, distance = observations(ref, faces, cams, paths, xy, edge, ys, train)
+        # When provided, each support path is triangulated without temporal smoothing.
+        links = paths if omit < 0 or fold_paths is None else fold_paths
+        M, Y, w, J, Je, keep, distance = observations(
+            ref, faces, cams, links, xy, edge, ys, train, right=right
+        )
         local = local_modes(ref, M)
         if omit < 0:
             report.update(

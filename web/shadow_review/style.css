@@ -1,0 +1,53 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#72e2ca;--bg:#0b1118;--panel:#131d29;--line:#283748;--dim:#a7b9cb}
+body{background:var(--bg);color:#edf5fc;margin:0;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1500px;padding:26px 3.6vw;margin:auto}
+header,.bar,nav,.controls,.links,figcaption,label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:20px}
+.eyebrow{letter-spacing:1.3px;color:var(--a);font-size:12px}
+i{display:inline-block;border-radius:50%;background:var(--a);height:7px;width:7px;vertical-align:1px;margin-right:4px}
+h1{margin:4px 0 0;font-size:clamp(21px,2.2vw,30px);letter-spacing:1px;font-weight:580}
+a{color:#bcdae9;text-decoration:none}a:hover{color:var(--a)}
+button,select{background:#172535;border:1px solid #36475b;color:#f1f6f9;cursor:pointer;font:inherit;padding:6px 13px;border-radius:6px;line-height:1.5}
+button:hover,select:hover{border-color:var(--a)}nav{border-bottom:1px solid var(--line);gap:22px}
+nav button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:5px 1px 12px;color:var(--dim)}
+nav button[aria-pressed=true]{color:var(--a);border-color:var(--a)}
+.bar{gap:12px 26px;padding:14px 0 16px;min-height:64px}
+label{gap:7px;font-size:13px;color:#c4d5e4;cursor:pointer}
+label.teal{color:var(--a)}
+input{accent-color:var(--a);cursor:pointer;margin:0}
+input[type=checkbox]{width:15px;height:15px}
+#mix{width:90px}#pct{min-width:32px} [hidden]{display:none!important}
+.panels,.kpis,.readings{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+figure,article{border:1px solid var(--line);border-radius:10px;margin:0;background:var(--panel);overflow:hidden}
+figcaption{padding:9px 14px;font-size:14px}
+em{font:12px Consolas,monospace;color:var(--a)}
+canvas{width:100%;height:auto;display:block;background:#020406}
+.controls{padding:14px 0;flex-wrap:nowrap}
+#frame{flex:1;min-width:55px}
+#stamp{white-space:nowrap;font:14px Consolas,monospace}
+#play{background:var(--a);color:#092221;font-weight:650;min-width:92px}
+#prev,#next{font-size:21px;padding:0 12px}
+#note,p,footer,small{color:var(--dim)}
+#note{min-height:40px;font-size:13px}
+article{padding:17px 19px}
+h2,h3,p{margin:0}h3{color:#bbcbdd;font-size:13px;font-weight:500}
+h2{font-size:17px}small{font-weight:400;font-size:12px;margin-left:9px}
+strong{display:block;color:var(--a);font-size:clamp(17px,1.65vw,24px);margin:4px 0;font-weight:550}
+p{font-size:13px;line-height:1.8}.readings{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}.readings p{margin-top:12px}
+table{width:100%;border-collapse:collapse;margin-top:10px;text-align:right;font-size:13px}
+th,td{padding:6px;border-bottom:1px solid var(--line);font-weight:400}
+th{color:var(--dim);white-space:nowrap}td:first-child,th:first-child{text-align:left}
+#perframe tbody tr{cursor:pointer}#perframe tbody tr:hover,#perframe .active{background:#203b43;color:var(--a)}
+td button{padding:0 6px;background:none;border:0;color:inherit}
+footer{margin:18px 0 30px;line-height:1.8;font-size:13px}#error{color:#ffc28d}
+@media(max-width:910px){.controls{flex-wrap:wrap}.readings{grid-template-columns:1fr}.kpis article{padding:12px}strong{font-size:16px}.panels{gap:6px}.kpis{gap:8px}}
+@media(max-width:690px){main{padding:16px 12px}.panels,.kpis{grid-template-columns:1fr}.controls{gap:8px;position:sticky;bottom:0;z-index:2;background:var(--bg)}.bar{gap:11px}#stamp{font-size:12px}.links{font-size:12px}nav{gap:15px}#note{padding-bottom:10px}article{padding:12px}th,td{padding:5px 2px;font-size:12px}.bar[hidden]{min-height:0}}
+.phase{display:grid;grid-template-columns:minmax(220px,1fr) minmax(400px,1.35fr);gap:25px;align-items:center}
+.phase p{margin-top:12px}#phase{border-collapse:separate;border-spacing:3px;margin:0}
+#phase th,#phase td{text-align:center;border:0;padding:0;font-size:12px}#phase th:first-child{text-align:left}
+#phase button{color:#fff;font:13px Consolas,monospace;border:0;width:100%;padding:8px 0;border-radius:4px}
+#phase button.best{box-shadow:inset 0 0 0 1.5px #e5f5ff}
+#phase button.current,#phase button:hover{outline:2px solid #ffc16e}
+#reset{margin-bottom:12px;color:#ffd299}
+@media(max-width:760px){.phase{grid-template-columns:1fr}#phase{border-spacing:2px}#phase button{font-size:11px}#phase th{font-size:11px}}

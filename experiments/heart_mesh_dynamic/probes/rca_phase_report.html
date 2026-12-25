@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>右冠三视角 · 影像定相与背景复核</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b141e;color:#e6eff8;font:15px/1.75 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:30px 4vw}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(21px,3vw,30px);font-weight:560}
+h2{font-size:18px;font-weight:550}
+small,a{color:#79e7c9}
+a{border:1px solid #426d67;border-radius:6px;padding:6px 15px;text-decoration:none}
+p{margin-top:7px;color:#b9ccda;font-size:14px}
+section{margin-top:18px;padding:19px 22px;background:#142231;border:1px solid #2d4255;border-radius:10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;margin:12px 0 4px;font-size:14px}
+th,td{padding:8px 11px;border-bottom:1px solid #2d4255}
+th{font-size:13px;color:#adc4d6;font-weight:450}
+td:first-child,th:first-child{text-align:left;color:#79e7c9}
+tbody tr:hover{background:#20374b}
+.note{color:#b9c7d4;font-size:13px}
+aside{margin:18px 0;padding:14px 20px;border-left:3px solid #f6bf70;background:#24252a;color:#ffdda0}
+footer{font-size:13px;color:#9fb7c8;padding:18px 0}
+@media(max-width:700px){main{padding:16px 12px}section{padding:14px}td,th{padding:7px 9px}}
+</style>
+</head>
+<body><main>
+<header><div><small>右冠 XA　 / 　A、B 两组　 ·　 多视角序列</small>
+<h1>影像定相与背景复核</h1></div><a href="metrics.csv" download>对照指标 CSV ↓</a></header>
+<aside>本轮保留人工原帧作为基线。时序匹配的效果还缺少足够的分叉验证，尚未确认心电同步或跨角度相机位姿。</aside>
+<!--REPORT-->
+<footer>研究用途。角度与相机采用既有标称模型，像素偏差无法直接换算为患者三维定位误差。页面仅展示去标识统计和候选帧号，不含原始影像及逐帧轨迹。</footer>
+</main></body></html>

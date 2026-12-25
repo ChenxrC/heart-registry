@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: blob: data:; script-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline'; connect-src 'none'">
+<title>右冠运动复核 · 双病例</title><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="row"><span class="brand">CT　/　XA</span><h1>右冠运动复核 · 双病例</h1><span class="badge">研究比较　未验证真实三维位置</span></div>
+<nav><a href="#primary">01　主病例</a><a href="#heart">02　心影与体位</a><a href="#spine">03　骨性参照</a><a href="#second">04　第二例</a><a href="#evidence">05　误差分层</a></nav></header>
+<main>
+<section id="primary"><div id="summary" class="metrics"></div>
+<div class="row tools"><button id="play" class="primary">▶　播放</button>
+<button id="prev" aria-label="上一帧">−</button><input id="frame" type="range" aria-label="主病例帧对" min="0" max="6" value="5"><button id="next" aria-label="下一帧">+</button><strong id="pair"></strong>
+<select id="projection" aria-label="二维投影"><option value="fit">二维 · 曝光补偿</option><option value="reference">二维 · 中点原位回投</option><option value="legacy">二维 · 上轮基线</option></select>
+<select id="model" aria-label="网格方案"><option value="joint">原联合动态网格</option><option value="static">静态 CT</option><option value="xa">体位试验 · 强先验</option><option value="contact">体位试验 · 弱先验</option></select></div>
+<div class="grid"><article><h3>主病例　S1 <span id="s1"></span></h3><canvas id="c1" width="1024" height="1024"></canvas></article>
+<article><h3>主病例　S2 <span id="s2"></span></h3><canvas id="c2" width="1024" height="1024"></canvas></article>
+<article><h3>CT 中点模型 <span id="ratio"></span></h3><div id="scene"></div></article></div>
+<div class="row legend"><label class="yellow"><input id="obs" type="checkbox" checked>提取主干</label><span class="cyan">━ 当前回投</span>
+<label class="pink"><input id="mark" type="checkbox" checked>人工根部</label>
+<label><input id="side" type="checkbox" checked>补偿侧支</label>
+<label class="lilac"><input id="edge" type="checkbox">心脏投影</label>
+<label><input id="compare" type="checkbox" checked>上轮虚线</label>
+<span class="peach">● 网格内主干</span><label>透明度<input type="range" aria-label="透明度" value="52" id="opacity" min="0" max="95"></label><button id="home">复位</button></div>
+<div class="hint" id="status"></div>
+<p>相机固定。两幅图分别显示两次曝光估计的位置，三维显示两者中点。可切换二维方案，三维中点保持不变。播放为往返慢放，三维插值时侧支和内外颜色按最近帧显示。点击帧对定位分叉。</p>
+<div class="table" id="rootTable"></div>
+</section>
+<section id="heart"><h2>02　心影与体位 <small>主病例 S7 · 独立时间轴</small></h2>
+<div class="row tools"><label>帧 <strong id="drno"></strong><input type="range" id="s7" aria-label="S7 帧" min="0" max="6" value="0"></label>
+<label class="yellow"><input id="hand" type="checkbox" checked>人工心影</label><label class="cyan"><input id="outer" type="checkbox" checked>组合外缘</label>
+<select id="which" aria-label="组合轮廓"><option value="superior">心脏 + 肺动脉 + 上部主动脉</option><option value="whole">包括整段主动脉</option><option value="cardiac">仅心肌与心腔</option><option value="dynamic">动态轮廓试验</option></select></div>
+<div class="grid"><article><h3>上轮 · 静态心脏 <span id="oldError"></span></h3><canvas id="dr0" width="1024" height="1024"></canvas></article>
+<article><h3>本轮 · 结构对照 <span id="newError"></span></h3><canvas id="dr1" width="1024" height="1024"></canvas></article>
+<article><h3>CT 投影成分 <span>未做额外平移</span></h3><canvas id="dr2" width="1024" height="1024"></canvas></article></div>
+<div class="row legend"><span class="yellow">━ 人工心影</span><span class="lilac">━ 心肌与心腔</span><span class="peach">━ 主动脉全段</span><span class="cyan">━ 肺动脉</span></div>
+<p>在固定的 48 个方向量取最外缘，七帧共 335 个有效观测。右图用于识别不同结构。中图上部主动脉按 CT 心脏中心高度裁切。分区属于探索性分析。二维组合外缘不参与三维贴附。</p>
+<div class="table" id="poses"></div><p id="poseNote"></p></section>
+<section id="spine"><h2>03　骨性参照 <small>同一 CT 层级在三个视角的投影</small></h2>
+<div class="row tools"><label class="cyan"><input id="t9" type="checkbox" checked>T9</label><label class="yellow"><input id="t10" type="checkbox" checked>T10</label><label class="pink"><input id="arcs" type="checkbox" checked>原人工骨缘</label></div>
+<div id="bones" class="grid"></div><p>S1 只显示椎体局部。S2、S7 的原人工弧段可能覆盖不同层级。对照表比较同一目标像素上，将模拟骨影上下移动约一层前后的局部相关性。高值表示更相似，无法独立证明解剖编号。</p>
+<div class="table" id="boneTable"></div></section>
+<section id="second"><h2>04　第二例 <small>单独的 CT、相机和分割 · 与主病例无坐标共享</small></h2>
+<div class="row tools"><label>帧对　<strong id="secondPair"></strong><input id="bframe" aria-label="第二例帧对" type="range" min="0" max="3" value="1"></label>
+<select id="lag" aria-label="第二例帧差"><option value="-2">S3 − S2 = −2</option><option value="-1">S3 − S2 = −1</option><option value="0">S3 − S2 = 0</option></select>
+<label><input id="before" type="checkbox" checked>无补偿虚线</label></div>
+<div class="grid"><article><h3>第二例　S2 <span id="bn2"></span></h3><canvas id="b2" width="1024" height="1024"></canvas></article><article><h3>第二例　S3 <span id="bn3"></span></h3><canvas id="b3" width="1024" height="1024"></canvas></article>
+<div class="card"><h3>独立输入测试</h3><div id="bscore"></div><p>深度分割概率图配合人工路径提示。每种时差用相同的四个 S2 时刻。每窗只有两个内部帧可预测，没有外部真值。CT 和造影的患者编号不同，姓名、出生日期和性别一致，配对仍需源端确认。</p></div></div>
+<p>黄色为提取中心线，青色为补偿模型的回投。第二例同样只有两组右冠造影。三种候选都展示，未按结果挑选优胜时相。</p><div class="table" id="btable"></div></section>
+<section id="evidence"><h2>05　误差分层 <small>主病例 · 数字依次为 S1 / S2，单位 px</small></h2>
+<div class="table" id="scores"></div><div class="hint" id="limit"></div><div class="table" id="folds"></div>
+<div class="row links"><a href="report.md">中文报告 ↗</a><a href="frames.csv">逐帧误差 ↗</a><a href="roots.csv">根部误差 ↗</a><a href="metrics.json">指标明细 ↗</a><a href="reproduce.json">复现记录 ↗</a></div></section>
+<footer>本机研究　/　未确认心动同步或真实三维位置　/　禁止据此进行临床导航</footer>
+</main><script src="case.js"></script><script src="three-local.js"></script><script src="app.js"></script></body></html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>右冠三视角 · 相机几何与回投</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body><main>
+  <header>
+    <div><div class="eyebrow">右冠造影　 /　 XA　 /　 三视角研究</div><h1>相机几何与分叉回投</h1></div>
+    <div class="seg cases" id="groups" role="group" aria-label="病例组">
+      <button value="A" aria-pressed="true">A 组</button><button value="B" aria-pressed="false">B 组</button>
+    </div>
+    <div class="status"><i></i>标称机位 · 跨角度位姿待验证</div>
+  </header>
+  <p id="load" role="status">正在核对投影几何…</p>
+  <div id="ready" hidden>
+    <div class="work">
+      <section class="panel stage" id="stage">
+        <div class="bar">
+          <div id="presets" role="group" aria-label="场景视图" class="seg">
+            <button value="all" aria-pressed="true">机位全景</button><button value="close">分叉近景</button><button value="top">俯视</button><button value="beam">沿射束看</button>
+          </div>
+          <div class="icons">
+            <button id="home" title="重置当前视图" aria-label="重置当前视图"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4.8 10a8 8 0 1 1 1.3 7"/></svg></button>
+            <button id="full" title="展开场景" aria-label="展开场景"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg></button>
+          </div>
+        </div>
+        <div class="view" id="view">
+          <canvas id="scene" role="img" tabindex="0" aria-label="三维投照几何。拖动旋转，滚轮缩放，按住 Shift 拖动平移，方向键旋转，加减号缩放。"></canvas>
+          <div class="hud"><span id="rayAngle"></span><span id="gap"></span></div>
+          <div class="magnify"><button id="in" aria-label="放大场景">＋</button><button id="out" aria-label="缩小场景">−</button></div>
+          <div class="hint" id="hint">拖动旋转　滚轮缩放　Shift 拖动平移</div>
+        </div>
+        <div class="layers">
+          <div class="seg" id="marks" role="group" aria-label="观察分叉"><button value="0">P1 检验点</button><button value="1">P2 参考点</button></div>
+          <label><input id="cone" type="checkbox" checked>投照范围</label>
+          <label><input id="third" type="checkbox" checked>检验射线</label>
+          <label><input id="surface" type="checkbox" checked>探测器影像</label>
+        </div>
+      </section>
+      <section class="panel inspect">
+        <div class="title"><h2>投影核对</h2><div id="views" class="seg" role="group" aria-label="选择投照序列"></div></div>
+        <div id="caption"></div>
+        <div class="image"><canvas id="overlay" width="780" height="780" role="img" aria-label="造影裁边预览与分叉回投"></canvas></div>
+        <div class="legend"><span class="obs">○</span>人工点 <span class="pred">＋</span>回投点 <label><input type="checkbox" id="plain">隐藏标记</label></div>
+        <div class="seg grow" id="correct" aria-label="检验视角的投影平移" role="group">
+          <button value="0">原始投影</button><button value="1">按 P2 平移</button>
+        </div>
+        <div class="number" aria-live="polite"><span id="errorLabel"></span><strong id="error"></strong></div>
+        <p id="explain"></p>
+      </section>
+    </div>
+    <div class="intro">
+      <h2>三次曝光的标称位置</h2>
+      <div class="links"><a href="cameras.csv" download>相机参数 CSV ↓</a><a href="../rca_phase_eval_01/index.html">时相与背景检验 ↗</a></div>
+    </div>
+    <div id="cards"></div>
+    <footer>
+      <p id="fact"></p>
+      <p>坐标按模型 X、Y、Z 轴排列，单位 mm。假设各机位的源到共同等中心距离均为 810 mm。实际床位与患者位置未独立确认，未接入 CT，不能据此判断患者三维定位精度。</p>
+      <details><summary>图中各项怎么读</summary>
+        <p>圆筒是示意球管，发光点是射线源。彩色边框对应完整 512 × 512 探测器，灰度纹理只覆盖已授权的中央裁边区域。三台虚拟相机代表同组不同时间的曝光。机身图标和分叉标记的大小仅供辨认。</p>
+        <p>两条实线经过两个输入视角的人工点。分叉近景中，白线是两条射线间的最短连线，中点为模型重建点。橙色虚线指向检验视角人工点。P1、P2 是两个离散分叉，当前数据不足以确定它们之间的血管走行。</p>
+        <p>按 P2 平移只改变检验图中的回投位置。P2 重合来自拟合，P1 未参与估计平移量。选择输入图时查看原始回投。右侧标记对应 240 × 240 预览，偏差换算为原片像素。B 组仍使用人工确认的 S4 第 28 帧。</p>
+      </details>
+    </footer>
+  </div>
+</main>
+<script src="../rca_landmark_02/data.js"></script>
+<script src="../rca_second_branch_01/geometry.js"></script>
+<script src="../rca_dual_result_01/result.js"></script>
+<script src="geometry.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>S7 · 暗影与局部 CT 运动</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header><div><div class="eyebrow"><i></i> S7　/　原始投影序列　　·　　07 帧</div>
+<h1>可见暗影与 CT 运动</h1></div>
+<div class="links"><a href="report.md">阅读说明 ↗</a><a download href="frames.csv">下载逐帧表 ↓</a></div></header>
+<nav aria-label="显示模式"><button data-tab="projection" aria-pressed="true">分层投影</button><button data-tab="motion" aria-pressed="false">运动与残差</button><button data-tab="ct" aria-pressed="false">局部 CT 切片</button></nav>
+<div id="bar" class="bar">
+<label id="choose">投影层 <select id="layer"><option value="full">全胸 CT</option><option value="card">心肌与心腔</option><option value="vessels">主动脉与肺动脉</option><option value="combined">心脏与大血管</option><option value="background">扣除上述组织</option></select></label>
+<label id="commonLabel"><input id="common" type="checkbox">中图用共同校正</label>
+<label id="blend">叠入原片 <input type="range" min="0" max="100" value="0" step="5" id="mix"><output id="pct">0%</output></label>
+<label class="teal"><input id="outline" type="checkbox" checked>人工暗影线</label>
+<label><input id="area" type="checkbox">拟合区与留出区</label>
+<label><input id="zoom" type="checkbox" checked>局部放大</label>
+</div>
+<section class="panels" aria-label="图像对照">
+<figure><figcaption><em>01</em><span></span></figcaption><canvas width="640" height="640" id="a"></canvas></figure>
+<figure><figcaption><em>02</em><span></span></figcaption><canvas width="640" height="640" id="b"></canvas></figure>
+<figure><figcaption><em>03</em><span></span></figcaption><canvas width="640" height="640" id="c"></canvas></figure>
+</section>
+<div class="controls"><button id="play">▶ 播放</button><button id="prev" aria-label="上一帧">‹</button><input type="range" min="0" max="6" value="0" id="frame" aria-label="时刻"><button id="next" aria-label="下一帧">›</button><output id="stamp"></output><select id="rate" aria-label="速度"><option value=".5">半速</option><option value="1">原速</option><option value=".25">慢放 ¼</option></select></div>
+<div id="note"></div><button id="reset" hidden>恢复同帧比较</button>
+<div class="kpis">
+<article><h3>留出区带通相关 · 越高越好</h3><strong id="static"></strong><p>原始　→　共同校正　→　逐帧</p></article>
+<article><h3>留出区动态误差 · 灰度级</h3><strong id="dyn"></strong><p>静止基准　→　逐帧估计</p></article>
+<article><h3>整帧留出误差 · 灰度级</h3><strong id="omit"></strong><p>静止基准　→　前后帧插值</p></article>
+</div>
+<section class="readings">
+<article><h2>暗影由什么组成</h2><p id="meaning"></p>
+<table><thead><tr><th>与人工暗影比较</th><th>原始</th><th>逐帧</th></tr></thead><tbody id="evidence"></tbody></table>
+<p>覆盖率取人工区域内存在该组织射线积分的比例。相关按描线两侧各 15 px 计算。扣除组织用于比较积分贡献，空白区没有填入替代组织。</p></article>
+<article><h2>逐帧核对 <small>点击行跳转</small></h2>
+<table id="perframe"><thead><tr><th>帧</th><th>原始相关</th><th>逐帧相关</th><th>留帧 RMSE</th></tr></thead><tbody></tbody></table>
+<p>留帧列从无运动基准到插值预测。首尾缺少双侧邻帧。先固定同一骨性相机，排除目标帧再估计软组织基准和两侧运动。</p></article>
+</section>
+<article class="phase"><div><h2>时相能否区分</h2><p id="match"></p><p>每行是一个实拍时刻，每列是一个模型时刻。数字为留出区动态灰度误差，颜色越浅表示误差越小，白框标出该行最小值。点击格子查看配对影像。</p><p>比较使用同一段影像，只检查时相歧义。模型时刻没有心电标签。</p><p><a href="phase.csv" download>下载时相对照表 ↓</a></p></div><table id="phase" aria-label="时相交叉比较"><thead></thead><tbody></tbody></table></article>
+<footer id="limits"></footer><div id="error" role="alert"></div>
+</main>
+<script src="data.js"></script><script src="app.js"></script></body></html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>右冠 · 多视角中心线复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ecf1f4;color:#193345;font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif}main,header>div{width:min(1220px,94%);margin:auto}header{background:#122e40;color:white;padding:23px 0 26px}
+a{color:#086b68;text-underline-offset:4px}header a{color:#c6f1e8;font-size:14px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,3vw,30px);margin:12px 0 6px}h2{font-size:20px}h3{font-size:16px;margin-top:20px}
+header p{color:#d3e1e9}nav,.row,.switch,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.row,nav{justify-content:space-between}nav b{font-size:13px;color:#72e3cd;letter-spacing:.12em}
+main{padding:20px 0 34px}.switch{gap:5px;background:#dbe4e9;padding:4px;border-radius:10px}button{font:inherit;color:inherit;border:0;border-radius:7px;cursor:pointer;background:transparent;padding:5px 14px}button:focus-visible,input:focus-visible{outline:3px solid #38b9ef}
+button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #122e4020;color:#075b58;font-weight:600}.switch button:hover{background:#ffffffa0}
+.badge{background:#ffedcf;color:#884317;padding:4px 10px;border-radius:6px;font-size:13px}
+section{background:white;border:1px solid #d7e2e8;border-radius:14px;padding:22px;margin-top:16px}section p{color:#455f72;margin:9px 0 14px}
+.dark{background:#102838;color:#effaff;padding:18px;border:0}.dark p{color:#c2d5de;margin:9px 0 0}.legend{gap:9px 18px;margin-bottom:14px;user-select:none;font-size:14px}.legend label{display:flex;align-items:center;gap:6px;cursor:pointer}.legend label:has(input:not(:checked)){opacity:.66}input{accent-color:#54ded2;margin:0}
+i{display:inline-block;width:17px;height:4px;border-radius:4px}
+.frames{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.frame{border-radius:10px;background:#071823;overflow:hidden;border:1px solid #37505e}.frame:last-child{border-color:#b0804c}
+.cap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;color:#c1d6e2;font-size:13px}.cap b{color:white;font-size:15px}.frame:last-child .cap b{color:#ffd7a5}
+.image{position:relative;aspect-ratio:1;overflow:hidden;cursor:zoom-in}.image img,.image canvas{position:absolute;width:100%;height:100%;inset:0}.image.expanded{cursor:zoom-out}.image.expanded img,.image.expanded canvas{transform:scale(1.9);transform-origin:var(--pos,50% 50%)}
+.cap span{font-variant-numeric:tabular-nums}#compare{color:#a5eff0;border:1px solid #5f92a1;padding:4px 10px}#compare[aria-pressed=true]{color:#102838}#tip{font-size:13px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:10px 12px;text-align:right;border-bottom:1px solid #e2e9ed}th{color:#486477;background:#eff5f7;font-weight:500}td:first-child,th:first-child{text-align:left}td:first-child{font-weight:600}tr:hover td{background:#eef9f7}
+.note,.callout{font-size:14px;line-height:1.8}.callout{padding:11px 15px;background:#e9f7f5;color:#1d564f;border-left:3px solid #248979;margin:12px 0 0}.num{color:#087870;font-size:18px;font-weight:bold}.attention{color:#a0521c}
+summary{cursor:pointer;color:#116d69;font-weight:600;margin:10px 0}footer{color:#587080;font-size:13px;margin-top:18px}#error{color:#ffd8bc}
+@media(max-width:820px){.frames{grid-template-columns:1fr}.dark{padding:12px}section{padding:16px}.legend{gap:10px}.switch button{padding:5px 9px}}
+</style></head><body>
+<header><div><nav><b>RCA &nbsp; / &nbsp; XA　 ·　 中心线实验 03</b><a href="../rca_ct_pose_01/index.html">CT 机位复验 ↗</a></nav>
+<h1>右冠主干与分支的多视角复核</h1><p>两幅图重建分叉间的主干，第三幅只检验。固定相机和两个分叉，让三维曲线向观测中心线靠近。</p></div></header>
+<main>
+<div class="row"><div class="switch" id="groups"><button data-g="A" aria-pressed="true">A 组</button><button data-g="B" aria-pressed="false">B 组</button></div>
+<div class="switch" id="modes"><button data-m="0" aria-pressed="true">血管分割</button><button data-m="1">修正前后</button><button data-m="2">分支延展</button></div>
+<span class="badge">三维位置尚未验证</span></div>
+<section class="dark">
+<div class="legend" id="legend"></div><div id="error"></div><div class="frames" id="images"></div>
+<div class="row"><p id="tip">点击图像局部放大，再次点击还原。数字 1、2 是人工确认的分叉。右图用来检查误差。</p><button id="compare" aria-pressed="false">查看原图</button></div>
+</section>
+<section><div class="row"><h2>01　主干修正效果</h2><span class="num" id="gain"></span></div>
+<p id="intro"></p><div id="metrics"></div><div id="alert" class="callout"></div>
+<details><summary>查看轮换验证和分割阈值敏感性</summary><div id="splits"></div><p id="sensitivity" class="note"></p></details>
+</section>
+<section><h2>02　哪些分支能推测延展方向？</h2>
+<p>浅绿色标示分割区域，亮绿色标示两处分叉之间的主干。黄色线段是相连的候选走向，可能包括主干延续段、侧支、重叠血管或导管。切换到“分支延展”可对照候选和三维回投。</p>
+<div id="segments"></div><h3>短段方向试验</h3>
+<p>在 P1、P2 附近各取一条较粗的延续候选，并按分出位置和粗细尝试配对一条内部侧支。沿候选取至多 24 个原片像素的弧长，固定与主干相连的位置。两个投影方向相似，也可能处在完全不同的位置。</p>
+<div id="legs"></div><p id="legnote" class="callout"></p>
+</section>
+<section><h2>03　中间角度和骨性标志复核</h2>
+<p id="route"></p><div id="bone"></div><p class="note">先对齐 CT 高密度投影与 XA 背景，再找双向匹配的局部角点，要求跨时段和两次独立投影都能复现。验过的角点仍可能来自增强组织或重叠结构。表中 NCC 为留区归一化互相关，数值越高，背景越相似。</p>
+<div class="callout">采用中间角度前需复核静态背景与标志点。仅凭图像对照无法确定导丝或分支在患者体内的空间位置。</div>
+<details><summary>计算方法与限制</summary>
+<p>使用已授权的六幅 240 × 240 预览，覆盖原始 512 × 512 图像的中央 388 × 388 区域。DeepSA 两套权重、双尺度推理后按 0.30 阈值提取连通区域。沿骨架寻找偏好较粗、高分区域的路径。人工分叉用于选定区间，无逐像素人工真值，无法给出分割准确率。</p>
+<p>按归一化弧长对应的 35 个点先三角化，固定两个端点。利用可微透视投影和解析梯度，最小化双向点到线的稳健距离、弧长对应误差和三维弯曲、位移惩罚。拟合前后用硬距离评估。每条线按弧长均匀采样 257 个点，计算到另一条折线的最近距离，再合并两个方向。</p>
+<p>误差的单位为原片像素，1 个预览像素约为 1.62 个原片像素。分割和回投均基于人工选择的帧，未校正时相。第三视角的人工作点参与该视角的参考线提取，没有进入三维优化。分支属于探索性配对，不能将同样的二维弧长解释为同一三维终点。</p>
+<p>中间角度筛查在服务器进行。CT 与 XA 仅按姓名和生日研究配对，无统一编号核验。新序列只检查静态背景，尚未确认是否造影同一条血管。自动角点初筛要求至少四个一致的训练点，至少三个复核点，分别覆盖至少三个象限，还需达到留区误差和改善条件。</p></details></section>
+<footer>研究复核用　·　<a href="summary.json">查看统计摘要</a>　·　<a href="../rca_camera_02/index.html">原始三维机位</a>　·　<a href="../rca_pose_01/index.html">几何验证</a></footer></main>
+<script src="../rca_landmark_02/data.js"></script><script src="../rca_second_branch_01/geometry.js"></script>
+<script>
+const results=/*SUMMARY*/,plots=/*PLOTS*/;
+const q=id=>document.getElementById(id), f=(n,d=2)=>n==null?'—':n.toFixed(d);
+const colors=['#1dcbac','#ffcb48','#39ff9c','#ff6596','#41ccff','#fb8b32','#db9aff','#ffffff'];
+const names=['血管区域','分支候选','主干段','修正前','修正后','候选短段','短段回投','分叉'];
+let group='A',mode=0,layers=0,original=false,loaded=[],generation=0;
+const flags=(...keys)=>keys.reduce((i,k)=>i|(1<<k),0),defaults=[flags(0,1,2,7),flags(2,3,4,7),flags(1,2,5,6,7)];
+function table(where,head,rows){
+ q(where).innerHTML='<div class="scroll"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+function draw(){
+ const order=[0,1,2,4,3,5,6,7];
+ for(const {ctx,bytes} of loaded){
+  const out=ctx.createImageData(240,240);
+  for(let i=0;i<bytes.length;i+=4){
+   const m=bytes[i]&layers;
+   if(!m||original)continue;
+   let k=0;
+   for(const level of order)if(m&(1<<level))k=level;
+   const c=parseInt(colors[k].slice(1),16);
+   out.data[i]=c>>16;out.data[i+1]=(c>>8)&255;out.data[i+2]=c&255;out.data[i+3]=k===0?88:255;
+  }
+  ctx.putImageData(out,0,0)
+ }
+ q('compare').textContent=original?'恢复叠加':'查看原图';
+ q('compare').setAttribute('aria-pressed',original);
+}
+function selectMode(m){
+ mode=m;layers=defaults[mode];original=false;
+ for(const b of q('modes').children)b.setAttribute('aria-pressed',+b.dataset.m===m);
+ q('legend').innerHTML=names.map((name,i)=>'<label><input type="checkbox" '+(layers&(1<<i)?'checked':'')+'><i style="background:'+colors[i]+'"></i>'+name+'</label>').join('');
+ q('legend').querySelectorAll('input').forEach((el,i)=>el.onchange=()=>{layers^=1<<i;original=false;draw()});
+ draw()
+}
+function buildMetrics(r){
+ const fit=r.splits[0],test=fit.views[2],after=test.after,before=test.before;
+ q('gain').textContent='检验视角　'+f(before.mean_px)+' → '+f(after.mean_px)+' px';
+ q('intro').textContent='下面比较主干段的平均双向线距和第 95 百分位距离（P95）。数值越低越好。端点锁定，分叉回投误差保持不变。';
+ table('metrics',['视角','平均线距 · 前','平均线距 · 后','P95 · 前','P95 · 后','P1 误差','P2 误差'],fit.views.map((v,i)=>['S'+fit.order[i]+(i===2?' · 检验':' · 拟合'),...[v.before.mean_px,v.after.mean_px,v.before.p95_px,v.after.p95_px,v.after.p1_px,v.after.p2_px].map(n=>f(n))]));
+ const gains=r.splits.filter(s=>s.views[2].after.mean_px<s.views[2].before.mean_px).length;
+ q('alert').textContent='当前检验视角的平均线距减少 '+f(before.mean_px-after.mean_px)+' px，P95 '+(after.p95_px>before.p95_px?'增加 ':'减少 ')+f(Math.abs(after.p95_px-before.p95_px))+' px。轮换三个检验视角后，'+gains+' 组平均线距改善。';
+ table('splits',['重建 → 检验','校正前 px','校正后 px','优化状态'],r.splits.map(s=>['S'+s.order[0]+' + S'+s.order[1]+' → S'+s.order[2],f(s.views[2].before.mean_px),f(s.views[2].after.mean_px),s.bound_hit?'触及位移边界':s.converged?'收敛':'未收敛']));
+ q('sensitivity').textContent='调整分割阈值后的检验视角平均线距为 '+r.sensitivity.map(s=>f(s.threshold)+' 阈值下 '+(s.holdout?f(s.holdout.before.mean_px)+' → '+f(s.holdout.after.mean_px)+' px':'未测得')).join('，')+'。';
+ table('segments',['视角','分割面积占比','主干段弧长 px','内部分出候选','两端附近候选','标注至骨架最大距离 px'],r.views.map(v=>['S'+v.series,f(v.area_pct,1)+'%',f(v.arc_px,1),v.side_candidates,v.terminal_candidates,f(v.snap_px)]));
+ const labels={P1:'P1 延续段',P2:'P2 延续段',side:'内部侧支'};
+ table('legs',['候选','检验视角备选数','方向差 · 前','方向差 · 后','起点误差 px','平均线距 · 后 px'],Object.entries(r.extensions).map(([k,t])=>t.status==='exploratory'?[labels[k],t.count,f(t.stats.before_deg,1)+'°',f(t.stats.after_deg,1)+'°',f(t.stats.root_error_px),f(t.stats.after_px)]:[labels[k],'未配对','—','—','—','—']));
+ q('legnote').textContent='请同时检查候选数量、分出位置和走向。方向相近仍可能是不同分支，细线还可能包含导管。';
+ q('route').textContent=group+' 组按投影几何筛选中间机位。新增视角需独立通过背景和骨性标志复验。';
+ table('bone',['序列','用途','留区 NCC','双向候选','跨时段复现','双投影复现','背景复验','标志微调'],results.bridge[group].views.map(v=>['S'+v.series,fit.order.includes(v.series)?'主视角':v.series>10?'重复':'中间',f(v.held_after,3),v.landmarks.candidates,v.landmarks.temporal,v.landmarks.verified,v.passed?'通过':'未通过',v.landmarks.passed?'支持':'未通过']));
+}
+async function show(g){
+ const run=++generation;group=g;loaded=[];original=false;
+ for(const b of q('groups').children)b.setAttribute('aria-pressed',b.dataset.g===g);
+ const r=results.groups[g];buildMetrics(r);q('images').replaceChildren();
+ const drawn=await Promise.all(r.views.map(async(v,i)=>{
+  const [key]=Object.entries(window.RCA_GEOMETRY.groups[g]).find(([k,c])=>c.series===v.series&&c.frame===v.frame);
+  const tile=document.createElement('div');tile.className='frame';
+  const e=r.splits[0].views[i];
+  tile.innerHTML='<div class="cap"><b>'+g+' · S'+v.series+'　F'+v.frame+'</b><span>'+(i===2?'留出检验':'参与重建')+'</span></div><div class="image"><img alt="去标识造影预览"><canvas width="240" height="240"></canvas></div><div class="cap">平均线距<span>'+f(e.before.mean_px)+' → '+f(e.after.mean_px)+' px</span></div>';
+  q('images').appendChild(tile);const cell=tile.querySelector('.image'),img=tile.querySelector('img'),ctx=tile.querySelector('canvas').getContext('2d',{willReadFrequently:true});
+  const layer=new Image();img.src='data:image/png;base64,'+window.AUDIT.images[key];layer.src='data:image/png;base64,'+plots[g][i];
+  cell.onclick=ev=>{const b=cell.getBoundingClientRect();cell.style.setProperty('--pos',100*(ev.clientX-b.left)/b.width+'% '+100*(ev.clientY-b.top)/b.height+'%');cell.classList.toggle('expanded')};
+  await Promise.all([img.decode(),layer.decode()]);ctx.drawImage(layer,0,0);
+  return {ctx,bytes:ctx.getImageData(0,0,240,240).data}
+ }));
+ if(run!==generation)return;loaded=drawn;draw();
+}
+function fail(){q('error').textContent='预览加载失败。请将本页与原始复核目录保留在同一研究目录下。'}
+for(const b of q('groups').children)b.onclick=()=>show(b.dataset.g).catch(fail);
+for(const b of q('modes').children)b.onclick=()=>selectMode(+b.dataset.m);
+q('compare').onclick=()=>{original=!original;draw()};
+selectMode(0);show('A').catch(fail);
+</script></body></html>

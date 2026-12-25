@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>右冠三视角 · 相机校正验证</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#162f42;background:#f3f6f8;font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif}
+header{background:#102e42;color:white;padding:30px 0 34px}
+.wrap{width:min(1140px,93%);margin:auto}
+nav,.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+nav{font-size:13px;letter-spacing:.07em;color:#97e6dc}
+a{color:#11655f;text-underline-offset:4px}nav a{color:#d7efef;text-decoration:none;border-bottom:1px solid #75a3b5;margin-left:16px}
+h1{font-size:clamp(24px,3.5vw,35px);letter-spacing:.02em;margin:24px 0 8px}
+h2{font-size:20px;margin:2px 0 8px}h3{font-size:16px;margin:24px 0 6px}
+p{margin:7px 0 15px;color:#485e71}header p{color:#d4e3ec;font-size:16px;margin:0}
+section,article{background:white;border:1px solid #dbe4e9;border-radius:14px;padding:24px;margin-top:18px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+article{padding:17px 22px;color:#42596a}article strong{font:600 28px/1.4 system-ui;display:block;color:#08746a}
+article:last-child strong{color:#a05518}small{font-size:13px;color:#506576}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid #e6edf1}
+th{font-weight:500;color:#435f72;background:#eef4f7}th:first-child,td:first-child{text-align:left}
+td:first-child{font-weight:600;color:#193c53}tbody tr:hover{background:#f2f9f9}
+.tip{background:#eef8f6;border-left:3px solid #218a7e;padding:12px 16px;margin:16px 0 4px;color:#215f5a}
+.note{font-size:13px;margin:14px 0 3px}footer{padding:22px 0 44px;color:#536878;font-size:13px}
+summary{cursor:pointer;font-weight:600;color:#106763;margin:14px 0}
+mark{background:#ffebcc;color:#874414;padding:3px 9px;border-radius:6px;font-size:13px}
+@media(max-width:760px){.cards{grid-template-columns:1fr;gap:0}section,article{padding:16px}article strong{font-size:24px}nav a{margin:0 14px 0 0}}
+@media print{header{background:none;color:#132f42}header p{color:#234}nav{display:none}.wrap{width:100%}section{break-inside:avoid}td,th{font-size:11px;padding:5px}}
+</style></head>
+<body>
+<header><div class="wrap">
+<nav><b>RCA &nbsp; / &nbsp; XA &nbsp; · &nbsp; 几何验证 01</b><div><a href="../rca_camera_02/index.html">查看原始 3D 机位 ↗</a><a href="../rca_phase_eval_01/index.html">时相实验 ↗</a></div></nav>
+<h1>近同角度背景与三视角机位验证</h1>
+<p>先检查重复采集能否通过闭环检验，再检查跨角度证据。保留人工选帧与两处分叉作检验。</p>
+</div></header>
+<main class="wrap"><!--REPORT--></main>
+<footer class="wrap">仅用于算法研究。相机坐标系与患者 CT 坐标系尚未建立可靠映射。 &nbsp; <a href="metrics.csv">查看实测表格</a> &nbsp; <a href="simulation.json">查看仿真摘要</a></footer>
+</body></html>

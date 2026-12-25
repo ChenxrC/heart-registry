@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>右冠三视角 · 候选复核</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><div><small>XA　 /　多视角配准研究</small><h1>右冠三视角候选复核</h1></div><div id="stats"></div></header>
+<nav><div id="cases"></div><div class="links"><a href="README.md">筛查报告 ↗</a><a href="pairs.csv" download>配对角度 ↓</a></div></nav>
+<section id="finding"><strong id="label"></strong><span id="note"></span></section>
+<section id="gallery"></section>
+<div class="bar"><div class="ctrl"><button id="first">全部看较早帧</button><button id="later">全部看较晚帧</button><button id="reset">恢复推荐帧</button></div><span>每个方向抽取两帧，仅供辨认结构。各段先后拍摄，未定相。</span></div>
+<div class="lower">
+<article><h2>建议的双视角重建与留出验证</h2><table><thead><tr><th>组合</th><th>配准角度</th><th>原筛查角度</th><th>建议用途</th></tr></thead><tbody id="angles"></tbody></table>
+<p id="detail"></p></article>
+<article><h2>共同分叉复核 <span id="counter"></span></h2>
+<p>若能辨认同一分叉，在每张图上点击侧支与主干的交点。切帧会保留当前帧的点，切回可见。点位仅供粗定位。</p>
+<div class="ctrl"><select id="decision" aria-label="共同分叉判断"><option value="pending">待判断</option><option value="same">三图为同一分叉</option><option value="different">分叉不一致</option><option value="unclear">看不清或疑似重叠</option></select><button id="clear">清除当前三点</button><button id="save">导出复核 JSON</button></div>
+<p id="msg" role="status"></p></article></div>
+<footer>离线研究预览 · 已裁去四周，仅保留中央 388 × 388 像素并缩至 240 × 240 显示。各组 CT 与 XA 的编号尚未核实对应关系。当前仅完成造影视角筛查，未计算三维定位误差。标注只在本页内存中保存，关闭前请导出。</footer>
+</main><script src="data.js"></script><script src="app.js"></script></body></html>

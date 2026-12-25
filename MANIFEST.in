@@ -1,7 +1,9 @@
 recursive-include third_party/DiffDRR *.py *.toml *.md LICENSE
 include configs/rca.example.json
-include docs/RCA_WORKFLOW.md
-include tools/verify_rca_*.cjs
+recursive-include docs *.md
+recursive-include tools *.cjs *.html *.js
 recursive-include experiments/heart_mesh_dynamic/probes *.html *.js
 recursive-include web/heart_mesh_motion *.html *.js *.css
 recursive-include web/rca_* *.html *.js *.css
+recursive-include web/*_review *.html *.js *.css *.cjs
+include web/rca_*/*.cjs

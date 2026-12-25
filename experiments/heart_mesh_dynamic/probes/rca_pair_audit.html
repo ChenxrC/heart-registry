@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>右冠 · 两视角人工标志复验</title>
+<style>/*BASE*/
+.cards>article{padding:18px}article strong{font-size:25px}button{font:inherit;color:#264359;background:#f1f5f7;border:1px solid #d2dfe5;border-radius:7px;cursor:pointer;padding:6px 13px}
+button[aria-pressed=true]{color:#fff;background:#14665f;border-color:#14665f}
+button:hover{box-shadow:0 0 0 2px #75bbaf}button:focus-visible{outline:3px solid #eaa449}
+#levels,#labs{display:flex;gap:6px;flex-wrap:wrap}
+#chart{display:grid;gap:12px;margin-top:22px}.measure{display:grid;grid-template-columns:120px 1fr 175px;gap:14px;align-items:center}
+.measure span{font-size:14px}
+.track{height:20px;display:grid;gap:3px;background:repeating-linear-gradient(to right,#e9eff3 0 1px,transparent 1px 25%)}
+.track i{background:#adc0cd;border-radius:0 3px 3px 0}.track i+ i{background:#128377}
+.measure strong{font:600 15px/1.4 system-ui;text-align:right}.bad{color:#a64c17}.good{color:#097469}
+.legend{font-size:13px;color:#456376;display:flex;gap:18px;align-items:center;margin:18px 0 6px;flex-wrap:wrap}
+.legend span::before{display:inline-block;content:'';width:14px;height:8px;background:#adc0cd;border-radius:2px;margin-right:6px}.legend span+span::before{background:#128377}
+#detail{margin-top:16px;font-variant-numeric:tabular-nums}#gain{font-weight:bold}
+@media(max-width:650px){.measure{grid-template-columns:92px 1fr;gap:6px}.measure strong{grid-row:1;grid-column:2;font-size:14px}.track{grid-column:span 2}button{padding:5px 10px}}
+</style></head><body>
+<header><div class="wrap">
+<nav><b>RCA　 /　人工复核 05</b><div><a href="../rca_curves_01/index.html">原始分割与回投 ↗</a><a href="../rca_static_review_02/index.html">标注页 ↗</a></div></nav>
+<h1>B 组试算中主干更贴合，分叉定位仍不稳定</h1>
+<p>已合并两份复核的判断。跨角度有 A 组 4 对、B 组 3 对同名骨点，均仅覆盖两个视角。三视角同名骨点为零，原机位与时相保持不变。</p>
+</div></header>
+<main class="wrap">
+<div class="cards"><article>B 组 S4 主干平均线距<strong id="bscore"></strong><small>四分之一偏移，原片像素</small></article>
+<article>B 组轮换检验视角<strong>3 / 3</strong><small>主干平均线距下降的组合数</small></article>
+<article>A 组轮换检验视角<strong>0 / 3</strong><small>相同比例没有改善主干平均线距</small></article></div>
+<section><div class="row"><h2>01　骨点校正幅度对血管的影响</h2><div id="labs"><button data-l="B">B 组</button><button data-l="A">A 组</button></div></div>
+<p id="geometry"></p>
+<div class="row"><div id="levels"></div><span id="gain"></span></div>
+<div class="legend"><span>原始机位</span><span>所选幅度</span>误差按 512 × 512 原片像素（px）计算，横条越短越好</div>
+<div id="chart" aria-live="polite"></div><div id="detail" class="tip"></div>
+<p class="note">0% 表示沿用原机位，100% 表示施加仅由骨点估计的完整单方向偏移。各档都重新三角化并可微修正主干。骨点列是逐点留出时的点到极线距离中位数，主干列是双向平均线距与第 95 百分位数，分叉列是第三视角回投的欧氏距离。检验图中的血管不参与拟合，骨点可以参与。</p>
+<details><summary>展开全部六档实测结果</summary><div id="all"></div></details>
+</section>
+<section><h2>02　四分之一偏移能否复现？</h2>
+<p>25% 是看过这批结果后进一步检查的比例，具有探索性。表中每行用另外两幅图重建，左列视角的血管只用于检验。所有数值为原片像素。</p>
+<div id="rotation"></div>
+<div class="tip" id="s5"></div>
+<p id="jack"></p><p class="note">这些检验共用原有帧、原始标注和同一模型，不能视为独立病例验证。标有“触边”的结果在优化时达到了允许的位移边界。</p></section>
+<section><h2>03　同角度 XA 与 CT 骨性投影</h2>
+<p>已纳入对话补充确认的 A 组 S1、S2 第 3 对。每次去掉一个标志，用其余标志估计二维平移，再检验被去掉的点。三行均未通过稳定性检查。</p>
+<div id="plane"></div>
+<p class="note" id="spread"></p>
+<details><summary>逐点误差和其他平面变换</summary><div id="plane2"></div><p class="note">按原标注槽位顺序展示，B 组 S4 使用第 1、2、4 对。这些平面偏移相对于既有 CT 候选机位，不直接加入名义相机。</p></details></section>
+<section><h2>04　A 组新增的两条侧支</h2>
+<p>用 S1 与 S3 确定根部挂接位置和空间走向，投到 S2 验证。方向点只指定朝向，未假设三幅图里的方向点是同一解剖终点。</p>
+<div id="side"></div><p id="limb" class="tip"></p>
+<p class="note" id="roots"></p>
+</section>
+<section><h2>05　校正边界与下一步</h2>
+<p>当前只在 A 组 S1–S2、B 组 S3–S4 间看清同名骨点。两组的极线近乎平行，无法稳定估计完整的二维位移。试验固定第二个观察视角和无骨点的第三个视角，仅改变第一个视角在平均极线法向上的投影位置。</p>
+<div id="epiline"></div>
+<p>在这项模型下，一次平移无法同时解释骨点和冠脉分叉。两者的运动、机位约定、对应位置和时相都可能影响结果。现有误差无法单独归因于心跳，也无法换算为患者三维误差。</p>
+<details><summary>为什么单一平移有下限？</summary>
+<p>对固定的第二个视角，记每个观测到极线的有符号距离为 dᵢ，单位法向为 nᵢ。移动第一个视角 δ 后残差为 dᵢ − nᵢ·δ。若平移长度不超过一幅原片的对角线 D，则任意骨点 i 与分叉 j 至少有一个残差绝对值不低于 max(0, |dᵢ − dⱼ| − D‖nᵢ − nⱼ‖) / 2。表中取跨骨点和分叉的最大下限。该界限只针对当前两视角平移模型。</p>
+<p>另检查了主、次角正负号和两种次角旋转轴的 8 个组合。两组各自施加完整骨点偏移后，没有一种组合同时降低两个原始分叉的回投误差。仅凭这项排查还不能确定真实的设备约定。</p></details>
+<div class="tip">接下来优先在 B 组找未用于调参的另一批帧或新分叉，冻结 25% 候选与原机位做对照，重点检验 S5。若能获得独立的第三视角静态参照，再尝试完整的多视角联合求解。</div>
+</section></main>
+<footer class="wrap">仅限研究。两份标注均在本机只读处理，未上传点位。　<a href="summary.json">统计摘要</a>　<a href="metrics.csv">校正幅度表</a></footer>
+<script>
+const g=/*DATA*/;
+const el=id=>document.getElementById(id),f=x=>Number.isFinite(x)?x.toFixed(2):'—',join=(a,b)=>f(a)+' → '+f(b);
+let lab='B',ix=2;
+const tbl=(id,header,rows)=>{
+ const tr=(arr,t)=>'<tr>'+arr.map(c=>'<'+t+'>'+c+'</'+t+'>').join('')+'</tr>';
+ el(id).innerHTML='<div class="scroll"><table><thead>'+tr(header,'th')+'</thead><tbody>'+rows.map(r=>tr(r,'td')).join('')+'</tbody></table></div>';
+};
+function paint(){
+ const v=g[lab],a=v.dose[0],b=v.dose[ix],[left,right,check]=v.order;
+ el('geometry').textContent=lab+' 组用 S'+left+' 和 S'+right+' 重建，检验 S'+check+'。只改变 S'+left+' 的一个投影分量。可切换下方档位，比较骨点和血管误差。';
+ document.querySelectorAll('[data-l]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.l===lab));
+ Array.from(el('levels').children).forEach((button,i)=>button.setAttribute('aria-pressed',i===ix));
+ el('gain').textContent='试算偏移量 '+f(b.strength*v.cross.axis_magnitude_px)+' px';
+ const keys=['held_bone_px','mean_px','p95_px','p1_px','p2_px'],labels=['骨点留出','主干平均线距','主干 P95','分叉 P1','分叉 P2'];
+ el('chart').innerHTML=keys.map((k,i)=>'<div class="measure"><span>'+labels[i]+'</span><div class="track"><i style="width:'+a[k]/1.4+'%"></i><i style="width:'+b[k]/1.4+'%"></i></div><strong class="'+(a[k]>=b[k]?'good':'bad')+'">'+join(a[k],b[k])+'</strong></div>').join('');
+ el('detail').textContent=ix===0?'原机位作为基线，两处分叉在相机校正与中心线修正中分开评估。':'平均线距'+(b.mean_px<a.mean_px?'减少 ':'增加 ')+f(Math.abs(b.mean_px-a.mean_px))+' px。'+(b.bound_hit?'本次触及位移边界，不能据此采纳。':'本次未触及中心线位移边界。')+' 当前档位只用于比较。';
+ tbl('all',['比例',...labels,'状态'],v.dose.map(r=>[Math.round(r.strength*100)+'%',...keys.map(k=>f(r[k])),r.bound_hit?'触边':r.converged?'收敛':'未收敛']));
+}
+el('bscore').textContent=join(g.B.dose[0].mean_px,g.B.dose[2].mean_px);
+g.B.dose.forEach((r,i)=>{const b=document.createElement('button');b.textContent=Math.round(r.strength*100)+'%';b.onclick=()=>{ix=i;paint()};el('levels').append(b)});
+document.querySelectorAll('[data-l]').forEach(button=>button.onclick=()=>{lab=button.dataset.l;paint()});
+paint();
+const rot=[],plane=[],more=[],epi=[];
+for(const group of ['B','A']){
+ const v=g[group],c=v.cross,e=c.independent.forks;
+ for(const r of v.quarter_rotations){
+   const bound=r.original.bound_hit?(r.trial.bound_hit?'两者触边':'原始触边'):(r.trial.bound_hit?'试算触边':'未触边');
+   rot.push([group+' · S'+r.series,...['mean_px','p95_px','p1_px','p2_px'].map(k=>join(r.original[k],r.trial[k])),bound]);
+ }
+ for(const [s,x] of Object.entries(v.same_view)){
+   const t=x.loo.translation;
+   plane.push([group+' · S'+s,x.observations,f(x.before.median_px),f(t.median_px),f(t.max_px),x.decision==='poor_distribution'?'分布过窄':'最大误差过高']);
+   more.push([group+' · S'+s,t.errors_px.map(f).join(' / '),f(x.loo.rigid.median_px),f(x.loo.similarity.median_px)]);
+ }
+ epi.push([group+' · S'+v.order[0]+'–S'+v.order[2],c.n,join(c.before.median_px,c.after_loo.median_px),f(c.after_loo.max_px),f(e.worst_lower_bound_px)]);
+}
+tbl('rotation',['留出视角','平均线距','P95','P1','P2','边界检查'],rot);
+const s5=g.B.quarter_rotations.find(r=>r.series===5);
+el('s5').textContent='B 组 S5 的平均线距下降，两处分叉的回投误差却分别增加约 '+['p1_px','p2_px'].map(k=>(s5.trial[k]-s5.original[k]).toFixed(1)).join(' 和 ')+' 像素。S3 的第二个分叉误差也有上升。当前证据不支持替换原机位。';
+const jack=g.B.quarter_jackknife.map(v=>v.mean_px);
+el('jack').textContent='B 组每次去掉一对骨点，用剩余两对重估单方向偏移后取 25%，S4 的主干平均线距为 '+f(Math.min(...jack))+'–'+f(Math.max(...jack))+' px，原机位为 '+f(g.B.dose[0].mean_px)+' px。去掉任意一对后，仍可看到改善。';
+tbl('plane',['视角','点对','原始中位','平移留出中位','留出最大','未通过原因'],plane);
+tbl('plane2',['视角','平移逐点留出 px','刚体留出中位','相似变换留出中位'],more);
+const s1=g.A.same_view[1],s2=g.A.same_view[2],s4=g.B.same_view[4],near=s1.near[0];
+el('spread').textContent='A 组 S1 第 3、4 对在 XA 中相距 '+f(near.xa_px)+' 像素，在 CT 投影中相距 '+f(near.drr_px)+' 像素。按一个位置合并后，留点误差中位数为 '+f(s1.collapsed_loo.median_px)+' 像素。S2 分布较好，但第 4 对留出误差 '+f(s2.loo.translation.errors_px[3])+' 像素，高于实验上限 10 像素。B 组 S4 的三个点在 CT 投影窄方向的均方根分布仅 '+f(s4.minor_spread_px[1])+' 像素。';
+tbl('side',['侧支','根部回投 px','方向差','不挂靠主干 px','离主干最近 px'],g.A.reviewed.map((v,i)=>[i+1,f(v.root_error_px),f(v.direction_deg)+'°',f(g.A.attachment.branches[i].free_px),f(v.root_to_trunk_px)]));
+el('limb').textContent='用一条侧支的根部平移量纠正另一条，剩余 '+f(g.A.attachment.attached_transfer_px)+' px。这是同一检验图内的相对比较，没有更新机位。';
+el('roots').textContent='“离主干最近”指 S2 人工根部到整条三维主干回投的最短距离。若只改变挂接位置，侧支 2 仍至少偏 '+f(g.A.reviewed[1].root_to_trunk_px)+' 像素。S2 图上两个根部到本幅分割主干分别约 '+g.A.attachment.branches.map(v=>f(v.image_trunk_px[2])).join('、')+' 像素。两条侧支的根部接近已有 P1、P2，不能当作两处完全独立的新分叉。B 组没有新增侧支方向标注。';
+tbl('epiline',['视角对','同名骨点','原始 → 全量留出中位','留出最大','最大残差下限 px'],epi);
+</script></body></html>

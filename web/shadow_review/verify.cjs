@@ -1,0 +1,66 @@
+// Read-only study review. Screenshots go to a new local folder.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require('playwright');
+async function run(){
+  const [root,executablePath,output]=process.argv.slice(2);
+  if(!root||!output)throw Error('Expected review folder, browser, new screenshot folder');
+  fs.mkdirSync(output,{recursive:false});
+  const b=await chromium.launch({headless:true,executablePath,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-networking']});
+  try{
+    const p=await b.newPage({viewport:{width:1370,height:970}});
+    const errors=[];
+    p.on('pageerror',x=>{errors.push(String(x));console.error(String(x))});
+    p.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text())}});
+    p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Unexpected external request')});
+    await p.context().setOffline(true);
+    await p.goto(pathToFileURL(path.resolve(root,'index.html')).href);
+    await p.waitForSelector('body[data-ready=true]',{timeout:12000});
+    await p.waitForTimeout(1000);
+    await p.screenshot({path:path.join(output,'overview.png')});
+    const sample=sel=>p.evaluate(s=>document.querySelector(s).toDataURL().slice(-4096),sel);
+    assert.equal(await p.locator('#perframe tbody tr').count(),7);
+    const raw=await sample('#c');
+    await p.uncheck('#outline');
+    await p.fill('#frame','4');
+    assert.equal(await p.inputValue('#frame'),'4');
+    assert.notEqual(await sample('#c'),raw);
+    for(const k of ['card','vessels','background','combined'])await p.selectOption('#layer',k);
+    await p.check('#outline');
+    await p.screenshot({path:path.join(output,'combined.png')});
+    await p.check('#area');
+    await p.fill('#mix','25');
+    assert.equal(await p.textContent('#pct'),'25%');
+    await p.uncheck('#area');await p.uncheck('#outline');await p.uncheck('#zoom');
+    await p.click('[data-tab=motion]');
+    await p.check('#zoom');
+    await p.screenshot({path:path.join(output,'motion.png')});
+    await p.click('[data-tab=ct]');
+    const before=await sample('#b');
+    await p.click('#prev');await p.click('#prev');
+    assert.notEqual(await sample('#b'),before);
+    await p.click('#play');
+    await p.waitForFunction(()=>document.getElementById('frame').value==='6');
+    await p.click('#play');
+    await p.screenshot({path:path.join(output,'ct.png'),fullPage:true});
+    await p.locator('#perframe button').nth(2).click();
+    assert.equal(await p.inputValue('#frame'),'2');
+    await p.click('[data-tab=projection]');
+    assert.equal(await p.locator('#phase button').count(),49);
+    await p.selectOption('#layer','full');await p.check('#common');
+    await p.locator('[data-pair="1_6"]').click();
+    assert.equal(await p.inputValue('#frame'),'1');
+    assert(await p.isVisible('#reset'));
+    await p.click('#reset');
+    assert(!(await p.isVisible('#reset')));
+    await p.locator('.phase').screenshot({path:path.join(output,'phase.png')});
+    await p.setViewportSize({width:390,height:844});
+    await p.waitForTimeout(250);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    assert.deepEqual(errors,[]);
+    console.log('Offline UI OK. 7 frames, 5 layers, overlays, motion, CT, cine, mobile.');
+  }finally{await b.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1});

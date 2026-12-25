@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>右冠造影 · 双分叉平移检验</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <small>XA　/　右冠三视角　·　固定原帧</small>
+      <h1>用新分叉 P2 对齐，检验原分叉 P1</h1>
+    </div>
+    <div class="links">
+      <a href="README.md">方法与限制 ↗</a>
+      <a href="metrics.csv" download>指标 CSV ↓</a>
+    </div>
+  </header>
+  <p id="loading" role="status">正在载入标注和预览…</p>
+  <section id="report" hidden aria-label="原分叉检验结果">
+    <div class="toolbar">
+      <nav id="tabs" aria-label="切换病例组"></nav>
+      <div class="tools">
+        <span><b class="ring" aria-hidden="true"></b>人工点</span>
+        <span><b class="plus" aria-hidden="true">＋</b>回投点</span>
+        <label><input type="checkbox" id="zoom">放大 P1</label>
+        <label><input type="checkbox" id="plain">隐藏标记</label>
+      </div>
+    </div>
+    <p id="route"></p>
+    <div class="grid">
+      <figure>
+        <figcaption>平移前 <strong id="before"></strong></figcaption>
+        <canvas id="beforeView" width="880" height="880" role="img"></canvas>
+        <p>两幅输入图分别重建 P1、P2，再回投到第三幅图。</p>
+      </figure>
+      <figure>
+        <figcaption>按 P2 平移后 <strong id="after"></strong></figcaption>
+        <canvas id="afterView" width="880" height="880" role="img"></canvas>
+        <p>P2 按设定重合。P1 的白线表示剩余偏差。</p>
+      </figure>
+      <aside aria-live="polite">
+        <article class="measure">
+          <h2>P1 回投偏差</h2>
+          <div id="gain"></div>
+          <p id="summary"></p>
+        </article>
+        <article>
+          <h2>P2 确定的投影平移量</h2>
+          <dl>
+            <div><dt>水平 x · 向右为正</dt><dd id="dx"></dd></div>
+            <div><dt>垂直 y · 向下为正</dt><dd id="dy"></dd></div>
+          </dl>
+          <p>原图保持不动，两个回投点采用相同的平移量。P1 不参与估计平移量。</p>
+        </article>
+        <article>
+          <h2>点击位置扰动检验</h2>
+          <dl>
+            <div><dt>平移后偏差</dt><dd id="afterRange"></dd></div>
+            <div><dt>偏差减少量</dt><dd id="gainRange"></dd></div>
+          </dl>
+          <p id="perturb"></p>
+        </article>
+      </aside>
+    </div>
+    <section class="geometry" aria-label="两点相对位置与重建一致性">
+      <article>
+        <h2>第三幅图的两点间距与方向</h2>
+        <dl>
+          <div><dt>人工标注间距</dt><dd id="actualLength"></dd></div>
+          <div><dt>回投间距</dt><dd id="predictedLength"></dd></div>
+          <div><dt>两条 P1 → P2 连线的方向差</dt><dd id="angle"></dd></div>
+        </dl>
+        <p>统一平移保留两点间距和方向，因此无法消除这两项差异。</p>
+      </article>
+      <article>
+        <h2>两幅输入图的射线间距</h2>
+        <dl>
+          <div><dt>原分叉 P1</dt><dd id="gap1"></dd></div>
+          <div><dt>新分叉 P2</dt><dd id="gap2"></dd></div>
+        </dl>
+        <p>间距基于设备标称几何。平移只作用于第三幅图的回投，输入射线保持不变。患者三维定位误差仍未知。</p>
+      </article>
+    </section>
+    <footer>两组均在 240 × 240 裁边预览上标注，偏差换算为 512 × 512 原片像素。第三幅图已使用 P2，独立检验仅针对 P1。尚未核实心动同步、相机位姿或 CT 对应关系。</footer>
+  </section>
+</main>
+<script src="../rca_landmark_02/data.js"></script>
+<script src="result.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

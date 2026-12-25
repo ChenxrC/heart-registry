@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>右冠分叉 · 三视角回投</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><div><small>XA　/　单分叉检验　 ·　未校准</small><h1>三视角回投偏差</h1></div>
+<div class="links"><a href="README.md">方法与限制 ↗</a><a href="points.csv" download>点位数据 ↓</a></div></header>
+<div class="bar"><nav id="tabs"></nav><div class="tools"><label><input type="checkbox" checked id="obs"> <span class="sea">○</span> 人工点</label>
+<label><input type="checkbox" checked id="pred"> <span class="gold">＋</span> 模型回投</label>
+<label><input type="checkbox" id="zoom">局部放大</label></div></div>
+<p id="note"></p>
+<div class="grid" id="images"></div>
+<section class="lower">
+<article><div class="head"><h2>两条输入射线如何相交</h2><button id="reset">复位</button></div>
+<canvas id="scene" width="820" height="390" aria-label="拖动旋转输入射线模型"></canvas>
+<p>拖动旋转。蓝色、绿色线为两条输入射线，白线连接最近点，橙点为中点。仅画交会附近的线段，坐标原点为假设的等中心。</p></article>
+<article><h2>不同组的偏差 <small>点击行切换</small></h2>
+<table><thead><tr><th>组</th><th>输入对</th><th>射线间距</th><th>留出</th><th>回投偏差</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="sensitivity"></p><p id="floor"></p><p id="source"></p></article>
+</section>
+<footer>本页采用设备标称几何和共同等中心假设。每组只重建一个同名分叉，三次曝光未同步，未关联 CT。距离以 512 × 512 原片像素或模型毫米表示。患者三维定位误差未知。</footer>
+</main>
+<script src="data.js"></script><script src="app.js"></script></body></html>
